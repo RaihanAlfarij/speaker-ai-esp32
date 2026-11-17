@@ -228,7 +228,7 @@ Lihat [`docs/decisions/`](decisions/).
 
 - [ ] Nama/persona asisten (wake word custom?) — juga untuk branding konten
 - [x] ~~Gaya konten~~ → daily build vlog, upload tiap ada progres (keputusan 7)
-- [ ] Tampil muka atau tidak; voice-over atau teks saja
+- [x] ~~Tampil muka atau tidak; voice-over atau teks saja~~ → tampil muka + suara sendiri, format LOG (`content/plan.md` bagian 2)
 - [ ] Server di mana: PC rumah, STB, atau VPS
 - [ ] LLM utama (Gemini Flash vs alternatif) & perlu mode "thinking"?
 - [ ] Driver final: speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator

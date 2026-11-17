@@ -23,7 +23,14 @@ Gaya: **daily tech vlog / build in public** — posting apa adanya setiap ada pr
 | Momen kunci | 40–50 dtk | HP 2 (close-up) | Berhasil / gagal pertama kali |
 | Penutup | 50–60 dtk | Wajah / teks | Pelajaran singkat + "besok: …" |
 
-Suara: voice-over direkam setelahnya di ruang sepi, atau cukup teks + musik.
+### Format LOG (dipakai sejak Hari 1)
+Terinspirasi vlog riset Deon di film *Chappie*: **tampil muka + suara sendiri**, ngomong langsung ke kamera (HP 2, setinggi mata) seperti catatan riset harian.
+- Pola ucapan: **nomor hari → status hari ini → jujur soal ragu/gagal → besok ngapain → pamit** (tangan meraih HP untuk stop rekam).
+- Naskah ditulis per segmen (S1–S4) supaya tidak kaku; lama-lama cukup versi poin.
+- B-roll (HP 1 atas / close-up / rekam layar) disisipkan di bagian status, suara tetap jalan.
+- Teks layar: stempel `LOG #00N · DD.MM.YYYY` di pojok + auto-caption gaya subtitle film. Musik opsional, pelan.
+- Jangan pakai potongan film (hak cipta) — cukup sebut inspirasinya di caption.
+- Contoh lengkap: [`vlog/hari-01-knolling.md`](vlog/hari-01-knolling.md).
 
 ### Konten cadangan (hari tanpa progres)
 - **Masalah hari ini** — jelaskan error, minta saran penonton
@@ -34,8 +41,8 @@ Suara: voice-over direkam setelahnya di ruang sepi, atau cukup teks + musik.
 
 | Hari | Isi | Fase | Status |
 |---|---|---|---|
-| 1 | Persiapan: komponen & alat disusun rapi (knolling, tampak atas) | 0 | ⬜ |
-| 2 | Setup proyek dengan bantuan Claude: PRD, folder, GitHub (rekam layar) | 0 | ⬜ |
+| 1 | Persiapan: komponen & alat disusun rapi (knolling, tampak atas) — [`hari-01-knolling.md`](vlog/hari-01-knolling.md) | 0 | 📝 rencana siap |
+| 2 | Setup proyek dengan bantuan Claude: PRD, folder, GitHub (rekam layar) — [`hari-02-setup-claude.md`](vlog/hari-02-setup-claude.md) | 0 | 📝 rencana siap |
 | 3+ | Ikuti progres fase 1 dst. (wiring, flash, ngobrol pertama, …) | 1+ | ⬜ |
 
 ## 4. Milestone carousel (jalur B)
@@ -105,6 +112,8 @@ Urutan tayang tidak harus sama dengan urutan pengerjaan.
 ## 9. Edit
 CapCut: potong cepat, auto-caption, teks singkat, musik bawaan. Target per sesi kerja: **1 vlog + 3–5 foto** untuk carousel.
 
+## Sudah diputuskan
+- Tampil muka + suara sendiri, format LOG (17 Nov 2026)
+
 ## Belum diputuskan
-- Nama/persona asisten
-- Tampil muka atau tidak; voice-over atau teks saja
+- Nama/persona asisten (bisa ditanyakan ke penonton — sudah dipancing di caption Hari 1)

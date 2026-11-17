@@ -1,36 +1,45 @@
 # Rencana Konten — "Bikin Speaker AI dari Nol"
 
-Gaya: **daily tech vlog / build in public** — posting apa adanya setiap ada progres, konsisten, minim usaha. Kegagalan ikut jadi konten.
+Gaya: **tech vlog / build in public** — posting apa adanya setiap ada progres, konsisten, minim usaha. Kegagalan ikut jadi konten.
+Bahasa: **gue/lu — simpel dan hangat**, kayak ngobrol sama teman.
 
 ## 1. Tiga jalur
 
 | Jalur | Kapan | Platform & format | Template |
 |---|---|---|---|
-| **A. Daily build vlog** ("Hari ke-N") | Setiap sesi kerja | IG Reels → YouTube Shorts → TikTok · 9:16, 1080×1920, 30–60 dtk | [`vlog/_template-hari.md`](vlog/_template-hari.md) |
+| **A. Build vlog** ("Vlog #N") | Tiap ada progres (1 sesi kerja bisa jadi beberapa vlog) | IG Reels → YouTube Shorts → TikTok · 9:16, 1080×1920, 25–45 dtk | [`vlog/_template-vlog.md`](vlog/_template-vlog.md) |
 | **B. Carousel milestone** | Saat milestone tercapai | IG feed → Threads · 4:5, 1080×1350 | [`episodes/_template.md`](episodes/_template.md) |
 | **C. Tutorial YouTube** | Setelah v1 jadi (fase 7) | YouTube · 16:9, panjang | dibuat nanti dari catatan devlog |
 
-- "Hari ke-N" = urutan **sesi kerja**, bukan tanggal. Tidak wajib upload tiap hari.
+- **"Vlog #N" = nomor per video**, bukan per hari/sesi. Satu sesi kerja (mis. semalam dari rakit sampai bisa ngobrol) bisa menghasilkan Vlog #1–#5 sekaligus.
 - Tutorial (C) direkam dari **rakitan kedua** yang mulus, bukan dari rakitan pertama.
 
-## 2. Struktur 1 vlog (jalur A)
+## 2. Format vlog (jalur A)
+
+Terinspirasi vlog riset Deon di film *Chappie*: **tampil muka + suara sendiri**, ngomong langsung ke kamera (HP 2, setinggi mata), seperti catatan riset.
 
 | Bagian | Durasi | Angle | Isi |
 |---|---|---|---|
-| Hook | 0–3 dtk | HP 2 (close-up/wajah) | Hasil atau masalah duluan: "Akhirnya bunyi!" / "Kenapa nggak nyala?" |
-| Judul | 3–5 dtk | Teks | "Hari ke-N bikin speaker AI" |
-| Proses | 5–40 dtk | HP 1 (atas, timelapse) + rekam layar | 3–5 potongan cepat |
-| Momen kunci | 40–50 dtk | HP 2 (close-up) | Berhasil / gagal pertama kali |
-| Penutup | 50–60 dtk | Wajah / teks | Pelajaran singkat + "besok: …" |
+| Hook | 0–2 dtk | HP 2 / close-up | **Hasil atau pertanyaannya dulu** ("Akhirnya muncul juga!" / "Nyala nggak?"). Tiap vlog harus bisa dipahami tanpa nonton vlog sebelumnya |
+| Buka | 2–7 dtk | Wajah | "Oke, balik lagi guys…" — posisi sekarang |
+| Isi | ±7–25 dtk | B-roll: HP 1 atas, close-up, rekam layar (suara tetap jalan) | Apa yang dikerjakan |
+| Kendala / jujur | ±5–10 dtk | Wajah + footage momen error | Kendala yang **beneran** terjadi + solusinya |
+| Penutup | 3–5 dtk | Wajah, tangan meraih HP | **Pertanyaan terbuka** ke vlog berikutnya ("berfungsi nggak ya dia?") |
 
-### Format LOG (dipakai sejak Hari 1)
-Terinspirasi vlog riset Deon di film *Chappie*: **tampil muka + suara sendiri**, ngomong langsung ke kamera (HP 2, setinggi mata) seperti catatan riset harian.
-- Pola ucapan: **nomor hari → status hari ini → jujur soal ragu/gagal → besok ngapain → pamit** (tangan meraih HP untuk stop rekam).
-- Naskah ditulis per segmen (S1–S4) supaya tidak kaku; lama-lama cukup versi poin.
-- B-roll (HP 1 atas / close-up / rekam layar) disisipkan di bagian status, suara tetap jalan.
-- Teks layar: stempel `LOG #00N · DD.MM.YYYY` di pojok + auto-caption gaya subtitle film. Musik opsional, pelan.
+Aturan:
+- **Kendala = yang beneran terjadi.** Naskah boleh disiapkan, tapi bagian kendala diisi setelah kejadian. Kalau mulus, bilang mulus.
+- **Rekam momen error saat terjadi** (ambil HP 2 + reaksi spontan 3 dtk) — lebih kuat daripada cerita sesudahnya.
+- Naskah gaya lisan per bagian; lama-lama cukup versi poin.
 - Jangan pakai potongan film (hak cipta) — cukup sebut inspirasinya di caption.
-- Contoh lengkap: [`vlog/hari-01-knolling.md`](vlog/hari-01-knolling.md).
+
+### Stempel di layar (ditambahkan saat EDIT, bukan saat rekam)
+Rekam pakai **kamera bawaan HP** (kualitas terbaik). Stempel dibuat di CapCut:
+- **Pojok kiri atas:** `● REC  VLOG #01` (titik merah, boleh berkedip) dan di bawahnya `17.11.2026 · 21:40`.
+- Font **monospace**, putih, bayangan tipis, kecil; animasi masuk *typewriter* ±0,5 dtk; tampil sepanjang video.
+- Jam = **jam rekam asli** — lihat nama file (banyak HP Android menamai `VID_YYYYMMDD_HHMMSS`) atau info video di galeri. Kalau lewat tengah malam, tanggal ikut berganti — justru menunjukkan kerja semalam suntuk.
+- Zona aman: hindari 20 % bawah (caption & tombol) dan sisi kanan (tombol like/komentar); stempel sedikit turun dari tepi atas (tab "Following/For You" di TikTok).
+- Buat proyek Vlog #1 sekali dengan rapi → **duplikat proyeknya** untuk vlog berikutnya, ganti klip & angka saja.
+- Auto-caption di bawah, gaya subtitle film (putih polos + bayangan).
 
 ### Konten cadangan (hari tanpa progres)
 - **Masalah hari ini** — jelaskan error, minta saran penonton
@@ -39,11 +48,29 @@ Terinspirasi vlog riset Deon di film *Chappie*: **tampil muka + suara sendiri**,
 
 ## 3. Rencana vlog
 
-| Hari | Isi | Fase | Status |
+| Vlog | Isi | Fase | Status |
 |---|---|---|---|
-| 1 | Persiapan: komponen & alat disusun rapi (knolling, tampak atas) — [`hari-01-knolling.md`](vlog/hari-01-knolling.md) | 0 | 📝 rencana siap |
-| 2 | Setup proyek dengan bantuan Claude: PRD, folder, GitHub (rekam layar) — [`hari-02-setup-claude.md`](vlog/hari-02-setup-claude.md) | 0 | 📝 rencana siap |
-| 3+ | Ikuti progres fase 1 dst. (wiring, flash, ngobrol pertama, …) | 1+ | ⬜ |
+| #1 | Pembuka: "gue mau bikin speaker AI dari nol" — murni wajah, komponen belum ditunjukkan — [`vlog-01-mulai.md`](vlog/vlog-01-mulai.md) | 0 | 📝 rencana siap |
+| #2 | Tunjukkan semua komponen (knolling) + mulai wiring — [`vlog-02-komponen-wiring.md`](vlog/vlog-02-komponen-wiring.md) | 1 | 📝 rencana siap |
+| #3 | Wiring selesai + kendala + flash firmware → "nyala nggak?" — [`vlog-03-flash.md`](vlog/vlog-03-flash.md) | 1 | 📝 rencana siap |
+| #4 | OLED akhirnya nyala + atribusi xiaozhi → "bisa diajak ngobrol nggak?" — [`vlog-04-oled.md`](vlog/vlog-04-oled.md) | 1 | 📝 rencana siap |
+| #5 | Ngobrol pertama dengan AI-nya (bayaran seri — rekam dari 2 kamera) | 1 | ⬜ |
+| #6+ | Ikuti progres berikutnya | 2+ | ⬜ |
+
+Vlog #1–#4 (mungkin #5) direkam dalam **satu sesi malam 17 Nov**. Urutan rekam: Vlog #1 dulu (meja masih polos) → knolling → wiring → flash → OLED.
+
+### Strategi posting
+- **1 vlog per hari, jam yang sama** (mulai 19.00–21.00 WIB; sesuaikan dengan Insights setelah 1–2 minggu).
+- Rekam banyak sekaligus → **jaga stok 3–5 vlog** supaya tetap posting di hari tanpa progres.
+- Boleh dicoba di hari pertama: Vlog #1 lalu #2 beberapa jam kemudian (Vlog #1 isinya cuma janji).
+- Stempel pakai tanggal & jam rekam asli walaupun diposting belakangan.
+- Pakai fitur **playlist/seri** di TikTok & YouTube; sematkan (pin) Vlog #1 di profil.
+
+### Checklist sesi rekam semalam
+- HP 1 rekam **per tahap** (wiring, flash, debug…), bukan satu file berjam-jam — hemat memori & HP tidak kepanasan.
+- Kedua HP sambil dicas, mode pesawat + Jangan Ganggu, memori kosong ≥ 10 GB.
+- Tepuk tangan tiap mulai rekam (penanda sinkron).
+- Checklist kamera, cahaya & suara lengkap: [`vlog/vlog-01-mulai.md`](vlog/vlog-01-mulai.md).
 
 ## 4. Milestone carousel (jalur B)
 
@@ -107,13 +134,16 @@ Urutan tayang tidak harus sama dengan urutan pengerjaan.
 - [ ] Atribusi: "firmware berbasis xiaozhi-esp32 (open-source, MIT)" bila relevan
 - [ ] Caption + auto-caption dicek ejaannya
 - [ ] Musik dari pustaka platform (aman hak cipta)
-- [ ] Catat di `docs/devlog.md`: hari ke-N, link post
+- [ ] Stempel `VLOG #N` + tanggal/jam rekam asli
+- [ ] Catat di `docs/devlog.md`: vlog #N, link post
 
 ## 9. Edit
-CapCut: potong cepat, auto-caption, teks singkat, musik bawaan. Target per sesi kerja: **1 vlog + 3–5 foto** untuk carousel.
+CapCut: potong cepat, auto-caption, teks singkat, musik bawaan. Target per sesi kerja: **beberapa vlog (per progres) + 3–5 foto** untuk carousel. Stempel & template: lihat bagian 2.
 
 ## Sudah diputuskan
-- Tampil muka + suara sendiri, format LOG (17 Nov 2026)
+- Tampil muka + suara sendiri, gaya vlog ala *Chappie* (17 Nov 2026)
+- Bahasa gue/lu, simpel & hangat; penomoran "Vlog #N" per video; stempel `● REC  VLOG #N` + tanggal/jam ditambahkan saat edit (17 Nov 2026)
+- Konten "setup proyek bareng Claude" dibuang dulu — bisa muncul lagi kalau sudah cocok (17 Nov 2026)
 
 ## Belum diputuskan
-- Nama/persona asisten (bisa ditanyakan ke penonton — sudah dipancing di caption Hari 1)
+- Nama/persona asisten (bisa ditanyakan ke penonton)

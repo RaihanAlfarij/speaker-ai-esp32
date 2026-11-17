@@ -153,11 +153,12 @@ Progres harian dicatat di [`docs/devlog.md`](devlog.md).
 
 | Jalur | Kapan | Platform | Usaha |
 |---|---|---|---|
-| **A. Daily build vlog** ("Hari ke-N") | Setiap sesi kerja | IG Reels → YouTube Shorts → TikTok (9:16, 30–60 dtk) | Minim — konten utama |
+| **A. Build vlog** ("Vlog #N") | Tiap ada progres | IG Reels → YouTube Shorts → TikTok (9:16, 25–45 dtk) | Minim — konten utama |
 | **B. Carousel milestone** | Saat milestone tercapai | IG feed → Threads (4:5, 1080×1350) | Sedang — ilmu & rangkuman |
 | **C. Tutorial YouTube** | Setelah v1 jadi | YouTube (16:9, panjang) | Tinggi — dari **rakitan kedua** yang mulus |
 
-- "Hari ke-N" dihitung **per sesi kerja**, bukan per tanggal kalender (tidak wajib upload tiap hari).
+- "Vlog #N" dihitung **per video**; satu sesi kerja bisa menghasilkan beberapa vlog. Posting 1 vlog/hari dengan stok 3–5 vlog.
+- Gaya: tampil muka + suara sendiri ala vlog Deon di film *Chappie*, bahasa gue/lu yang simpel & hangat.
 - Tutorial tidak direkam dari rakitan pertama (banyak jalan buntu). Rakitan kedua sekaligus menguji bahwa panduan bisa diikuti orang lain (bekal open-source & kit) dan menghasilkan unit kedua.
 - Footage terbaik dari jalur A dipakai ulang sebagai B-roll jalur B & C.
 
@@ -170,11 +171,14 @@ Progres harian dicatat di [`docs/devlog.md`](devlog.md).
 - **Privasi sebelum posting:** jangan tampilkan password WiFi, API key, `.config.yaml`, email pribadi.
 - Detail lengkap: [`content/plan.md`](../content/plan.md).
 
-### 9.3 Vlog awal (sebelum merakit)
-| Hari | Isi |
+### 9.3 Vlog awal (sesi malam 17 Nov)
+| Vlog | Isi |
 |---|---|
-| 1 | Persiapan: komponen & alat disusun rapi di meja (knolling, tampak atas) |
-| 2 | Setup proyek dengan bantuan Claude: PRD, folder, GitHub (rekam layar) |
+| #1 | Pembuka: "gue mau bikin speaker AI dari nol" |
+| #2 | Tunjukkan semua komponen (knolling) + mulai wiring |
+| #3 | Wiring selesai + kendala + flash firmware |
+| #4 | OLED menyala + atribusi xiaozhi |
+| #5 | Ngobrol pertama dengan AI-nya |
 
 ### 9.4 Milestone carousel (jalur B)
 
@@ -228,7 +232,7 @@ Lihat [`docs/decisions/`](decisions/).
 
 - [ ] Nama/persona asisten (wake word custom?) — juga untuk branding konten
 - [x] ~~Gaya konten~~ → daily build vlog, upload tiap ada progres (keputusan 7)
-- [x] ~~Tampil muka atau tidak; voice-over atau teks saja~~ → tampil muka + suara sendiri, format LOG (`content/plan.md` bagian 2)
+- [x] ~~Tampil muka atau tidak; voice-over atau teks saja~~ → tampil muka + suara sendiri, gaya vlog ala *Chappie*, bahasa gue/lu (`content/plan.md` bagian 2)
 - [ ] Server di mana: PC rumah, STB, atau VPS
 - [ ] LLM utama (Gemini Flash vs alternatif) & perlu mode "thinking"?
 - [ ] Driver final: speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator

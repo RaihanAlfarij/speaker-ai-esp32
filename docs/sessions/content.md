@@ -14,10 +14,10 @@ Tempel/rujuk file ini di awal sesi konten.
 3. **Tutorial YouTube** → setelah v1 jadi, dari rakitan kedua yang mulus (fase 7).
 
 ## Alat
-2 HP (HP 1 di tripod tampak atas, horizontal 4K, posisi tetap; HP 2 di holder meja close-up/wajah, vertikal), rekam layar laptop (Win+Alt+R / OBS). Edit di CapCut.
+2 HP: **HP 1** di holder = wajah/vlog (vertikal, direkam tiap satu tahap selesai, juga dipegang untuk shot atas & close-up, sumber suara utama); **HP 2** di tripod samping kanan agak belakang = rekam nonstop 1080p (tangan, breadboard, intip layar laptop; suaranya tidak dipakai karena dengung AC/langkah kaki). Rekam layar laptop untuk teks yang perlu terbaca. Edit di CapCut. Naskah tiap vlog punya **kartu kata kunci** — hafal itu, bukan kalimatnya (`content/plan.md` bagian 5).
 
 ## Posisi sekarang
-Fase 0 → 1. Rencana Vlog #1–#4 (naskah gue/lu, hook, shot list, teks layar, caption, checklist) siap di `content/vlog/vlog-01-mulai.md` … `vlog-04-oled.md`. Belum ada yang direkam/diposting.
+Fase 0 → 1. Naskah final Vlog #1–#4 (gue/lu, fokus dokumentasi + berbagi pengalaman, kendala versi A/B, kartu kata kunci, shot list, caption versi dokumentasi) siap di `content/vlog/vlog-01-mulai.md` … `vlog-04-oled.md`. Belum ada yang direkam/diposting.
 
 ## Langkah berikutnya
 1. Sesi rekam malam 17 Nov: Vlog #1 (meja masih polos) → #2 knolling + mulai wiring → #3 flash → #4 OLED → (#5 ngobrol pertama). Isi bagian "kendala nyata" sesuai kejadian.

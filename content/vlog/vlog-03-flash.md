@@ -1,69 +1,88 @@
-# Vlog #3 — Udah ke-wiring semua. Nyala nggak?
+# Vlog #3 — Wiring beres, waktunya flash
 
 - **Tanggal & jam rekam:** 17.11.2026 · [jam]
 - **Sesi kerja:** sesi 1 (malam 17 Nov)
 - **Fase teknis:** 1 (wiring selesai → flash firmware)
 - **Status:** ⬜ rekam · ⬜ edit · ⬜ posting (IG / Shorts / TikTok)
 
-> ⚠️ **Kendala di naskah ini masih tebakan.** Isi bagian [kurung siku] sesuai yang beneran terjadi. Kalau wiring-nya mulus, bilang mulus — itu juga cerita.
+> Bagian kendala ada **dua versi** — pakai yang sesuai kejadian. [Kurung siku] = isi dari kejadian nyata.
 
 ## Tujuan video
-Wiring selesai → ada kendala (kalau ada) → mulai flash firmware → **cliffhanger: berfungsi nggak?**
+Dokumentasi wiring (pakai pinout apa, jalur apa), kendala + pelajaran (kalau ada), lalu flash firmware → **cliffhanger: nyala nggak?**
 
-## Hook (0–2 dtk)
-- HP 1 atas: breadboard penuh kabel, selesai dirakit.
-- Suara: *"Semua udah ke-wiring. Tinggal satu pertanyaan: nyala nggak?"*
+## Naskah (±45 dtk)
+> **[breadboard jadi]**
+> "Semua udah ke-wiring. Tinggal satu pertanyaan: nyala nggak?"
+>
+> **[wajah]**
+> "Oke, balik lagi guys. Semua komponen udah gue sambungin di breadboard."
+>
+> **[close-up breadboard, geser pelan]**
+> "Biar gampang, pin-nya gue ikutin rangkaian standar dari project xiaozhi — namanya *bread-compact-wifi*. Jadi firmware siap pakainya bisa langsung jalan.
+> Mic sama amplifier pakai jalur I2S — jalur audio digital. OLED-nya pakai I2C, cuma dua kabel data."
+>
+> **Versi A — ada kendala** *(wajah + footage HP 2 saat error)*
+> "Tadi sempet ada masalah: [apa yang terjadi]. Ternyata [penyebabnya]. Udah gue benerin.
+> Pelajaran buat lu: [tips singkat]."
+>
+> **Versi B — mulus** *(wajah)*
+> "Sejauh ini mulus. Tapi ujian sebenarnya pas dinyalain."
+>
+> **[rekam layar flashing / HP 2 samping]**
+> "Sekarang gue flash firmware-nya ke ESP32. Gue pakai firmware siap pakai dulu, biar ketahuan hardware-nya udah bener atau belum — modif-modifnya belakangan."
+>
+> **[wajah]**
+> "Abis ini kita lihat… nyala nggak dia."
+> *(potong tepat saat tombol reset ditekan → layar hitam)*
 
-## Naskah (±35 dtk)
-**Buka** *(suara di atas gambar breadboard, lalu potong ke wajah)*
-> "So guys, semua komponennya udah gue wiring. Harusnya udah oke nih."
+### Kartu kata kunci
+1. **Udah ke-wiring — nyala nggak?**
+2. **Pin ikut standar xiaozhi** (*bread-compact-wifi*) → firmware langsung jalan
+3. **I2S** = mic & amp (audio digital) · **I2C** = OLED (2 kabel)
+4. **Kendala → penyebab → pelajaran** (atau: mulus, ujiannya pas nyala)
+5. **Firmware siap pakai dulu** → tahu hardware bener → nyala nggak?
 
-**Kendala** *(wajah; sisipkan footage momen error kalau ada)*
-> "Tadi gue sempet ada kendala — [salah pasang kabel speaker]. Udah gue benerin, harusnya bener ya ini."
-
-**Isi** *(gambar rekam layar flashing / close-up kabel USB dicolok)*
-> "Sekarang gue mau flash firmware-nya dulu ke ESP32-nya…"
-
-**Penutup** *(wajah)*
-> "…abis itu kita lihat — berfungsi nggak ya dia."
-> *(tangan meraih HP → stop rekam)*
-
-## Kendala nyata (isi setelah rekam)
+## Kendala nyata (isi setelah kejadian)
 - Apa yang error: 
 - Penyebab: 
 - Solusi: 
-- Ada footage momen error-nya? ⬜
+- Pelajaran / tips untuk penonton: 
+- Jam kejadian di rekaman HP 2 samping: 
 
-## Rencana video (±35 dtk, 9:16)
-| Bagian | Durasi | Klip / angle | Teks layar | Suara |
+## Rencana video (±45 dtk, 9:16)
+| Bagian | Durasi | Klip | Teks layar | Suara |
 |---|---|---|---|---|
-| Hook | 0–3 dtk | HP 1 atas: breadboard jadi | stempel `● REC  VLOG #03` / `[tanggal] · [jam]` | Buka |
-| Wajah | 3–7 dtk | HP 2 wajah | — | Buka (lanjut) |
-| Kendala | 7–18 dtk | HP 2 close-up momen error / reaksi → wajah | `❌ [kendala singkat]` lalu `✅ dibenerin` | Kendala |
-| Flash | 18–30 dtk | HP 2 close-up kabel USB dicolok + rekam layar progress flashing (dipercepat) | `Flash firmware…` | Isi |
-| Cliffhanger | 30–35 dtk | Wajah → potong tepat saat tombol reset ditekan → **layar hitam** | `Berfungsi nggak? → Vlog #4` | Penutup |
+| Hook | 0–3 dtk | HP 1 close-up breadboard jadi (atau crop HP 2 samping) | stempel `● REC  VLOG #03` / `[tanggal] · [jam]` | "Semua udah ke-wiring…" |
+| Buka | 3–6 dtk | HP 1 wajah | — | "Oke, balik lagi…" |
+| Wiring | 6–18 dtk | HP 1 close-up geser pelan | `pinout: bread-compact-wifi (xiaozhi)` · `I2S: mic + amp` · `I2C: OLED` | "Biar gampang…" |
+| Kendala | 18–28 dtk | A: footage error dari HP 2 samping → wajah · B: wajah | A: `❌ [kendala]` → `✅ [solusi]` | Versi A / B |
+| Flash | 28–40 dtk | Rekam layar progress flashing (dipercepat) / HP 2 samping | `flash firmware siap pakai` | "Sekarang gue flash…" |
+| Cliffhanger | 40–45 dtk | HP 1 wajah → potong saat reset → hitam | `Nyala nggak? → Vlog #4` | "Abis ini kita lihat…" |
 
 ## Shot list
 | # | Kamera | Shot | Catatan |
 |---|---|---|---|
-| 1 | HP 1 atas | Rekam terus selama wiring (per tahap) | Bahan timelapse |
-| 2 | HP 2 close-up | **Momen kendala saat terjadi** + reaksi spontan 3 dtk | Paling berharga — langsung ambil HP 2 begitu ada yang aneh |
-| 3 | HP 2 close-up | Breadboard selesai, geser pelan dari ujung ke ujung | |
-| 4 | Laptop | Rekam layar proses flashing (progress bar) | Zoom 125–150 % |
-| 5 | HP 2 close-up | Kabel USB dicolok, jari menekan tombol BOOT/RESET | |
-| 6 | HP 2 wajah | Naskah, 2–3 take | |
+| 1 | HP 2 samping | Nonstop selama wiring & debug | Momen error otomatis terekam — catat jamnya |
+| 2 | HP 1 dipegang | Reaksi spontan 3 dtk saat ada yang aneh | Kalau sempat; kalau tidak, cukup dari HP 2 |
+| 3 | HP 1 dipegang | Breadboard jadi, geser pelan ujung ke ujung | |
+| 4 | Laptop | Rekam layar flashing (progress bar) | Zoom 125–150 % |
+| 5 | HP 1 dipegang | Kabel USB dicolok, jari menekan BOOT/RESET | |
+| 6 | HP 1 wajah | Naskah per blok, 2–3 take | Rekam setelah tahap wiring selesai |
 
 ## Caption
 **Instagram Reels**
 ```
-VLOG #3 — semua komponen udah ke-wiring.
+VLOG #3 — wiring beres, waktunya flash firmware.
 
-Sempet ada kendala: [kendala singkat]. Udah dibenerin, harusnya aman.
-Sekarang flash firmware ke ESP32… berfungsi nggak ya dia? 😬
+Langkah di vlog ini:
+1. Wiring di breadboard, pin ikut rangkaian standar xiaozhi (bread-compact-wifi) biar firmware siap pakai langsung jalan
+2. Mic INMP441 + amp MAX98357A lewat I2S, OLED lewat I2C
+3. [Kendala: … → solusi: …]
+4. Flash firmware siap pakai dulu — buat ngecek hardware-nya udah bener sebelum dimodif
 
-Lanjut di vlog berikutnya.
+Nyala nggak? Lanjut di Vlog #4 😬
 
-#speakerAI #ESP32 #ESP32S3 #buildinpublic #diyelectronics #makerindonesia #breadboard #firmware #iot #techvlog
+#speakerAI #ESP32 #ESP32S3 #xiaozhi #buildinpublic #diyelectronics #makerindonesia #breadboard #firmware #techvlog
 ```
 **TikTok**
 ```
@@ -71,17 +90,17 @@ Vlog #3: wiring beres, flash firmware… nyala nggak nih? 😬
 #speakerAI #ESP32 #buildinpublic #diyelectronics #fyp
 ```
 **YouTube Shorts**
-- Judul: `Vlog #3 — Udah Ke-wiring, Nyala Nggak? #shorts`
+- Judul: `Vlog #3 — Wiring Beres, Nyala Nggak? #shorts`
 
 ## File footage
-- `20261117_atas_wiring-NN.mp4`
-- `20261117_close_kendala-<apa>.mp4`
+- `20261117_samping_sesi1-NN.mp4`
+- `20261117_close_breadboard.mp4` · `20261117_close_reaksi-<apa>.mp4`
 - `20261117_layar_flash.mp4`
-- `20261117_wajah_vlog03.mp4`
+- `20261117_wajah_vlog03-bNN.mp4`
 
 ## Checklist sebelum posting
-- [ ] Kendala di naskah & caption = kendala yang beneran terjadi
-- [ ] Rekam layar: tidak ada password WiFi / akun / notifikasi
+- [ ] Versi kendala (A/B) sesuai yang beneran terjadi; caption poin 3 diisi/dihapus
+- [ ] Layar laptop di footage HP 2 & rekam layar: tidak ada password/akun/notifikasi
 - [ ] Stempel `VLOG #03` + jam rekam asli
 - [ ] Catat di `docs/devlog.md` + isi link
 

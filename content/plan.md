@@ -16,19 +16,20 @@ Bahasa: **gue/lu — simpel dan hangat**, kayak ngobrol sama teman.
 
 ## 2. Format vlog (jalur A)
 
-Terinspirasi vlog riset Deon di film *Chappie*: **tampil muka + suara sendiri**, ngomong langsung ke kamera (HP 2, setinggi mata), seperti catatan riset.
+Terinspirasi vlog riset Deon di film *Chappie*: **tampil muka + suara sendiri**, ngomong langsung ke kamera (HP 1 wajah, setinggi mata), seperti catatan riset. Tujuannya **dokumentasi + berbagi pengalaman**: tiap vlog menjelaskan *apa* yang dikerjakan, *kenapa*, dan satu tips/pelajaran.
 
 | Bagian | Durasi | Angle | Isi |
 |---|---|---|---|
-| Hook | 0–2 dtk | HP 2 / close-up | **Hasil atau pertanyaannya dulu** ("Akhirnya muncul juga!" / "Nyala nggak?"). Tiap vlog harus bisa dipahami tanpa nonton vlog sebelumnya |
+| Hook | 0–2 dtk | HP 1 close-up / wajah | **Hasil atau pertanyaannya dulu** ("Akhirnya muncul juga!" / "Nyala nggak?"). Tiap vlog harus bisa dipahami tanpa nonton vlog sebelumnya |
 | Buka | 2–7 dtk | Wajah | "Oke, balik lagi guys…" — posisi sekarang |
-| Isi | ±7–25 dtk | B-roll: HP 1 atas, close-up, rekam layar (suara tetap jalan) | Apa yang dikerjakan |
+| Isi | ±7–25 dtk | B-roll: close-up HP 1, HP 2 samping, rekam layar (suara tetap jalan) | Apa yang dikerjakan + **kenapa** |
 | Kendala / jujur | ±5–10 dtk | Wajah + footage momen error | Kendala yang **beneran** terjadi + solusinya |
 | Penutup | 3–5 dtk | Wajah, tangan meraih HP | **Pertanyaan terbuka** ke vlog berikutnya ("berfungsi nggak ya dia?") |
 
 Aturan:
 - **Kendala = yang beneran terjadi.** Naskah boleh disiapkan, tapi bagian kendala diisi setelah kejadian. Kalau mulus, bilang mulus.
-- **Rekam momen error saat terjadi** (ambil HP 2 + reaksi spontan 3 dtk) — lebih kuat daripada cerita sesudahnya.
+- **Momen error terekam otomatis** oleh HP 2 samping (nonstop) — catat jamnya. Kalau sempat, ambil HP 1 untuk close-up + reaksi spontan 3 dtk.
+- Bagian kendala di naskah ditulis **dua versi** (A: ada kendala, B: mulus) — pakai yang sesuai kejadian.
 - Naskah gaya lisan per bagian; lama-lama cukup versi poin.
 - Jangan pakai potongan film (hak cipta) — cukup sebut inspirasinya di caption.
 
@@ -67,7 +68,8 @@ Vlog #1–#4 (mungkin #5) direkam dalam **satu sesi malam 17 Nov**. Urutan rekam
 - Pakai fitur **playlist/seri** di TikTok & YouTube; sematkan (pin) Vlog #1 di profil.
 
 ### Checklist sesi rekam semalam
-- HP 1 rekam **per tahap** (wiring, flash, debug…), bukan satu file berjam-jam — hemat memori & HP tidak kepanasan.
+- HP 2 samping rekam **nonstop 1080p** (4K bisa puluhan GB per jam), sambil dicas; memori kosong ≥ 30 GB.
+- HP 1 wajah merekam **setiap satu tahap selesai** — selagi masih fresh.
 - Kedua HP sambil dicas, mode pesawat + Jangan Ganggu, memori kosong ≥ 10 GB.
 - Tepuk tangan tiap mulai rekam (penanda sinkron).
 - Checklist kamera, cahaya & suara lengkap: [`vlog/vlog-01-mulai.md`](vlog/vlog-01-mulai.md).
@@ -93,25 +95,41 @@ Urutan tayang tidak harus sama dengan urutan pengerjaan.
 
 ## 5. Setup kamera (2 HP + 1 tripod + 1 holder)
 
-**HP 1 — tripod, tampak atas (angle utama)**
-- Tripod di belakang/samping meja, kepala ditekuk ke bawah (hampir tegak lurus; 60–75° juga oke).
-- Rekam **horizontal 4K** → bisa di-crop 9:16 untuk Reels, versi lebar untuk YouTube.
-- Posisi **tetap**; cukup tekan rekam tiap mulai sesi.
+**HP 1 — wajah / vlog (holder, kamera depan, vertikal 9:16)**
+- Di depan, setinggi mata, ±50–70 cm. Merekam **setiap satu tahap selesai** (Vlog #N).
+- Juga dipakai **dipegang** untuk shot tampak atas (knolling) dan close-up (komponen, OLED menyala, reaksi).
+- **Sumber suara utama** — paling dekat ke mulut.
 
-**HP 2 — holder meja, close-up (pendukung)**
-- Rendah di samping, 30–45°, ke tangan/breadboard. **Vertikal 9:16**.
-- Dipindah hanya untuk momen kunci (OLED menyala, LED ring, bunyi pertama, multimeter) atau untuk wajah/reaksi.
+**HP 2 — samping (tripod, kanan agak belakang, rekam nonstop)**
+- Frame: tangan + breadboard + sebagian layar laptop ("ngintip" layar). Horizontal, **1080p 30 fps**.
+- Rekam terus sepanjang sesi → bahan B-roll, timelapse, dan **momen error yang tidak sempat direkam HP 1**. Catat jam kejadian penting.
+- Suaranya (dengung AC, langkah kaki) **tidak dipakai** untuk bagian ngomong — di edit dikecilkan/dimatikan atau diganti musik pelan.
+- ⚠️ Layar laptop ikut terekam: saat mengetik password WiFi/akun, tutup layar atau catat jamnya untuk di-blur.
 
-**Laptop — rekam layar**
-- Win + Alt + R (Xbox Game Bar) atau OBS. Zoom browser/editor 125–150 %.
+**Laptop — rekam layar** (untuk teks yang perlu terbaca jelas: flashing, kode)
+- Snipping Tool (Win + Shift + R), Xbox Game Bar (Win + Alt + R, hanya satu aplikasi), atau OBS. Zoom 125–150 %.
+
+**Suara**
+- AC dimatikan sebentar **hanya saat ngomong ke HP 1**; pintu ditutup.
+- Ada langkah kaki / suara orang saat ngomong → diam, ulangi kalimatnya (dipotong saat edit).
+- Dengung yang konstan bisa dikurangi dengan fitur pengurang noise di menu audio CapCut; suara sesaat (langkah kaki) lebih sulit — lebih baik diulang.
+- Opsional nanti: mic clip-on untuk HP 1.
 
 **Trik gambar**
-- Cahaya jendela dari samping, bukan dari belakang; malam: lampu meja dipantulkan ke dinding.
-- Kunci fokus & exposure (tekan lama di layar, AE/AF lock).
-- Anti-flicker 50 Hz atau shutter 1/50–1/100.
+- Cahaya dari depan-samping wajah; malam: lampu meja dipantulkan ke dinding.
+- Kunci fokus & exposure (tekan lama di layar, AE/AF lock); anti-flicker 50 Hz.
 - Mode pesawat + Jangan Ganggu, HP sambil dicas, cek sisa memori.
 - Alas meja polos (cutting mat / karton gelap).
 - **Tepuk tangan** di awal (sinkron 2 kamera) dan di momen penting (penanda saat edit).
+
+### Cara ngomong lancar tanpa hafalan kata per kata
+1. **Hafal kartu kata kunci, bukan naskahnya.** Tiap file vlog punya 5 baris kata kunci = urutan cerita. Ngomong pakai kalimat sendiri; naskah cuma contoh.
+2. **Hafal persis 2 kalimat saja:** kalimat pembuka (hook) dan kalimat penutup. Yang di tengah boleh bebas.
+3. **Rekam per blok**, bukan satu video utuh. Satu blok = satu baris kata kunci (5–10 dtk). Salah? Diam 2 dtk, ulangi kalimat itu saja. Sambungan ditutup B-roll / jump cut.
+4. **Baca keras-keras 2–3×** sebelum rekam, lalu coba sekali tanpa melihat. Take pertama = pemanasan.
+5. **Contekan dekat lensa:** kartu kata kunci di kertas kecil yang ditempel tepat di bawah/samping HP 1, atau di layar laptop di belakang HP — mata tetap dekat lensa. Aplikasi teleprompter juga bisa, tapi membaca kalimat utuh biasanya bikin terdengar kaku; pakai untuk kata kunci saja.
+6. **Ngomong sedikit lebih pelan & lebih semangat** dari biasa; beri jeda antar-blok (memudahkan potong).
+7. Kamu baru selesai mengerjakan tahapnya — **ceritakan saja apa yang barusan terjadi**, seperti cerita ke teman. Itu yang paling natural.
 
 ## 6. Checklist stok footage (B-roll)
 - [ ] Close-up tiap komponen

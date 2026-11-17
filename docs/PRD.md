@@ -163,8 +163,8 @@ Progres harian dicatat di [`docs/devlog.md`](devlog.md).
 - Footage terbaik dari jalur A dipakai ulang sebagai B-roll jalur B & C.
 
 ### 9.2 Produksi
-- **HP 1 (tripod):** tampak atas meja, horizontal 4K, posisi tetap, rekam terus tiap sesi.
-- **HP 2 (holder meja):** close-up 30–45° atau wajah, vertikal 9:16, dipindah hanya untuk momen kunci.
+- **HP 1 (holder, wajah):** vlog ngomong ke kamera, vertikal 9:16, direkam setiap satu tahap selesai; juga dipegang untuk shot atas & close-up. Sumber suara utama.
+- **HP 2 (tripod, samping kanan agak belakang):** rekam nonstop 1080p — tangan, breadboard, sebagian layar laptop; bahan B-roll & momen error. Suaranya tidak dipakai (dengung AC, langkah kaki).
 - **Laptop:** rekam layar (Win+Alt+R / OBS), zoom 125–150 %.
 - Tepuk tangan di awal (sinkron) dan di momen penting (penanda).
 - Edit: CapCut, auto-caption, musik dari pustaka platform.

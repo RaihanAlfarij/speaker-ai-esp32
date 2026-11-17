@@ -1,92 +1,108 @@
-# Vlog #4 — Akhirnya muncul juga!
+# Vlog #4 — Nyala! Lanjut biar bisa ngobrol
 
 - **Tanggal & jam rekam:** [tanggal] · [jam]
 - **Sesi kerja:** sesi 1 (malam 17 Nov) — kalau masih sanggup
-- **Fase teknis:** 1 (firmware jalan → setup supaya bisa ngobrol)
+- **Fase teknis:** 1 (firmware jalan → setup WiFi supaya bisa ngobrol)
 - **Status:** ⬜ rekam · ⬜ edit · ⬜ posting (IG / Shorts / TikTok)
 
-> ⚠️ **Kendala di naskah ini masih tebakan.** Isi sesuai kejadian. Catatan teknis: kalau gambar OLED bergeser/berbintik, kemungkinan driver bawaan SSD1306 sementara OLED kita **SH1106** (lihat `docs/hardware/pinout.md` & PRD 6.1).
+> Bagian kendala ada **dua versi** — pakai yang sesuai kejadian.
+> Catatan teknis: kalau gambar OLED bergeser/berbintik, kemungkinan driver bawaan SSD1306 sementara OLED kita **SH1106** (lihat PRD 6.1).
 
 ## Tujuan video
-Bayar cliffhanger Vlog #3: **OLED menyala**. Ceritakan kendala + solusinya, sebut atribusi xiaozhi, lalu buka cliffhanger baru: *bisa diajak ngobrol nggak?*
+Bayar cliffhanger Vlog #3 (**nyala!**), atribusi xiaozhi, dokumentasi kendala (kalau ada), dan jelaskan **kenapa perlu WiFi: AI-nya mikir di server** → cliffhanger baru: bisa ngobrol nggak?
 
-## Hook (0–2 dtk)
-- HP 2 close-up: OLED menyala pertama kali (gambar/emoji muncul).
-- Suara spontan: *"Akhirnya muncul juga!"*
+## Naskah (±45 dtk)
+> **[close-up OLED menyala]**
+> Versi A (sempat macet): "Akhirnya muncul juga!"
+> Versi B (langsung jalan): "Nyala!"
+>
+> **[wajah]**
+> "Oke, balik lagi guys. Firmware-nya udah masuk.
+> Firmware ini dari project open-source namanya xiaozhi — bebas dipakai dan dimodif. Makasih banget buat yang bikin."
+>
+> **Versi A — sempat macet** *(wajah + footage OLED saat masih error)*
+> "Tadi sempet macet: [OLED nggak mau nyala / gambarnya geser]. Ternyata [penyebabnya]. Gue modif sedikit di [bagian yang diubah], dan akhirnya muncul juga."
+>
+> **Versi B — langsung jalan** *(wajah)*
+> "Langsung nyala di percobaan pertama. Jarang-jarang nih."
+>
+> **[rekam layar / HP setup WiFi]**
+> "Biar bisa diajak ngobrol, dia harus konek WiFi dulu. Soalnya AI-nya nggak jalan di chip sekecil ini — ESP32 cuma ngerekam suara lu, ngirim ke server, terus muterin jawabannya. Mikirnya di server."
+>
+> **[wajah]**
+> "So, sekarang kita setup WiFi-nya, terus kita coba ajak ngobrol. Bakal nyambung nggak ya?"
+> *(tangan meraih HP)*
 
-## Naskah (±35 dtk)
-**Buka** *(wajah)*
-> "Oke, balik lagi guys.
-> Firmware-nya udah ke-flash — gue pakai project open-source, namanya xiaozhi."
+### Kartu kata kunci
+1. **Nyala! / Akhirnya muncul!**
+2. **Firmware masuk** → **xiaozhi**, open-source, makasih
+3. **Kendala → penyebab → modif** (atau: langsung nyala, jarang-jarang)
+4. **Perlu WiFi** → ESP32 rekam & putar, **mikirnya di server**
+5. **Setup WiFi → ajak ngobrol** → nyambung nggak?
 
-**Kendala** *(wajah; sisipkan footage OLED yang masih error)*
-> "Tadi sempet macet — [OLED-nya nggak mau nyala].
-> Akhirnya gue modif sedikit [bagian driver OLED-nya]…"
-
-**Hasil** *(close-up OLED menyala)*
-> "…dan akhirnya muncul juga nih gambarnya."
-
-**Penutup** *(wajah)*
-> "So, kita lanjut setup biar dia bisa diajak ngobrol."
-> *(tangan meraih HP → stop rekam)*
-
-## Kendala nyata (isi setelah rekam)
+## Kendala nyata (isi setelah kejadian)
 - Apa yang error: 
 - Penyebab: 
-- Solusi (file/baris yang dimodif): 
-- Ada footage momen error-nya? ⬜
+- Solusi (file/bagian yang dimodif): 
+- Jam kejadian di rekaman HP 2 samping: 
 
-## Rencana video (±35 dtk, 9:16)
-| Bagian | Durasi | Klip / angle | Teks layar | Suara |
+## Rencana video (±45 dtk, 9:16)
+| Bagian | Durasi | Klip | Teks layar | Suara |
 |---|---|---|---|---|
-| Hook | 0–2 dtk | HP 2 close-up OLED menyala | stempel `● REC  VLOG #04` / `[tanggal] · [jam]` | "Akhirnya muncul juga!" |
-| Buka | 2–8 dtk | HP 2 wajah | `firmware: xiaozhi-esp32 (open-source)` | Buka |
-| Kendala | 8–20 dtk | Footage OLED error → rekam layar kode yang dimodif (sebentar, zoom) | `❌ OLED nggak nyala` → `🔧 modif driver` | Kendala |
-| Hasil | 20–28 dtk | HP 2 close-up OLED menyala, pelan | `✅` | Hasil |
-| Cliffhanger | 28–35 dtk | Wajah, tangan meraih HP | `Bisa diajak ngobrol nggak? → Vlog #5` | Penutup |
+| Hook | 0–2 dtk | HP 1 close-up OLED menyala | stempel `● REC  VLOG #04` / `[tanggal] · [jam]` | "Akhirnya…!" / "Nyala!" |
+| Buka | 2–10 dtk | HP 1 wajah | `firmware: xiaozhi-esp32 (open-source, MIT)` | "Oke, balik lagi…" |
+| Kendala | 10–22 dtk | A: footage OLED error (HP 2 samping / HP 1) + rekam layar kode yang dimodif · B: wajah | A: `❌ OLED [kendala]` → `🔧 [solusi]` | Versi A / B |
+| Kenapa WiFi | 22–38 dtk | Rekam layar/HP setup WiFi (password disembunyikan) | Diagram teks: `suara → ESP32 → WiFi → server (AI) → jawaban` | "Biar bisa diajak ngobrol…" |
+| Cliffhanger | 38–45 dtk | HP 1 wajah, tangan meraih HP | `Bisa ngobrol nggak? → Vlog #5` | "So, sekarang…" |
 
 ## Shot list
 | # | Kamera | Shot | Catatan |
 |---|---|---|---|
-| 1 | HP 2 close-up | OLED saat masih error (kosong/berbintik) | Ambil saat kejadian |
-| 2 | Laptop | Rekam layar bagian kode yang dimodif + build/flash ulang | Tutup file `.config`/kredensial |
-| 3 | HP 2 close-up | **OLED menyala pertama kali** + reaksi spontan | Momen kunci — rekam dari 2 kamera kalau bisa |
-| 4 | HP 2 wajah | Naskah, 2–3 take | |
+| 1 | HP 1 dipegang | OLED saat masih error (kalau terjadi) | |
+| 2 | Laptop | Rekam layar bagian kode yang dimodif + build/flash ulang | Tutup file konfigurasi/kredensial |
+| 3 | HP 1 dipegang | **OLED menyala pertama kali** + reaksi spontan | Momen kunci — HP 2 samping juga merekam |
+| 4 | HP 1 wajah | Naskah per blok, 2–3 take | |
+| 5 | Laptop / HP lain | Proses setup WiFi | **Jangan rekam saat mengetik password** |
 
-## Checklist privasi (setup ngobrol dimulai setelah video ini)
-- [ ] Waktu provisioning WiFi lewat HP: **password WiFi jangan terekam**
-- [ ] Console xiaozhi.me: kode aktivasi, no. HP/email jangan terlihat (atau blur)
+## Checklist privasi (setup ngobrol)
+- [ ] Password WiFi tidak terekam — di rekam layar **maupun** di footage HP 2 samping (layar laptop kelihatan!)
+- [ ] Console xiaozhi.me: kode aktivasi, no. HP/email tidak terlihat (atau blur)
 - [ ] Tidak ada API key / token di layar
 
 ## Caption
 **Instagram Reels**
 ```
-VLOG #4 — akhirnya OLED-nya nyala! 🥹
+VLOG #4 — nyala! 🥹
 
-Firmware-nya pakai xiaozhi-esp32 (open-source, lisensi MIT). Tadi sempet macet: [kendala singkat]. Gue modif sedikit [bagian yang dimodif], dan akhirnya keluar juga gambarnya.
+Langkah di vlog ini:
+1. Firmware siap pakai dari xiaozhi-esp32 (open-source, lisensi MIT) masuk ke ESP32
+2. [Kendala: … → solusi: …]
+3. Next: konek WiFi — karena AI-nya nggak jalan di ESP32. ESP32 cuma ngerekam suara, kirim ke server, terus muterin jawabannya. Mikirnya di server.
 
-Next: setup biar dia bisa diajak ngobrol. Bisa nggak ya? 👀
+Bisa diajak ngobrol nggak? Lanjut di Vlog #5 👀
 
 #speakerAI #ESP32 #ESP32S3 #xiaozhi #opensource #buildinpublic #diyelectronics #makerindonesia #OLED #firmware #techvlog
 ```
 **TikTok**
 ```
-Vlog #4: OLED-nya akhirnya nyala setelah macet 🥹 next: bisa diajak ngobrol nggak?
+Vlog #4: nyala! 🥹 next: bisa diajak ngobrol nggak?
 #speakerAI #ESP32 #xiaozhi #buildinpublic #fyp
 ```
 **YouTube Shorts**
-- Judul: `Vlog #4 — Akhirnya OLED-nya Nyala! #shorts`
+- Judul: `Vlog #4 — Akhirnya Nyala! #shorts`
 - Deskripsi: tambah `Firmware: xiaozhi-esp32 (MIT) — github.com/78/xiaozhi-esp32`
 
 ## File footage
 - `YYYYMMDD_close_oled-error.mp4` · `YYYYMMDD_close_oled-nyala.mp4`
-- `YYYYMMDD_layar_modif-oled.mp4`
-- `YYYYMMDD_wajah_vlog04.mp4`
+- `YYYYMMDD_layar_modif-oled.mp4` · `YYYYMMDD_layar_setup-wifi.mp4`
+- `YYYYMMDD_wajah_vlog04-bNN.mp4`
+- `YYYYMMDD_samping_sesi1-NN.mp4`
 
 ## Checklist sebelum posting
-- [ ] Kendala & solusi = yang beneran terjadi
+- [ ] Versi kendala (A/B) & caption poin 2 sesuai kejadian
 - [ ] Atribusi xiaozhi-esp32 (MIT) ada di caption
-- [ ] Stempel `VLOG #04` + tanggal/jam rekam asli (kalau lewat tengah malam, tanggalnya ikut berganti)
+- [ ] Privasi layar (lihat checklist di atas)
+- [ ] Stempel `VLOG #04` + tanggal/jam rekam asli (lewat tengah malam → tanggal berganti)
 - [ ] Catat di `docs/devlog.md` + isi link
 
 ## Link post

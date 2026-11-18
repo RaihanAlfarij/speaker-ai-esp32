@@ -31,3 +31,4 @@ Mengikuti board profile `bread-compact-wifi` di xiaozhi-esp32 (`main/boards/brea
 - TTP223 mengkalibrasi saat power-on — jangan disentuh ketika menyalakan.
 - WS2812 dengan data 3,3 V dan suplai 5 V itu marginal (VIH = 0,7 × VDD). Kalau warna kacau: beri daya ring lewat 1 dioda (~4,3 V) atau pakai level shifter 74AHCT125.
 - Saat masih ditenagai USB laptop, batasi brightness ring (16 LED putih penuh ≈ 1 A).
+- Devkit klon yang dipakai: pin 5V **tidak** dialiri dari USB (terukur 0 V). Sejak fase 1, 5V disuplai dari luar (modul IP2312) ke pin 5V devkit + VIN amp, GND bersama. Jangan sambungkan 5V eksternal dengan 5V USB laptop secara langsung (mis. menjembatani pad IN-OUT, kalau ada) — arus bisa balik ke port laptop.

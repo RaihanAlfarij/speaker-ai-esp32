@@ -6,7 +6,7 @@ Status: ✅ sudah ada · 🛒 dibeli/dalam pengiriman · ⬜ belum
 | Komponen | Qty | Status | Catatan |
 |---|---|---|---|
 | ESP32-S3-N16R8 DevKit | 1 | ✅ | |
-| INMP441 mic I2S | 2 | ✅ | 1 spare / untuk 2-mic nanti |
+| INMP441 mic I2S | 2 | ✅ | 1 spare / untuk 2-mic nanti. Unit #1 tidak menangkap suara saat fase 1 — cek |
 | MAX98357A amp I2S | 3 | ✅ | 2 spare |
 | Speaker 4 Ω 5–10 W neodymium | 2 | ✅ | Klaim "10 Hz–120 kHz" = marketing. Ukur DCR (3,2–3,8 Ω = OK) |
 | OLED 1,3" SH1106 I2C | 1 | ✅ | |

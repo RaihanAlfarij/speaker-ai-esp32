@@ -80,7 +80,7 @@ Prinsip: **biaya bulanan seminimal mungkin**, setiap fase menghasilkan sesuatu y
 - Base: **xiaozhi-esp32** (MIT), board profile `bread-compact-wifi`, OLED **SH1106 128×64**.
 - Repo firmware = fork **`RaihanAlfarij/xiaozhi-esp32`**, dipasang sebagai git submodule `firmware/xiaozhi-esp32` (branch kerja `speaker-ai`, remote `upstream` → repo asli).
 - Modifikasi rencana: ring WS2812 (status), 2 sensor touch (talk & volume tap/hold), UI OLED versi sendiri, bahasa default, server URL ke server sendiri.
-- Toolchain: ESP-IDF ≥ 5.4 (VS Code + ekstensi ESP-IDF).
+- Toolchain: ESP-IDF ≥ 6.0.1, disarankan branch `release/v6.1` (VS Code + ekstensi ESP-IDF). Firmware xiaozhi 2.6.0 tidak mendukung IDF 5.x.
 
 ### 6.2 Lapis otak — server
 - **xiaozhi-esp32-server** (Python, Docker) di PC/laptop/STB rumah; VPS opsional.

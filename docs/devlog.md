@@ -5,7 +5,7 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 ---
 
 ## 2026-11-18 — Fase 1: breadboard + firmware siap pakai → bisa ngobrol ✅
-**Hasil:** asisten (nama sementara **Sunday**) bisa diajak ngobrol dalam Bahasa Indonesia lewat server resmi xiaozhi.me. Jeda selesai bicara → kalimat jawaban pertama ≈ 1–1,5 s (target PRD ≲ 3 s). Interupsi (`Abort speaking`) dan wake word jalan.
+**Hasil:** asisten (nama sementara **Sunday**, lalu **Jason**) bisa diajak ngobrol dalam Bahasa Indonesia lewat server resmi xiaozhi.me. Jeda selesai bicara → kalimat jawaban pertama ≈ 1–1,5 s (target PRD ≲ 3 s). Interupsi (`Abort speaking`) dan wake word jalan.
 
 **Yang dikerjakan**
 - Wiring breadboard sesuai `docs/hardware/pinout.md` (ring WS2812 belum dipasang).
@@ -30,9 +30,18 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 - LLM: hitungan dasar benar, jujur saat tidak tahu, tapi tidak punya data real-time (harga emas, berita, film baru), mudah ikut premis yang salah, dan "tutup mic" tidak benar-benar menutup sesi ("selamat tinggal" berhasil).
 - Musik (server resmi): tool `search_music`/`play_music` hanya katalog kecil lagu Mandarin; lagu trend tidak ada → butuh plugin sendiri (fase 4).
 
+**Update (19 Nov, dini hari) — OLED beres ✅**
+- Firmware dibuat lewat **firmware builder xiaozhi.me** (xiaozhi.me/console/firmware-builder): v2.6.0, chip ESP32-S3, board `bread-compact-wifi`, display **SH1106 128×64**, bahasa firmware **Indonesia**, wake word **"Hi, Jason"** (`wn9_hijason_tts2`). Flash via esptool-js @ 0x0.
+- Hasil: OLED tampil bersih — status bar (WiFi, jam), wajah emoji berganti ekspresi, status "Mendengarkan…/Berbicara…", teks percakapan bergulir.
+- Nama asisten diganti jadi **Jason** (sementara, menyamakan dengan wake word).
+- Build firmware sendiri **tidak bisa dari workspace Claude**: `dl.espressif.com` & `components.espressif.com` diblokir. Cadangan: GitHub Actions di fork (push ke branch `ci/*` → artefak `merged-binary.bin`). Untuk fase 3: pasang ESP-IDF di laptop.
+- Koreksi toolchain: source 2.6.0 butuh **ESP-IDF ≥ 6.0.1** (disarankan branch `release/v6.1`), bukan ≥ 5.4.
+- Wake word custom tersedia lewat MultiNet (`CONFIG_USE_CUSTOM_WAKE_WORD`: frasa bebas + threshold, default 20 %) — lebih rawan salah picu daripada WakeNet; disimpan untuk nanti.
+- **Konten:** momen OLED dari "semut" → wajah (bahan Ep 8).
+
 **Berikutnya**
-1. Fix OLED: build firmware sendiri dari submodule (SH1106).
-2. Perbaiki persona Sunday sesuai keinginan; cek tab Ekstensi (MCP endpoint) untuk info real-time.
+1. Perbaiki persona Jason sesuai keinginan; cek tab Ekstensi (MCP endpoint) untuk info real-time.
+2. Pasang ESP-IDF v6.1 di laptop.
 3. Cek INMP441 #1.
 4. Fase 2: server sendiri.
 

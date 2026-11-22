@@ -1,7 +1,7 @@
 # 0005 — Format konten: daily build vlog + tutorial dari rakitan kedua
 
 - **Tanggal:** 2026-11-17
-- **Status:** Diterima
+- **Status:** Diterima — jalur A sebagian digantikan oleh [0006](0006-format-vo-dokumenter.md) (22 Nov 2026)
 
 ## Konteks
 Ingin membuat konten dari proses build sekaligus video tutorial DIY di YouTube. Merekam tutorial sambil membangun pertama kali akan memecah fokus (setup kamera, ganti angle), memperlambat progres, dan hasilnya penuh jalan buntu. Sebaliknya, kalau tidak merekam sama sekali, tidak ada stok konten.

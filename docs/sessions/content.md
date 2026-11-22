@@ -3,32 +3,67 @@
 Tempel/rujuk file ini di awal sesi konten.
 
 ## Konteks
+- **Penamaan (disengaja):** branding sosial media = **"Asisten Pintar"**. "Speaker AI" hanya istilah internal. Semua caption, teks layar & sampul pakai "Asisten Pintar".
 - Seri: **"Bikin Speaker AI dari Nol"** — hardware rakit sendiri, firmware open-source xiaozhi (MIT) yang dimodifikasi (selalu sebut atribusinya).
-- Gaya: **daily tech vlog / build in public** — posting apa adanya setiap ada progres, minim usaha, kegagalan ikut ditampilkan.
-- Format vlog: ala vlog Deon di film *Chappie* — tampil muka + suara sendiri, bahasa **gue/lu** simpel & hangat. Pola: hook (hasil/pertanyaan dulu) → buka → isi (B-roll) → kendala nyata → pertanyaan terbuka. Stempel `● REC  VLOG #N` + tanggal/jam rekam ditambahkan saat edit di CapCut. Detail: `content/plan.md` bagian 2.
-- Rencana lengkap: `content/plan.md`. Ringkasan & kaitan ke roadmap: `docs/PRD.md` bagian 8–9. Keputusan: `docs/decisions/0005-format-konten.md`.
+- Gaya: **dokumenter VO / build in public** — bangun dulu sampai satu fase kelar sambil didokumentasikan, narasi direkam belakangan. Kegagalan ikut ditampilkan.
+- **Default tanpa muka.** Maksimal 1 episode bermuka per fase (opsional, wajib portrait penuh frame).
+- Bahasa **gue/lu**, simpel & hangat.
+- Pola episode: hook (momen, bukan kalimat) → konteks 1 kalimat → 3–5 beat proses → payoff → kait ke episode berikut.
+- Keputusan & datanya: `docs/decisions/0006-format-vo-dokumenter.md`. Rencana lengkap: `content/plan.md`. Ringkasan: `docs/PRD.md` bagian 9.
 
 ## Tiga jalur
-1. **Build vlog "Vlog #N"** (per video; 1 sesi kerja bisa jadi beberapa vlog) → IG Reels, YouTube Shorts, TikTok (9:16, 25–45 dtk). Template: `content/vlog/_template-vlog.md`. Posting 1 vlog/hari, stok 3–5.
+1. **Episode dokumenter VO "EP NN"** (per fase; 1 fase = 3–6 episode) → IG Reels, YouTube Shorts, TikTok (9:16, **40–60 dtk**). Template: `content/vlog/_template-episode.md`.
 2. **Carousel milestone** (12 topik) → IG feed, Threads (4:5). Template: `content/episodes/_template.md`.
 3. **Tutorial YouTube** → setelah v1 jadi, dari rakitan kedua yang mulus (fase 7).
 
-## Alat
-2 HP: **HP 1** di holder = wajah/vlog (vertikal, direkam tiap satu tahap selesai, juga dipegang untuk shot atas & close-up, sumber suara utama); **HP 2** di tripod samping kanan agak belakang = rekam nonstop 1080p (tangan, breadboard, intip layar laptop; suaranya tidak dipakai karena dengung AC/langkah kaki). Rekam layar laptop untuk teks yang perlu terbaca. Edit di CapCut. Naskah tiap vlog punya **kartu kata kunci** — hafal itu, bukan kalimatnya (`content/plan.md` bagian 5).
+## Siklus produksi — tidak boleh tumpang tindih
+| Blok | Lama | Isi | Yang tidak dikerjakan |
+|---|---|---|---|
+| **A Build** | 5–10 hari | Kerjakan fase sampai kelar, rekam sesuai capture brief, voice memo tiap langkah | Tidak ada editing |
+| **B Produksi** | 1–2 hari | Edit semua episode fase itu, satu sesi VO untuk seluruh naskah | Tidak ada pekerjaan proyek |
+| **C Tayang** | 3–6 hari | Posting 1/hari dari stok; blok A fase berikutnya sudah jalan | Tidak ada editing |
 
-## Posisi sekarang
-Fase 0 → 1. Naskah final Vlog #1–#4 (gue/lu, fokus dokumentasi + berbagi pengalaman, kendala versi A/B, kartu kata kunci, shot list, caption versi dokumentasi) siap di `content/vlog/vlog-01-mulai.md` … `vlog-04-oled.md`. Belum ada yang direkam/diposting.
+Alasannya: masalah 17–22 Nov bukan beban edit, tapi **desync** — mengejar 1 posting/hari memaksa proyek berhenti 5 hari.
+
+## Alat
+- **HP 1 dipegang** — close-up, portrait **1080p 30 fps**. Pola: Sebelum (5 dtk) → Tangan (10–15 dtk) → Hasil (5–10 dtk). Klip 10–20 dtk.
+- **HP 2 tripod** — jaring pengaman: time-lapse atau nonstop 1080p30. Bukan bahan utama.
+- **Laptop** — rekam layar OBS/Win+Alt+R, zoom 125–150 %.
+- **VO** direkam terpisah, ruang berkain, AC mati, satu sesi per fase.
+- **Voice memo 20 dtk** tiap langkah selesai → penanda waktu + devlog + kerangka naskah.
+- Edit: CapCut.
+
+## Target teknis wajib
+40–60 dtk · rata-rata shot ≤ 2 dtk · **nol kotak hitam** · ekspor 1080×1920 **30 fps** · −14 LUFS, true peak −1 dBTP, **LRA ≤ 7 LU**.
+
+Penanda layar pojok kiri atas:
+```
+EP 06 · HARI 14
+▰▰░░░░░ FASE 2/7
+```
+`HARI` dihitung sejak 17 Nov 2026 = Hari 1.
+
+## Posisi sekarang (22 Nov 2026)
+- **EP 01–05 sudah tayang** (format vlog lama, 18–22 Nov). Dibiarkan apa adanya.
+- Hasil: 405 follower, 4.200 views/30 hari. EP 04–05 ±1.400 views (2× EP 01–03). Konversi follower 0,28 % — ini yang mau dinaikkan.
+- Audit lengkap 5 video + referensi: project doc *Audit Produksi Vlog #1–#5*.
+- **Fase 2 siap dimulai**: capture brief `content/fase/fase-02-server-sendiri.md` (EP 06–11, 6 episode, EP 11 bermuka).
 
 ## Langkah berikutnya
-1. Sesi rekam malam 17 Nov: Vlog #1 (meja masih polos) → #2 knolling + mulai wiring → #3 flash → #4 OLED → (#5 ngobrol pertama). Isi bagian "kendala nyata" sesuai kejadian.
-2. Edit di CapCut: stempel `● REC  VLOG #N` + jam rekam asli; duplikat proyek Vlog #1 untuk vlog berikutnya.
-3. Posting 1 vlog/hari; catat di `docs/devlog.md`.
-4. Tulis file `vlog-05-…md` dst. setelah sesi, dari kejadian nyata.
+1. Mulai **blok A fase 2** — ikuti capture brief, rekam saja, jangan ngedit.
+2. ⚠️ EP 06 butuh shot kondisi **sebelum** pindah server (minta lagu Indonesia → dapat Mandarin). Ambil duluan, setelah pindah server hilang selamanya.
+3. Pakai kalimat uji baku untuk semua before/after: *"Jason, jelasin kenapa langit warnanya biru."*
+4. Tutup blok A → blok B: rakit kasar 6 episode, tulis naskah dari rakitan, rekam VO sekali jalan.
 
 ## Sudah diputuskan
-- Tampil muka + suara sendiri, gaya vlog ala *Chappie*, bahasa gue/lu (17 Nov 2026)
-- Penomoran "Vlog #N" per video; stempel ditambahkan saat edit (17 Nov 2026)
-- Konten "setup proyek bareng Claude" dibuang dulu — bisa muncul lagi nanti
+- Jalur A jadi dokumenter VO per fase, default tanpa muka (22 Nov 2026, ADR 0006)
+- Produksi blok Build → Produksi → Tayang; 1 fase = 3–6 episode (22 Nov 2026)
+- Penomoran **EP NN** lintas fase; Vlog #1–#5 = EP 01–05, berikutnya EP 06 (22 Nov 2026)
+- Stempel `EP NN · HARI N` + bar progres 7 fase (22 Nov 2026)
+- EP 01–05 yang sudah tayang dibiarkan apa adanya (22 Nov 2026)
+- Nama asisten **Jason** dikunci sementara, mengikuti wake word (22 Nov 2026)
+- Tampil muka + gaya *Chappie* — **digantikan** oleh keputusan di atas (17 Nov 2026)
 
 ## Belum diputuskan
-- Nama/persona asisten
+- Nama asisten permanen (Jason sementara; kalau ganti, dibuatkan episode khusus)
+- Musik latar: pakai atau tidak

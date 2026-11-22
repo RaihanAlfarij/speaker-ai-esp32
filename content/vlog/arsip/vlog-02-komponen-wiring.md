@@ -10,15 +10,15 @@ Menepati janji Vlog #1: **semua komponen ditunjukkan + fungsinya**, satu tips, l
 
 ## Naskah (±45 dtk)
 > **[knolling, tampak atas]**
-> "Ini semua bahan buat speaker AI gue."
+> "Ini semua bahan buat bikin Asisten Pintar gue."
 >
 > **[wajah]**
 > "Sesuai janji, gue tunjukin satu-satu, sekalian fungsinya."
 >
 > **[close-up tiap komponen — suara jalan terus]**
 > "Pertama, otaknya: ESP32-S3. Gue pilih yang N16R8 — memorinya gede, 16 mega flash plus 8 mega PSRAM — soalnya ngolah suara butuh memori lumayan.
-> Ini mic-nya, INMP441. Ini amplifier, MAX98357A, sama speaker 4 ohm-nya. Mic sama amp-nya sama-sama digital, jadi suaranya lebih bersih.
-> Ini touch sensor, buat tombol ngomong sama volume.
+> Ini modul Amplifiernya pake MAX98357A yang support 4-8 ohm dengan daya 3 watt, sama speakernya dari Audio Labs 5-10 Watt dengan resistansi 4 ohm, 
+> Ini modul mic-nya, INMP441 ini cukup buat deteksi suara manusia dengan jelas. Ini touch sensor, buat tombol ngomong sama volume.
 > OLED kecil ini bakal jadi wajahnya. Ring LED RGB ini [nyusul belakangan], biar dia kelihatan lebih hidup."
 >
 > **[wajah]**

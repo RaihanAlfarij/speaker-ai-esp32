@@ -22,12 +22,19 @@ venv/
 
 # --- Media konten mentah (terlalu besar untuk git) ---
 content/**/raw/
+content/Footage/
+content/Hasil/
+content/_analisis-claude/
 *.mp4
 *.mov
 *.MOV
 *.wav
+*.m4a
 *.psd
 *.prproj
+*.zip
+*.7z
+*.rar
 
 # --- Editor / OS ---
 .vscode/*

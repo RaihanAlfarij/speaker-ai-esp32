@@ -146,39 +146,59 @@ Progres harian dicatat di [`docs/devlog.md`](devlog.md).
 
 ## 9. Rencana konten
 
+- **Penamaan (disengaja, bukan tidak konsisten):** branding di sosial media = **"Asisten Pintar"**. "Speaker AI" hanya istilah internal di repo & dokumen. Semua caption, teks layar, dan sampul pakai "Asisten Pintar".
 - **Judul seri:** "Bikin Speaker AI dari Nol" — hardware rakit sendiri, firmware open-source yang dimodifikasi (atribusi xiaozhi disebut).
-- **Gaya:** *daily tech vlog* / build in public — posting apa adanya setiap ada progres, konsisten, minim usaha, kegagalan ikut ditampilkan.
+- **Gaya:** *dokumenter VO* / build in public — bangun dulu sampai satu fase kelar sambil didokumentasikan, narasi direkam belakangan; kegagalan ikut ditampilkan. Keputusan & datanya: [`docs/decisions/0006-format-vo-dokumenter.md`](decisions/0006-format-vo-dokumenter.md).
 
 ### 9.1 Tiga jalur konten
 
 | Jalur | Kapan | Platform | Usaha |
 |---|---|---|---|
-| **A. Build vlog** ("Vlog #N") | Tiap ada progres | IG Reels → YouTube Shorts → TikTok (9:16, 25–45 dtk) | Minim — konten utama |
+| **A. Episode dokumenter VO** ("EP NN") | Per fase roadmap — 1 fase = 3–6 episode | IG Reels → YouTube Shorts → TikTok (9:16, **40–60 dtk**) | Sedang — konten utama |
 | **B. Carousel milestone** | Saat milestone tercapai | IG feed → Threads (4:5, 1080×1350) | Sedang — ilmu & rangkuman |
 | **C. Tutorial YouTube** | Setelah v1 jadi | YouTube (16:9, panjang) | Tinggi — dari **rakitan kedua** yang mulus |
 
-- "Vlog #N" dihitung **per video**; satu sesi kerja bisa menghasilkan beberapa vlog. Posting 1 vlog/hari dengan stok 3–5 vlog.
-- Gaya: tampil muka + suara sendiri ala vlog Deon di film *Chappie*, bahasa gue/lu yang simpel & hangat.
+- "EP NN" dihitung **per video, berjalan lintas fase**. Vlog #1–#5 (format lama) = EP 01–05; berikutnya EP 06.
+- Satu fase roadmap = satu babak = **3–6 episode**, dibagi di muka lewat *capture brief* (`content/fase/`).
+- Produksi dibagi tiga blok yang tidak tumpang tindih: **A Build** (5–10 hari, rekam saja) → **B Produksi** (1–2 hari, edit semua + satu sesi VO) → **C Tayang** (3–6 hari, posting 1/hari sementara blok A fase berikutnya jalan).
+- Default **tanpa muka**; maksimal 1 episode bermuka per fase (opsional, wajib portrait penuh frame).
+- Bahasa gue/lu yang simpel & hangat.
 - Tutorial tidak direkam dari rakitan pertama (banyak jalan buntu). Rakitan kedua sekaligus menguji bahwa panduan bisa diikuti orang lain (bekal open-source & kit) dan menghasilkan unit kedua.
 - Footage terbaik dari jalur A dipakai ulang sebagai B-roll jalur B & C.
 
 ### 9.2 Produksi
-- **HP 1 (holder, wajah):** vlog ngomong ke kamera, vertikal 9:16, direkam setiap satu tahap selesai; juga dipegang untuk shot atas & close-up. Sumber suara utama.
-- **HP 2 (tripod, samping kanan agak belakang):** rekam nonstop 1080p — tangan, breadboard, sebagian layar laptop; bahan B-roll & momen error. Suaranya tidak dipakai (dengung AC, langkah kaki).
-- **Laptop:** rekam layar (Win+Alt+R / OBS), zoom 125–150 %.
-- Tepuk tangan di awal (sinkron) dan di momen penting (penanda).
+- **HP 1 (dipegang):** kamera close-up, portrait **1080p 30 fps**. Pola tiap langkah: Sebelum (5 dtk) → Tangan (10–15 dtk) → Hasil (5–10 dtk). Klip 10–20 detik, bukan rekaman nonstop.
+- **HP 2 (tripod):** jaring pengaman — **time-lapse**, atau nonstop 1080p30. Bukan bahan utama.
+- **Laptop:** rekam layar (OBS / Win+Alt+R), zoom 125–150 %. Jangan merekam monitor pakai kamera HP.
+- **Suara:** VO direkam **terpisah** setelah edit kasar, di ruang kecil berkain, AC mati. Satu sesi VO untuk seluruh episode satu fase → loudness konsisten.
+- **Voice memo 20 detik** tiap langkah selesai → penanda waktu + isi devlog + kerangka naskah VO.
+- Ketuk meja 2× di momen penting (spike terlihat di gelombang audio saat edit).
 - Edit: CapCut, auto-caption, musik dari pustaka platform.
+- **Target teknis wajib:** 40–60 dtk · rata-rata shot ≤ 2 dtk · nol kotak hitam · ekspor 1080×1920 30 fps · −14 LUFS, peak −1 dBTP, LRA ≤ 7 LU.
 - **Privasi sebelum posting:** jangan tampilkan password WiFi, API key, `.config.yaml`, email pribadi.
-- Detail lengkap: [`content/plan.md`](../content/plan.md).
+- Detail lengkap: [`content/plan.md`](../content/plan.md). Brief per fase: [`content/fase/`](../content/fase/).
 
-### 9.3 Vlog awal (sesi malam 17 Nov)
-| Vlog | Isi |
-|---|---|
-| #1 | Pembuka: "gue mau bikin speaker AI dari nol" |
-| #2 | Tunjukkan semua komponen (knolling) + mulai wiring |
-| #3 | Wiring selesai + kendala + flash firmware |
-| #4 | OLED menyala + atribusi xiaozhi |
-| #5 | Ngobrol pertama dengan AI-nya |
+### 9.3 Peta fase → episode
+
+| Fase | Isi | Episode | Status |
+|---|---|---|---|
+| 1 | Rakit breadboard + flash firmware siap pakai | EP 01–05 *(format vlog lama)* | ✅ tayang 18–22 Nov |
+| 2 | Server sendiri + Whisper + LLM + TTS Indonesia; build firmware sendiri | EP 06–11 | 🟡 brief siap |
+| 3 | Ring LED, touch, UI OLED, multi-SSID | EP 12+ | ⬜ |
+| 4 | Plugin musik + IoT | ⬜ | ⬜ |
+| 5 | Daya portable + box akustik + casing | ⬜ | ⬜ |
+| 6 | Finishing + rilis open-source | ⬜ | ⬜ |
+| 7 | Rakitan kedua → tutorial YouTube (jalur C) | — | ⬜ |
+
+Naskah EP 01–05 (format tampil-muka) tetap disimpan di `content/vlog/` sebagai arsip.
+Brief fase berjalan: [`content/fase/fase-02-server-sendiri.md`](../content/fase/fase-02-server-sendiri.md).
+
+**Penanda seri di layar** (pojok kiri atas, monospace):
+```
+EP 06 · HARI 14
+▰▰░░░░░ FASE 2/7
+```
+`HARI` dihitung sejak 17 Nov 2026 = Hari 1; boleh melompat.
 
 ### 9.4 Milestone carousel (jalur B)
 
@@ -227,12 +247,13 @@ Lihat [`docs/decisions/`](decisions/).
 5. Hardware dari nol, firmware dari base open-source yang dimodifikasi
 6. Lisensi MIT
 7. Konten: daily build vlog + carousel milestone; tutorial YouTube dari rakitan kedua
+8. Jalur A jadi dokumenter VO per fase, default tanpa muka, produksi blok Build→Produksi→Tayang (menggantikan sebagian keputusan 7)
 
 ## 13. Pertanyaan terbuka
 
 - [ ] Nama/persona asisten (wake word custom?) — juga untuk branding konten
-- [x] ~~Gaya konten~~ → daily build vlog, upload tiap ada progres (keputusan 7)
-- [x] ~~Tampil muka atau tidak; voice-over atau teks saja~~ → tampil muka + suara sendiri, gaya vlog ala *Chappie*, bahasa gue/lu (`content/plan.md` bagian 2)
+- [x] ~~Gaya konten~~ → dokumenter VO per fase, 1 fase = 3–6 episode (keputusan 8, ADR 0006)
+- [x] ~~Tampil muka atau tidak; voice-over atau teks saja~~ → VO tanpa muka sebagai default; maks 1 episode bermuka per fase, opsional (keputusan 8, 22 Nov 2026)
 - [ ] Server di mana: PC rumah, STB, atau VPS
 - [ ] LLM utama (Gemini Flash vs alternatif) & perlu mode "thinking"?
 - [ ] Driver final: speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator

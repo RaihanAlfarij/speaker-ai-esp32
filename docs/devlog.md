@@ -4,6 +4,48 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-11-22 — Rapikan toolchain: pindah repo + urutan kustomisasi disepakati
+
+**Yang dikerjakan**
+- Repo dipindah dari `D:\Data raihan\Speaker AI Esp32` → **`D:\VScode\Speaker-AI-Esp32`**. Alasan: ESP-IDF tidak mendukung path berspasi. Diverifikasi utuh setelah pindah: `.git`, remote `origin`, submodule `firmware/xiaozhi-esp32` di branch `speaker-ai`, remote `upstream`, `PROJECT_VER 2.6.0`. Pointer submodule relatif (`gitdir: ../../.git/modules/...`) jadi pindah folder aman.
+- Urutan kustomisasi disepakati — lihat `docs/sessions/firmware-hardware.md`.
+- Checklist build firmware pertama ditulis: **`docs/build-firmware.md`**.
+- Mulai pasang ESP-IDF **v6.1.1** lewat EIM.
+
+**Temuan dari baca source v2.6.0**
+- `scripts/build.py` adalah jalur build resmi — memilih implementasi & model wake word otomatis. Flag: `--list-boards`, `--list-languages`, `--list-wake-words`, `--language`, `--wake-word`, `--build-options-json`, `--zip`.
+- `CONFIG_LANGUAGE_ID_ID` tersedia (default source `LANGUAGE_EN_US`).
+- OLED Type default `OLED_SSD1306_128X32` → wajib diubah ke `OLED_SH1106_128X64`.
+- Board default untuk ESP32-S3 sudah `BOARD_TYPE_BREAD_COMPACT_WIFI` — tidak perlu diubah.
+- Wake word default **Disabled**. Untuk S3 + PSRAM pilih `USE_AFE_WAKE_WORD` (Wakenet + AFE: noise suppression, AGC, "support AEC if available"). Ini yang relevan untuk target mic jarak jauh.
+- ⚠️ **`wn9_hijason_tts2` tidak ada di source** — model itu milik firmware builder xiaozhi.me. Daftar model asli dibaca dari `managed_components/espressif__esp-sr/Kconfig.projbuild`, baru ada setelah `idf.py reconfigure`. Kalau tidak tersedia, build sendiri harus turun ke model bawaan (mis. `hiesp`) atau MultiNet custom wake word.
+- `WAKE_WORD_DETECTION_IN_LISTENING` default `n` — ini opsi untuk menyela Jason saat sedang bicara (barge-in), disimpan untuk nanti.
+
+**Masalah & solusi**
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Tidak menemukan "ESP-IDF v6.1" di marketplace VS Code | Versi extension (v2.3.x) ≠ versi ESP-IDF toolchain | Versi IDF dipilih di EIM setelah extension terpasang, bukan di marketplace |
+
+**Update sore — ESP-IDF v6.1.1 terpasang & terbukti jalan**
+- `idf.py --version` → `ESP-IDF v6.1.1`. Contoh `hello_world` target `esp32s3` **build sukses** (`Project build complete`), app 0x24d70 byte.
+- Lokasi: IDF di `C:\esp\v6.1.1\esp-idf`, tools di `C:\Espressif\tools`, venv Python `C:\Espressif\tools\python\v6.1.1\venv`.
+- ⚠️ **Extension VS Code tidak bisa dipakai apa adanya.** Di `C:\Espressif\tools\eim_idf.json`, `idfSelectedId` (`esp-idf-8bca39ac…`) tidak sama dengan id instalasi yang benar-benar ada (`esp-idf-a1b5ba25…`) → daftar di `ESP-IDF: Select Current ESP-IDF Version` kosong. Perintah `ESP-IDF: Configure ESP-IDF Extension` juga tidak ada di extension v2.3.0. **Sudah diperbaiki:** `idfSelectedId` disamakan dengan id instalasi (backup `C:\Espressif\tools\eim_idf.json.bak`). Setelah VS Code ditutup-buka, `v6.1.1` terpilih dan toolbar ESP-IDF muncul di status bar — build/flash/monitor bisa lewat tombol.
+- **Jalur yang dipakai — aktivasi lewat PowerShell**, jalan di terminal mana pun termasuk terminal bawaan VS Code:
+  ```
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force; . C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1
+  ```
+  Script aktivasi ini dibuat EIM: set `IDF_PATH`, `IDF_TOOLS_PATH`, `IDF_PYTHON_ENV_PATH`, PATH toolchain, lalu bikin alias `idf.py`, `esptool.py`, `parttool.py`, dll.
+- Windows menolak file `.ps1` secara default (ExecutionPolicy `Restricted`) → butuh prefix `Set-ExecutionPolicy -Scope Process`. Alternatif permanen: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` (belum diputuskan).
+- Catatan alur kerja: VS Code tetap untuk edit kode; build/flash lewat terminal bawaan VS Code. Tombol extension hanya pembungkus perintah yang sama.
+
+**Berikutnya**
+1. ~~Install ESP-IDF v6.1.1 → uji `hello_world`~~ ✅ selesai.
+2. Build xiaozhi versi identik mengikuti `docs/build-firmware.md` — buka folder `firmware/xiaozhi-esp32` (bukan root repo; root tidak punya `CMakeLists.txt`).
+3. Fase 2: server sendiri (Docker) + Whisper Groq + Edge TTS id-ID.
+
+**Konten:** bahan penjelas "kenapa path tidak boleh ada spasi" dan "extension ≠ toolchain" — cocok jadi selipan vlog atau slide carousel Ep 7.
+
 ## 2026-11-18 — Fase 1: breadboard + firmware siap pakai → bisa ngobrol ✅
 **Hasil:** asisten (nama sementara **Sunday**, lalu **Jason**) bisa diajak ngobrol dalam Bahasa Indonesia lewat server resmi xiaozhi.me. Jeda selesai bicara → kalimat jawaban pertama ≈ 1–1,5 s (target PRD ≲ 3 s). Interupsi (`Abort speaking`) dan wake word jalan.
 

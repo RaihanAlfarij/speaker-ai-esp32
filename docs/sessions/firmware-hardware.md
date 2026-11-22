@@ -37,7 +37,7 @@ Yang sudah terbukti jalan:
 5. Kalau ada modul tidak jalan → sketch tes Arduino per modul (I2C scan/OLED, sinus 1 kHz MAX98357, level meter INMP441, animasi WS2812).
 
 ## Lingkungan
-- Laptop Windows (Git Bash / MINGW64). Repo di `D:\Data raihan\Speaker AI Esp32`, GitHub `RaihanAlfarij/speaker-ai-esp32`.
+- Laptop Windows (Git Bash / MINGW64). Repo di `D:\VScode\Speaker-AI-Esp32`, GitHub `RaihanAlfarij/speaker-ai-esp32`.
 
 ## Belum diputuskan
 - Server di PC rumah / STB / VPS

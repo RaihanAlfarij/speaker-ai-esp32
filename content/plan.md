@@ -1,78 +1,126 @@
 # Rencana Konten — "Bikin Speaker AI dari Nol"
 
-Gaya: **tech vlog / build in public** — posting apa adanya setiap ada progres, konsisten, minim usaha. Kegagalan ikut jadi konten.
+Gaya: **dokumenter VO / build in public** — bangun dulu sampai satu fase kelar sambil didokumentasikan, narasi direkam belakangan. Kegagalan ikut jadi konten.
 Bahasa: **gue/lu — simpel dan hangat**, kayak ngobrol sama teman.
+
+> Format ini menggantikan daily vlog tampil-muka sejak 22 Nov 2026 — alasan & datanya di [`docs/decisions/0006-format-vo-dokumenter.md`](../docs/decisions/0006-format-vo-dokumenter.md).
 
 ## 1. Tiga jalur
 
 | Jalur | Kapan | Platform & format | Template |
 |---|---|---|---|
-| **A. Build vlog** ("Vlog #N") | Tiap ada progres (1 sesi kerja bisa jadi beberapa vlog) | IG Reels → YouTube Shorts → TikTok · 9:16, 1080×1920, 25–45 dtk | [`vlog/_template-vlog.md`](vlog/_template-vlog.md) |
+| **A. Episode dokumenter VO** ("EP NN") | Per fase roadmap — 1 fase = 3–6 episode | IG Reels → YouTube Shorts → TikTok · 9:16, 1080×1920, **40–60 dtk** | [`vlog/_template-episode.md`](vlog/_template-episode.md) |
 | **B. Carousel milestone** | Saat milestone tercapai | IG feed → Threads · 4:5, 1080×1350 | [`episodes/_template.md`](episodes/_template.md) |
 | **C. Tutorial YouTube** | Setelah v1 jadi (fase 7) | YouTube · 16:9, panjang | dibuat nanti dari catatan devlog |
 
-- **"Vlog #N" = nomor per video**, bukan per hari/sesi. Satu sesi kerja (mis. semalam dari rakit sampai bisa ngobrol) bisa menghasilkan Vlog #1–#5 sekaligus.
+- **"EP NN" = nomor per video, berjalan terus lintas fase.** Vlog #1–#5 (format lama) dihitung sebagai EP 01–05; episode berikutnya **EP 06**.
+- Pembagian episode tiap fase ditentukan **di muka** lewat capture brief: [`fase/_template-capture-brief.md`](fase/_template-capture-brief.md).
 - Tutorial (C) direkam dari **rakitan kedua** yang mulus, bukan dari rakitan pertama.
 
-## 2. Format vlog (jalur A)
+## 2. Format episode (jalur A)
 
-Terinspirasi vlog riset Deon di film *Chappie*: **tampil muka + suara sendiri**, ngomong langsung ke kamera (HP 1 wajah, setinggi mata), seperti catatan riset. Tujuannya **dokumentasi + berbagi pengalaman**: tiap vlog menjelaskan *apa* yang dikerjakan, *kenapa*, dan satu tips/pelajaran.
+**Dokumenter VO, tanpa muka.** Footage direkam saat mengerjakan proyek, tanpa beban
+perform. Naskah ditulis **setelah fase selesai** — saat akhir ceritanya sudah diketahui —
+lalu VO direkam terpisah di ruang terkontrol.
 
-| Bagian | Durasi | Angle | Isi |
-|---|---|---|---|
-| Hook | 0–2 dtk | HP 1 close-up / wajah | **Hasil atau pertanyaannya dulu** ("Akhirnya muncul juga!" / "Nyala nggak?"). Tiap vlog harus bisa dipahami tanpa nonton vlog sebelumnya |
-| Buka | 2–7 dtk | Wajah | "Oke, balik lagi guys…" — posisi sekarang |
-| Isi | ±7–25 dtk | B-roll: close-up HP 1, HP 2 samping, rekam layar (suara tetap jalan) | Apa yang dikerjakan + **kenapa** |
-| Kendala / jujur | ±5–10 dtk | Wajah + footage momen error | Kendala yang **beneran** terjadi + solusinya |
-| Penutup | 3–5 dtk | Wajah, tangan meraih HP | **Pertanyaan terbuka** ke vlog berikutnya ("berfungsi nggak ya dia?") |
+| Bagian | Durasi | Isi |
+|---|---|---|
+| Hook | 0–3 dtk | **Momen, bukan kalimat.** Hasil, kegagalan, atau perbandingan before/after. Harus bisa dipahami tanpa nonton episode sebelumnya |
+| Konteks | 3–8 dtk | Satu kalimat: posisi sekarang dan apa yang mau dicapai |
+| Proses | 8–45 dtk | 3–5 beat. Tiap beat = satu langkah + kenapa + hasilnya |
+| Payoff | 45–55 dtk | Bukti berhasil (atau jujur kalau belum) |
+| Kait | 55–60 dtk | Pertanyaan/janji ke episode berikut |
 
-Aturan:
-- **Kendala = yang beneran terjadi.** Naskah boleh disiapkan, tapi bagian kendala diisi setelah kejadian. Kalau mulus, bilang mulus.
-- **Momen error terekam otomatis** oleh HP 2 samping (nonstop) — catat jamnya. Kalau sempat, ambil HP 1 untuk close-up + reaksi spontan 3 dtk.
-- Bagian kendala di naskah ditulis **dua versi** (A: ada kendala, B: mulus) — pakai yang sesuai kejadian.
-- Naskah gaya lisan per bagian; lama-lama cukup versi poin.
-- Jangan pakai potongan film (hak cipta) — cukup sebut inspirasinya di caption.
+### Target teknis — wajib, bukan saran
 
-### Stempel di layar (ditambahkan saat EDIT, bukan saat rekam)
-Rekam pakai **kamera bawaan HP** (kualitas terbaik). Stempel dibuat di CapCut:
-- **Pojok kiri atas:** `● REC  VLOG #01` (titik merah, boleh berkedip) dan di bawahnya `17.11.2026 · 21:40`.
-- Font **monospace**, putih, bayangan tipis, kecil; animasi masuk *typewriter* ±0,5 dtk; tampil sepanjang video.
-- Jam = **jam rekam asli** — lihat nama file (banyak HP Android menamai `VID_YYYYMMDD_HHMMSS`) atau info video di galeri. Kalau lewat tengah malam, tanggal ikut berganti — justru menunjukkan kerja semalam suntuk.
-- Zona aman: hindari 20 % bawah (caption & tombol) dan sisi kanan (tombol like/komentar); stempel sedikit turun dari tepi atas (tab "Following/For You" di TikTok).
-- Buat proyek Vlog #1 sekali dengan rapi → **duplikat proyeknya** untuk vlog berikutnya, ganti klip & angka saja.
+| Parameter | Target | Kenapa |
+|---|---|---|
+| Durasi | **40–60 dtk** | Realisasi Vlog #1–#5: 64–97 dtk, terlalu panjang |
+| Rata-rata shot | **≤ 2 dtk** | Realisasi 3,3–9,2 dtk; referensi yang menang 1,5 dtk |
+| Layar terpakai | **100 %** | Vlog #1–#3 membuang 65 % layar jadi kotak hitam |
+| Ekspor | 1080×1920, 30 fps | Vlog #2 pernah keluar 478×850 |
+| Loudness | −14 LUFS, peak −1 dBTP, **LRA ≤ 7 LU** | Vlog #5 −16,6 LUFS; LRA #4–#5 sampai 12,5 |
+
+### Episode bermuka — maksimal 1 per fase, opsional
+Biasanya episode penutup/rekap, saat personality memang jadi nilainya.
+Syarat: direkam **portrait penuh frame** (jangan landscape lalu di-letterbox), dan
+B-roll menimpa sepanjang narasi.
+
+### Merekam VO
+- Ruang kecil berkain — dalam lemari baju, atau duduk di kasur dengan selimut di belakang.
+- **AC mati.** Dengung AC terukur −37 dB di Vlog #2–#3; ini penyebabnya.
+- HP 15–20 cm dari mulut, **sedikit menyamping** supaya huruf P/B tidak nyeplak.
+- Rekam **per kalimat**, jeda 2 detik. Salah → ulang kalimat itu saja.
+- **Satu sesi VO untuk seluruh episode satu fase** → loudness otomatis konsisten.
+- Naskah dibaca, tapi ditulis dengan bahasa lisan. Baca keras 1× dulu; yang kaku, tulis ulang.
+
+### Stempel di layar (ditambahkan saat EDIT)
+Pojok kiri atas, monospace, putih, bayangan tipis, kecil:
+
+```
+EP 06 · HARI 14
+▰▰░░░░░ FASE 2/7
+```
+
+- `HARI` dihitung sejak **17 Nov 2026 = Hari 1**. Boleh melompat — justru jujur.
+- Bar 7 segmen = 7 fase roadmap; menunjukkan seri ini punya garis akhir.
+- Zona aman: hindari 20 % bawah (caption & tombol) dan sisi kanan; turun sedikit dari tepi atas.
+- Buat sekali dengan rapi → **duplikat proyeknya** untuk episode berikutnya.
 - Auto-caption di bawah, gaya subtitle film (putih polos + bayangan).
 
-### Konten cadangan (hari tanpa progres)
+### Konten cadangan (kalau stok episode habis)
 - **Masalah hari ini** — jelaskan error, minta saran penonton
 - **Kenalan komponen** — 1 modul, 15 detik
-- **Ngobrol random dengan AI-nya** — setelah speaker bisa bicara
+- **Ngobrol random dengan AI-nya**
 
-## 3. Rencana vlog
 
-| Vlog | Isi | Fase | Status |
+## 3. Siklus produksi per fase
+
+Satu fase roadmap = satu babak cerita = **3–6 episode**. Produksinya dipecah tiga blok
+yang tidak boleh tumpang tindih.
+
+| Blok | Lama | Yang dikerjakan | Yang **tidak** dikerjakan |
 |---|---|---|---|
-| #1 | Pembuka: "gue mau bikin speaker AI dari nol" — murni wajah, komponen belum ditunjukkan — [`vlog-01-mulai.md`](vlog/vlog-01-mulai.md) | 0 | 📝 rencana siap |
-| #2 | Tunjukkan semua komponen (knolling) + mulai wiring — [`vlog-02-komponen-wiring.md`](vlog/vlog-02-komponen-wiring.md) | 1 | 📝 rencana siap |
-| #3 | Wiring selesai + kendala + flash firmware → "nyala nggak?" — [`vlog-03-flash.md`](vlog/vlog-03-flash.md) | 1 | 📝 rencana siap |
-| #4 | OLED akhirnya nyala + atribusi xiaozhi → "bisa diajak ngobrol nggak?" — [`vlog-04-oled.md`](vlog/vlog-04-oled.md) | 1 | 📝 rencana siap |
-| #5 | Ngobrol pertama dengan AI-nya (bayaran seri — rekam dari 2 kamera) | 1 | ⬜ |
-| #6+ | Ikuti progres berikutnya | 2+ | ⬜ |
+| **A — Build** | 5–10 hari | Kerjakan fase sampai kelar. Rekam sesuai capture brief. Voice memo tiap langkah. | Tidak ada editing sama sekali |
+| **B — Produksi** | 1–2 hari | Edit **semua** episode fase itu sekaligus. **Satu sesi VO** untuk seluruh naskah. | Tidak ada pekerjaan proyek |
+| **C — Tayang** | 3–6 hari | Posting 1 episode/hari dari stok. Blok A fase berikutnya **sudah jalan**. | Tidak ada editing |
 
-Vlog #1–#4 (mungkin #5) direkam dalam **satu sesi malam 17 Nov**. Urutan rekam: Vlog #1 dulu (meja masih polos) → knolling → wiring → flash → OLED.
+### Kenapa dibagi begini
+Masalah 17–22 Nov bukan beban edit per video, tapi **desync**: mengejar 1 posting/hari
+memaksa proyek berhenti 5 hari. Kalau proyek diteruskan, antrean edit jadi tertinggal
+fase dari kenyataan dan terasa malas dikerjakan.
+
+Dengan pembagian ini, saat blok C berjalan memang ada jarak antara yang tayang dan yang
+dikerjakan — tapi **tidak ada pekerjaan edit yang menumpuk**, dan yang tayang adalah babak
+utuh yang sudah selesai, bukan potongan setengah jadi.
+
+Bonus yang tidak kelihatan: naskah ditulis saat **akhir ceritanya sudah diketahui**, jadi
+hook-nya bisa menjanjikan payoff dengan jujur. Hook Vlog #3 (*"udah gw rakit dan flash
+tapi.."*) lemah justru karena ditulis sebelum tahu ujungnya.
+
+### Capture brief — ditulis sebelum blok A
+Tanpa ini, dokumentasi jadi rekaman acak yang tidak merakit jadi episode.
+Template: [`fase/_template-capture-brief.md`](fase/_template-capture-brief.md).
+Fase berjalan: [`fase/fase-02-server-sendiri.md`](fase/fase-02-server-sendiri.md).
+
+### Peta fase → episode
+
+| Fase | Isi | Episode | Status |
+|---|---|---|---|
+| 1 | Rakit breadboard + flash firmware siap pakai | EP 01–05 (format vlog lama) | ✅ tayang |
+| 2 | Server sendiri + Whisper + LLM + TTS Indonesia; build firmware sendiri | EP 06–11 | 🟡 brief siap |
+| 3 | Ring LED, touch, UI OLED, multi-SSID | EP 12+ | ⬜ |
+| 4 | Plugin musik + IoT | ⬜ | ⬜ |
+| 5 | Daya portable + box akustik + casing | ⬜ | ⬜ |
+| 6 | Finishing + rilis open-source | ⬜ | ⬜ |
+| 7 | Rakitan kedua → tutorial YouTube (jalur C) | — | ⬜ |
 
 ### Strategi posting
-- **1 vlog per hari, jam yang sama** (mulai 19.00–21.00 WIB; sesuaikan dengan Insights setelah 1–2 minggu).
-- Rekam banyak sekaligus → **jaga stok 3–5 vlog** supaya tetap posting di hari tanpa progres.
-- Boleh dicoba di hari pertama: Vlog #1 lalu #2 beberapa jam kemudian (Vlog #1 isinya cuma janji).
-- Stempel pakai tanggal & jam rekam asli walaupun diposting belakangan.
-- Pakai fitur **playlist/seri** di TikTok & YouTube; sematkan (pin) Vlog #1 di profil.
+- **1 episode/hari selama blok C**, jam yang sama (19.00–21.00 WIB; sesuaikan dengan Insights).
+- Pakai fitur playlist/seri di TikTok & YouTube.
+- Tiap episode ditutup ajakan eksplisit: *"besok dia gue ajarin X — follow biar nggak ketinggalan."*
+  Konversi follower saat ini 0,28 % (4.200 views → +9 follower); ini yang mau dinaikkan.
 
-### Checklist sesi rekam semalam
-- HP 2 samping rekam **nonstop 1080p** (4K bisa puluhan GB per jam), sambil dicas; memori kosong ≥ 30 GB.
-- HP 1 wajah merekam **setiap satu tahap selesai** — selagi masih fresh.
-- Kedua HP sambil dicas, mode pesawat + Jangan Ganggu, memori kosong ≥ 10 GB.
-- Tepuk tangan tiap mulai rekam (penanda sinkron).
-- Checklist kamera, cahaya & suara lengkap: [`vlog/vlog-01-mulai.md`](vlog/vlog-01-mulai.md).
 
 ## 4. Milestone carousel (jalur B)
 
@@ -93,43 +141,50 @@ Vlog #1–#4 (mungkin #5) direkam dalam **satu sesi malam 17 Nov**. Urutan rekam
 
 Urutan tayang tidak harus sama dengan urutan pengerjaan.
 
-## 5. Setup kamera (2 HP + 1 tripod + 1 holder)
+## 5. Setup kamera & rekam
 
-**HP 1 — wajah / vlog (holder, kamera depan, vertikal 9:16)**
-- Di depan, setinggi mata, ±50–70 cm. Merekam **setiap satu tahap selesai** (Vlog #N).
-- Juga dipakai **dipegang** untuk shot tampak atas (knolling) dan close-up (komponen, OLED menyala, reaksi).
-- **Sumber suara utama** — paling dekat ke mulut.
+Peran kedua HP **berubah** dari format lama: HP 1 bukan lagi kamera wajah dan bukan lagi
+sumber suara utama (suara sekarang dari VO terpisah).
 
-**HP 2 — samping (tripod, kanan agak belakang, rekam nonstop)**
-- Frame: tangan + breadboard + sebagian layar laptop ("ngintip" layar). Horizontal, **1080p 30 fps**.
-- Rekam terus sepanjang sesi → bahan B-roll, timelapse, dan **momen error yang tidak sempat direkam HP 1**. Catat jam kejadian penting.
-- Suaranya (dengung AC, langkah kaki) **tidak dipakai** untuk bagian ngomong — di edit dikecilkan/dimatikan atau diganti musik pelan.
-- ⚠️ Layar laptop ikut terekam: saat mengetik password WiFi/akun, tutup layar atau catat jamnya untuk di-blur.
+**HP 1 — dipegang, kamera close-up (portrait, 1080p 30 fps)**
+- Detail: komponen, OLED, tangan, reaksi fisik perangkat.
+- Pola tiap langkah: **Sebelum** (5 dtk statis) → **Tangan/aksi** (10–15 dtk) → **Hasil** (5–10 dtk).
+- Klip 10–20 detik. Mulai rekam **tepat sebelum** tangan masuk frame.
 
-**Laptop — rekam layar** (untuk teks yang perlu terbaca jelas: flashing, kode)
-- Snipping Tool (Win + Shift + R), Xbox Game Bar (Win + Alt + R, hanya satu aplikasi), atau OBS. Zoom 125–150 %.
+**HP 2 — tripod, jaring pengaman**
+- **Time-lapse** untuk sesi panjang (88 menit → 30 dtk, ±50 MB), atau nonstop **1080p 30 fps**.
+- Asuransi saja, bukan bahan utama.
 
-**Suara**
-- AC dimatikan sebentar **hanya saat ngomong ke HP 1**; pintu ditutup.
-- Ada langkah kaki / suara orang saat ngomong → diam, ulangi kalimatnya (dipotong saat edit).
-- Dengung yang konstan bisa dikurangi dengan fitur pengurang noise di menu audio CapCut; suara sesaat (langkah kaki) lebih sulit — lebih baik diulang.
-- Opsional nanti: mic clip-on untuk HP 1.
+**Laptop — rekam layar** (OBS / Win+Alt+R), zoom UI **125–150 %**.
+Jangan merekam monitor pakai kamera HP; teks tidak terbaca di 9:16.
 
-**Trik gambar**
-- Cahaya dari depan-samping wajah; malam: lampu meja dipantulkan ke dinding.
-- Kunci fokus & exposure (tekan lama di layar, AE/AF lock); anti-flicker 50 Hz.
+### ⚠️ Jangan ulangi ini
+- **30 fps, bukan 60.** Sesi 18 Nov terekam 1080p**60** → 88 menit, 13,5 GB, 318.000 frame
+  untuk dicari momen 1–3 detiknya.
+- **Jangan rekam nonstop sebagai bahan utama.** Di sesi 21 Nov sudah otomatis pakai klip
+  12–20 detik, tujuh klip, semuanya kepakai. Itu polanya — jadikan aturan.
+
+### Voice memo — kebiasaan paling penting
+Tiap selesai satu langkah, rekam memo 20 detik di HP:
+
+> *"21.40. OLED nyala tapi semut semua. Kayaknya firmware rilis pakai SSD1306, modul gue SH1106."*
+
+Satu kebiasaan, tiga hasil: **penanda waktu** untuk mencari di footage, **isi `docs/devlog.md`**,
+dan **kerangka naskah VO** yang nadanya masih segar.
+
+### Momen error boleh di-stage ulang
+Gejala yang reproducible (OLED "semut", `esptool failed to connect`, build error) boleh
+dipicu ulang lalu direkam close-up 10 detik. Ini dokumentasi jujur, bukan rekayasa —
+dokumenter profesional selalu begini. Yang tidak boleh: mengarang kejadian yang tidak pernah ada.
+
+### Suara & cahaya
+- AC mati saat merekam VO; pintu ditutup.
+- Cahaya dari depan-samping; malam: lampu meja dipantulkan ke dinding.
+- Kunci fokus & exposure (AE/AF lock); anti-flicker 50 Hz.
 - Mode pesawat + Jangan Ganggu, HP sambil dicas, cek sisa memori.
 - Alas meja polos (cutting mat / karton gelap).
-- **Tepuk tangan** di awal (sinkron 2 kamera) dan di momen penting (penanda saat edit).
+- Ketuk meja 2× di momen penting — spike-nya kelihatan di gelombang audio CapCut.
 
-### Cara ngomong lancar tanpa hafalan kata per kata
-1. **Hafal kartu kata kunci, bukan naskahnya.** Tiap file vlog punya 5 baris kata kunci = urutan cerita. Ngomong pakai kalimat sendiri; naskah cuma contoh.
-2. **Hafal persis 2 kalimat saja:** kalimat pembuka (hook) dan kalimat penutup. Yang di tengah boleh bebas.
-3. **Rekam per blok**, bukan satu video utuh. Satu blok = satu baris kata kunci (5–10 dtk). Salah? Diam 2 dtk, ulangi kalimat itu saja. Sambungan ditutup B-roll / jump cut.
-4. **Baca keras-keras 2–3×** sebelum rekam, lalu coba sekali tanpa melihat. Take pertama = pemanasan.
-5. **Contekan dekat lensa:** kartu kata kunci di kertas kecil yang ditempel tepat di bawah/samping HP 1, atau di layar laptop di belakang HP — mata tetap dekat lensa. Aplikasi teleprompter juga bisa, tapi membaca kalimat utuh biasanya bikin terdengar kaku; pakai untuk kata kunci saja.
-6. **Ngomong sedikit lebih pelan & lebih semangat** dari biasa; beri jeda antar-blok (memudahkan potong).
-7. Kamu baru selesai mengerjakan tahapnya — **ceritakan saja apa yang barusan terjadi**, seperti cerita ke teman. Itu yang paling natural.
 
 ## 6. Checklist stok footage (B-roll)
 - [ ] Close-up tiap komponen
@@ -140,10 +195,15 @@ Urutan tayang tidak harus sama dengan urutan pengerjaan.
 - [ ] Timelapse solder / wiring
 - [ ] Angka di multimeter
 - [ ] Speaker bergetar / bunyi
-- [ ] Rekam layar: flash firmware, GitHub, ngobrol dengan Claude
+- [ ] Rekam layar: flash firmware, terminal, log bergulir
+- [ ] Pasangan **before/after** dengan kalimat uji yang sama (wajib tiap kali ganti config)
+- [ ] Time-lapse satu sesi kerja penuh
+- [ ] Tangan di keyboard, cahaya layar di wajah — tanpa memperlihatkan wajah penuh
 
 ## 7. File & penyimpanan
-- Nama file: `YYYYMMDD_angle_keterangan.mp4` (contoh `20261117_atas_knolling.mp4`). Angle: `atas`, `close`, `layar`, `wajah`.
+- Nama file: `YYYYMMDD_angle_keterangan.mp4` (contoh `20261117_close_oled-nyala.mp4`). Angle: `close`, `layar`, `wide`, `timelapse`, `muka`.
+- Voice memo: `YYYYMMDD_HHMM_memo.m4a` — simpan sampai entri devlog-nya ditulis.
+- VO final per episode: `epNN_vo.wav`.
 - Footage mentah **di luar git** (folder/drive terpisah). `content/**/raw/` sudah di-ignore sebagai cadangan.
 - Hasil final kecil (thumbnail, slide PNG) boleh masuk git.
 
@@ -152,16 +212,45 @@ Urutan tayang tidak harus sama dengan urutan pengerjaan.
 - [ ] Atribusi: "firmware berbasis xiaozhi-esp32 (open-source, MIT)" bila relevan
 - [ ] Caption + auto-caption dicek ejaannya
 - [ ] Musik dari pustaka platform (aman hak cipta)
-- [ ] Stempel `VLOG #N` + tanggal/jam rekam asli
-- [ ] Catat di `docs/devlog.md`: vlog #N, link post
+- [ ] Stempel `EP NN · HARI N` + bar progres fase
+- [ ] **Nol kotak hitam** — tidak ada satu frame pun yang tidak penuh
+- [ ] Durasi 40–60 dtk; rata-rata shot ≤ 2 dtk
+- [ ] Ekspor 1080×1920 30 fps (cek resolusinya — Vlog #2 pernah keluar 478×850)
+- [ ] Loudness −14 LUFS, true peak −1 dBTP, LRA ≤ 7 LU
+- [ ] Ajakan follow eksplisit di detik terakhir
+- [ ] Catat di `docs/devlog.md`: EP NN, link post
 
 ## 9. Edit
-CapCut: potong cepat, auto-caption, teks singkat, musik bawaan. Target per sesi kerja: **beberapa vlog (per progres) + 3–5 foto** untuk carousel. Stempel & template: lihat bagian 2.
+
+CapCut. Satu proyek template dibuat rapi sekali → duplikat untuk tiap episode.
+
+**Urutan kerja blok B (per fase, sekali jalan):**
+1. Potong klip panjang **di galeri HP** dulu — jangan impor file mentah ke CapCut.
+2. Rakit kasar semua episode fase itu dari capture brief (belum ada narasi).
+3. Tulis naskah tiap episode **dari rakitan kasarnya**, bukan sebaliknya.
+4. **Rekam VO semua episode dalam satu sesi.**
+5. Tempel VO, rapatkan potongan sampai ≤ 2 dtk/shot, auto-caption, stempel, musik.
+6. Ekspor 1080×1920 30 fps; cek loudness −14 LUFS / LRA ≤ 7 LU.
+
+Target tiap sesi kerja: beberapa episode + 3–5 foto untuk carousel.
+
 
 ## Sudah diputuskan
-- Tampil muka + suara sendiri, gaya vlog ala *Chappie* (17 Nov 2026)
-- Bahasa gue/lu, simpel & hangat; penomoran "Vlog #N" per video; stempel `● REC  VLOG #N` + tanggal/jam ditambahkan saat edit (17 Nov 2026)
-- Konten "setup proyek bareng Claude" dibuang dulu — bisa muncul lagi kalau sudah cocok (17 Nov 2026)
+- Jalur A jadi **dokumenter VO per fase**, default tanpa muka (22 Nov 2026, ADR 0006)
+- Produksi dibagi blok **Build → Produksi → Tayang**; 1 fase = 3–6 episode (22 Nov 2026)
+- Penomoran **EP NN** berjalan lintas fase; Vlog #1–#5 = EP 01–05, berikutnya EP 06 (22 Nov 2026)
+- Stempel `EP NN · HARI N` + bar progres 7 fase, menggantikan `● REC VLOG #N` (22 Nov 2026)
+- Episode bermuka maksimal 1 per fase, opsional, wajib portrait penuh frame (22 Nov 2026)
+- Vlog #1–#5 yang sudah tayang dibiarkan apa adanya (22 Nov 2026)
+- Nama asisten **Jason** dikunci sementara, mengikuti wake word; kalau diganti nanti, dibuatkan episode khusus (22 Nov 2026)
+- Bahasa gue/lu, simpel & hangat (17 Nov 2026)
+- Konten "setup proyek bareng Claude" dibuang dulu (17 Nov 2026)
+
+### Arsip format lama
+Naskah Vlog #1–#4 format tampil-muka ada di [`vlog/`](vlog/) dengan penanda arsip di
+bagian atas tiap file. Jangan dihapus — itu catatan EP 01–05 yang sudah tayang.
+
 
 ## Belum diputuskan
-- Nama/persona asisten (bisa ditanyakan ke penonton)
+- Nama asisten permanen (Jason masih sementara — ikut wake word `wn9_hijason_tts2`)
+- Musik latar: pakai atau tidak. Vlog #1–#5 tidak pakai sama sekali; jeda sunyi di #5 sampai 55 %

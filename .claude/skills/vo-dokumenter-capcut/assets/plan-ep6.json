@@ -1,0 +1,2105 @@
+{
+ "version": 1,
+ "project": "EP 6 + Claude Edit",
+ "media_root": "D:/VScode/Speaker-AI-Esp32/content/Footage/EP #6",
+ "duration": 57.533,
+ "video": [
+  {
+   "t": 0.0,
+   "end": 1.5,
+   "file": "VID_20261122_191854.mp4",
+   "src": 0.3,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 1.5,
+   "end": 3.533,
+   "file": "VID_20261122_191746.mp4",
+   "src": 1.3,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 3.533,
+   "end": 5.833,
+   "file": "Susunan Komponen.jpg",
+   "src": 0.0,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "scale": 3.8885,
+   "x": 1.5554,
+   "keyframes": [
+    {
+     "prop": "KFTypePositionX",
+     "points": [
+      [
+       0.0,
+       1.5554
+      ],
+      [
+       2.3,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": 5.833,
+   "end": 7.0,
+   "file": "Shot Mic.mp4",
+   "src": 68.5,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 7.0,
+   "end": 8.267,
+   "file": "Jason Sapa Raihan.mp4",
+   "src": 3.9,
+   "speed": 1.0,
+   "vol": 0.4238,
+   "grade": true,
+   "scale": 2.0,
+   "keyframes": [
+    {
+     "prop": "KFTypeScaleX",
+     "points": [
+      [
+       3.9,
+       1.0
+      ],
+      [
+       4.5,
+       2.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": 8.267,
+   "end": 10.1,
+   "file": "Kuote dari Jason.mp4",
+   "src": 0.4,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "keyframes": [
+    {
+     "prop": "KFTypeScaleX",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       0.4,
+       1.5
+      ],
+      [
+       1.2667,
+       1.0
+      ]
+     ]
+    },
+    {
+     "prop": "KFTypeScaleY",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       1.8333,
+       1.08
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": 10.1,
+   "end": 11.867,
+   "file": "Expresi jason Keren.mp4",
+   "src": 0.0,
+   "speed": 1.0,
+   "vol": 0.001,
+   "grade": true
+  },
+  {
+   "t": 11.867,
+   "end": 12.733,
+   "file": "Tanya 13 x 17 ke Jason.mp4",
+   "src": 16.733,
+   "speed": 1.0,
+   "vol": 0.4238,
+   "grade": true
+  },
+  {
+   "t": 12.733,
+   "end": 13.567,
+   "file": "Tanya Cuaca Jakarta.mp4",
+   "src": 4.6,
+   "speed": 1.0,
+   "vol": 0.4238,
+   "grade": true
+  },
+  {
+   "t": 13.567,
+   "end": 16.133,
+   "file": "01 Jason Ngomong.mp4",
+   "src": 13.567,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "scale": 1.1,
+   "x": -0.09821
+  },
+  {
+   "t": 16.133,
+   "end": 18.2,
+   "file": "Shot ESP32.mp4",
+   "src": 3.4,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 18.2,
+   "end": 19.167,
+   "file": "Shot Mic.mp4",
+   "src": 6.867,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "scale": 1.29829,
+   "x": 0.29618,
+   "y": -0.29829
+  },
+  {
+   "t": 19.167,
+   "end": 20.433,
+   "file": "Shot Amplifier.mp4",
+   "src": 6.267,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "scale": 1.3,
+   "x": 0.10308,
+   "y": -0.2439
+  },
+  {
+   "t": 20.433,
+   "end": 22.067,
+   "file": "Shot Speaker.mp4",
+   "src": 4.4,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "scale": 1.2,
+   "x": 0.19805,
+   "y": -0.2,
+   "transition": "Slide Left"
+  },
+  {
+   "t": 22.067,
+   "end": 26.567,
+   "file": "02 Flash firmware.mp4",
+   "src": 29.733,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "transition": "Left"
+  },
+  {
+   "t": 26.567,
+   "end": 28.0,
+   "file": "VID_20261122_191810.mp4",
+   "src": 2.633,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 28.0,
+   "end": 29.333,
+   "file": "animasi-cara-kerja.mp4",
+   "src": 5.5,
+   "speed": 1.0,
+   "vol": 1.0,
+   "grade": false
+  },
+  {
+   "t": 29.333,
+   "end": 30.4,
+   "file": "animasi-cara-kerja.mp4",
+   "src": 10.467,
+   "speed": 1.0,
+   "vol": 1.0,
+   "grade": false
+  },
+  {
+   "t": 30.4,
+   "end": 32.2,
+   "file": "animasi-cara-kerja.mp4",
+   "src": 14.0,
+   "speed": 2.0,
+   "vol": 0.0,
+   "grade": false,
+   "keyframes": [
+    {
+     "prop": "KFTypeScaleX",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       1.8,
+       1.0
+      ],
+      [
+       14.0,
+       0.99663
+      ]
+     ]
+    },
+    {
+     "prop": "KFTypeScaleY",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       1.8,
+       1.06
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": 32.2,
+   "end": 33.233,
+   "file": "animasi-cara-kerja.mp4",
+   "src": 20.0,
+   "speed": 2.0,
+   "vol": 0.0,
+   "grade": false
+  },
+  {
+   "t": 33.233,
+   "end": 35.433,
+   "file": "animasi-cara-kerja.mp4",
+   "src": 25.7,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": false,
+   "scale": 1.00396,
+   "keyframes": [
+    {
+     "prop": "KFTypeScaleX",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       2.2,
+       1.00396
+      ],
+      [
+       25.7,
+       1.00396
+      ]
+     ]
+    },
+    {
+     "prop": "KFTypeScaleY",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       2.2,
+       1.08
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": 35.433,
+   "end": 36.7,
+   "file": "02 Flash firmware.mp4",
+   "src": 250.0,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 36.7,
+   "end": 38.367,
+   "file": "VID_20261122_191902.mp4",
+   "src": 0.0,
+   "speed": 1.0,
+   "vol": 0.001,
+   "grade": true
+  },
+  {
+   "t": 38.367,
+   "end": 39.7,
+   "file": "Shot OLED.mp4",
+   "src": 0.0,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 39.7,
+   "end": 41.367,
+   "file": "Jason Masih layar Semut pas awal nyala.mp4",
+   "src": 200.0,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "scale": 1.15,
+   "x": -0.015,
+   "y": -0.024,
+   "keyframes": [
+    {
+     "prop": "KFTypeScaleX",
+     "points": [
+      [
+       0.0,
+       1.15
+      ],
+      [
+       1.6667,
+       1.4
+      ]
+     ]
+    },
+    {
+     "prop": "KFTypeScaleY",
+     "points": [
+      [
+       0.0,
+       1.15
+      ],
+      [
+       1.6667,
+       1.4
+      ]
+     ]
+    },
+    {
+     "prop": "KFTypePositionX",
+     "points": [
+      [
+       0.0,
+       -0.015
+      ],
+      [
+       1.6667,
+       -0.04
+      ]
+     ]
+    },
+    {
+     "prop": "KFTypePositionY",
+     "points": [
+      [
+       0.0,
+       -0.024
+      ],
+      [
+       1.6667,
+       -0.064
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": 41.367,
+   "end": 43.067,
+   "file": "Shot OLED.mp4",
+   "src": 1.333,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 43.067,
+   "end": 44.767,
+   "file": "VID_20261122_191838.mp4",
+   "src": 0.5,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 44.767,
+   "end": 46.9,
+   "file": "animasi-cara-kerja.mp4",
+   "src": 14.25,
+   "speed": 1.5,
+   "vol": 0.0,
+   "grade": false,
+   "scale": 1.23663
+  },
+  {
+   "t": 46.9,
+   "end": 47.833,
+   "file": "VID_20261122_191910.mp4",
+   "src": 1.667,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 47.833,
+   "end": 49.1,
+   "file": "VID_20261122_191746.mp4",
+   "src": 3.6,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 49.1,
+   "end": 51.067,
+   "file": "02 Flash firmware.mp4",
+   "src": 0.5,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 51.067,
+   "end": 52.7,
+   "file": "Expresi jason Keren.mp4",
+   "src": 3.667,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true
+  },
+  {
+   "t": 52.7,
+   "end": 54.433,
+   "file": "Expresi Jason Senang.mp4",
+   "src": 7.0,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "keyframes": [
+    {
+     "prop": "KFTypeScaleX",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       1.5333,
+       1.06
+      ]
+     ]
+    },
+    {
+     "prop": "KFTypeScaleY",
+     "points": [
+      [
+       0.0,
+       1.0
+      ],
+      [
+       1.5333,
+       1.06
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "t": 54.433,
+   "end": 55.8,
+   "file": "Expresi Jason Terkejut.mp4",
+   "src": 3.833,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": true,
+   "scale": 1.06
+  },
+  {
+   "t": 55.8,
+   "end": 57.467,
+   "file": "Jason Sapa Raihan.mp4",
+   "src": 5.967,
+   "speed": 1.0,
+   "vol": 0.4238,
+   "grade": true
+  }
+ ],
+ "overlay": [
+  {
+   "t": 23.467,
+   "end": 25.3,
+   "file": "Rekam Layar Flashing.mp4",
+   "src": 30.167,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": false,
+   "scale": 2.49767
+  },
+  {
+   "t": 25.3,
+   "end": 26.567,
+   "file": "Rekam Layar Flashing.mp4",
+   "src": 32.0,
+   "speed": 1.0,
+   "vol": 0.0,
+   "grade": false,
+   "scale": 2.49767
+  },
+  {
+   "t": 30.7,
+   "end": 32.0,
+   "file": "Tanya 13 x 17 ke Jason.mp4",
+   "src": 18.067,
+   "speed": 1.0,
+   "vol": 0.001,
+   "grade": true
+  },
+  {
+   "t": 32.0,
+   "end": 33.667,
+   "file": "animasi-cara-kerja.mp4",
+   "src": 20.867,
+   "speed": 2.0,
+   "vol": 0.0,
+   "grade": false
+  },
+  {
+   "t": 33.667,
+   "end": 35.767,
+   "file": "Tanya 13 x 17 ke Jason.mp4",
+   "src": 19.3,
+   "speed": 1.0,
+   "vol": 0.001,
+   "grade": true
+  }
+ ],
+ "texts": [
+  {
+   "role": "label_white",
+   "t": 0.067,
+   "end": 3.533,
+   "text": "HARI KE-6",
+   "y": 0.7205,
+   "track": "text1",
+   "anim": [
+    "in:Showing Right",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "name_label",
+   "t": 7.0,
+   "end": 8.233,
+   "text": "NAMANYA",
+   "y": 0.6,
+   "track": "text1",
+   "anim": [
+    "in:Drift Down",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "alert_label",
+   "t": 45.033,
+   "end": 46.867,
+   "text": "OTAKNYA MASIH",
+   "y": 0.8018,
+   "track": "text1",
+   "anim": [
+    "in:Showing Down",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "label_white",
+   "t": 2.467,
+   "end": 3.533,
+   "text": "DARI NOL",
+   "y": 0.4461,
+   "track": "text2",
+   "anim": [
+    "in:Text Fade In",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "title_yellow",
+   "t": 0.9,
+   "end": 3.533,
+   "text": "BIKIN ASISTEN PINTAR",
+   "y": 0.585,
+   "track": "text3",
+   "anim": [
+    "in:Slide Unfurl",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "name_big",
+   "t": 7.0,
+   "end": 8.267,
+   "text": "JASON",
+   "y": 0.44,
+   "track": "text3",
+   "anim": [
+    "in:Drift Down",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "quote",
+   "t": 8.267,
+   "end": 10.1,
+   "text": "dan itu bukan gue \nyang kasih nama",
+   "y": -0.56,
+   "track": "text3",
+   "runs": [
+    [
+     "dan itu ",
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    [
+     "bukan",
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    [
+     " gue \nyang kasih nama",
+     [
+      1,
+      1,
+      1
+     ]
+    ]
+   ],
+   "anim": [
+    "in:Drift Down",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "alert_panel",
+   "t": 45.4,
+   "end": 46.833,
+   "text": "NUMPANG DI\nSERVER ORANG",
+   "y": 0.5816,
+   "track": "text3",
+   "runs": [
+    [
+     "NUMPANG DI\n",
+     [
+      1,
+      1,
+      1
+     ]
+    ],
+    [
+     "SERVER ORANG",
+     [
+      0.9254902005195618,
+      0.11372549086809158,
+      0.11372549086809158
+     ],
+     {
+      "useLetterColor": true
+     }
+    ]
+   ],
+   "anim": [
+    "in:Shake Blur",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "cta_sub",
+   "t": 56.433,
+   "end": 57.533,
+   "text": "biar tau prosesnya",
+   "y": 0.3283,
+   "track": "text3",
+   "anim": [
+    "in:Text Fade In",
+    "out:Fade Out"
+   ]
+  },
+  {
+   "role": "cta",
+   "t": 55.9,
+   "end": 57.533,
+   "text": "FOLLOW ",
+   "y": 0.4844,
+   "track": "text4",
+   "anim": [
+    "in:Slide Unfurl",
+    "out:Fade Out"
+   ]
+  }
+ ],
+ "captions": [
+  {
+   "t": 3.533,
+   "end": 4.567,
+   "text": "seminggu lalu",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     0,
+     0,
+     0,
+     360,
+     760,
+     800
+    ],
+    "end_time": [
+     0,
+     0,
+     0,
+     0,
+     760,
+     760,
+     1040
+    ],
+    "text": [
+     "dari",
+     " ",
+     "0",
+     " ",
+     "seminggu",
+     " ",
+     "lalu"
+    ]
+   }
+  },
+  {
+   "t": 4.633,
+   "end": 5.567,
+   "text": "dia cuma tumpukan",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     160,
+     200,
+     400,
+     520,
+     1000,
+     1160,
+     1640,
+     1720
+    ],
+    "end_time": [
+     160,
+     160,
+     400,
+     400,
+     1000,
+     1000,
+     1640,
+     1640,
+     1960
+    ],
+    "text": [
+     "dia",
+     " ",
+     "cuma",
+     " ",
+     "tumpukan",
+     " ",
+     "komponen",
+     " ",
+     "biasa"
+    ]
+   }
+  },
+  {
+   "t": 5.567,
+   "end": 6.7,
+   "text": "komponen biasa",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     160,
+     200,
+     400,
+     520,
+     1000,
+     1160,
+     1640,
+     1720
+    ],
+    "end_time": [
+     160,
+     160,
+     400,
+     400,
+     1000,
+     1000,
+     1640,
+     1640,
+     1960
+    ],
+    "text": [
+     "dia",
+     " ",
+     "cuma",
+     " ",
+     "tumpukan",
+     " ",
+     "komponen",
+     " ",
+     "biasa"
+    ]
+   }
+  },
+  {
+   "t": 10.333,
+   "end": 11.267,
+   "text": "sekarang dia bisa dengar gue",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     280,
+     360,
+     600,
+     600,
+     800,
+     840
+    ],
+    "end_time": [
+     280,
+     280,
+     600,
+     600,
+     800,
+     800,
+     1080
+    ],
+    "text": [
+     "sekarang",
+     " ",
+     "dia",
+     " ",
+     "bisa",
+     " ",
+     "dengar"
+    ]
+   }
+  },
+  {
+   "t": 11.267,
+   "end": 11.733,
+   "text": "sekarang dia bisa dengar gue",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "end_time": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     147
+    ],
+    "text": [
+     "sekarang",
+     " ",
+     "dia",
+     " ",
+     "bisa",
+     " ",
+     "dengar"
+    ]
+   }
+  },
+  {
+   "t": 12.1,
+   "end": 13.2,
+   "text": "mikir bentar",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     240,
+     520,
+     840,
+     1000
+    ],
+    "end_time": [
+     240,
+     240,
+     840,
+     840,
+     1360
+    ],
+    "text": [
+     "gue",
+     " ",
+     "mikir",
+     " ",
+     "bentar"
+    ]
+   }
+  },
+  {
+   "t": 13.333,
+   "end": 14.133,
+   "text": "terus jawab",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     240,
+     280
+    ],
+    "end_time": [
+     240,
+     240,
+     800
+    ],
+    "text": [
+     "terus",
+     " ",
+     "jawab"
+    ]
+   }
+  },
+  {
+   "t": 14.367,
+   "end": 15.967,
+   "text": "udah bisa pakai bahasa indo loh",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     240,
+     240,
+     440,
+     440,
+     640,
+     640,
+     880,
+     960,
+     1280,
+     1400
+    ],
+    "end_time": [
+     240,
+     240,
+     440,
+     440,
+     640,
+     640,
+     880,
+     880,
+     1280,
+     1280,
+     1600
+    ],
+    "text": [
+     "udah",
+     " ",
+     "bisa",
+     " ",
+     "pakai",
+     " ",
+     "bahasa",
+     " ",
+     "indo",
+     " ",
+     "loh"
+    ]
+   }
+  },
+  {
+   "t": 16.167,
+   "end": 16.967,
+   "text": "isinya cuma",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     440,
+     520
+    ],
+    "end_time": [
+     440,
+     440,
+     800
+    ],
+    "text": [
+     "isinya",
+     " ",
+     "cuma"
+    ]
+   }
+  },
+  {
+   "t": 17.133,
+   "end": 18.167,
+   "text": "esp32",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     440,
+     560,
+     760,
+     800
+    ],
+    "end_time": [
+     440,
+     440,
+     760,
+     760,
+     1040
+    ],
+    "text": [
+     "esp",
+     " ",
+     "tiga",
+     " ",
+     "dua"
+    ]
+   }
+  },
+  {
+   "t": 18.2,
+   "end": 20.233,
+   "text": "satu mic satu amplifier",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     280,
+     480,
+     680,
+     960,
+     1160,
+     1320
+    ],
+    "end_time": [
+     280,
+     280,
+     680,
+     680,
+     1160,
+     1160,
+     2040
+    ],
+    "text": [
+     "satu",
+     " ",
+     "mic",
+     " ",
+     "satu",
+     " ",
+     "amplifier"
+    ]
+   }
+  },
+  {
+   "t": 20.4,
+   "end": 21.567,
+   "text": "sama satu speaker kecil",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     200,
+     200,
+     360,
+     480,
+     840,
+     960
+    ],
+    "end_time": [
+     200,
+     200,
+     360,
+     360,
+     840,
+     840,
+     1160
+    ],
+    "text": [
+     "sama",
+     " ",
+     "satu",
+     " ",
+     "speaker",
+     " ",
+     "kecil"
+    ]
+   }
+  },
+  {
+   "t": 21.967,
+   "end": 24.133,
+   "text": "firmware-nya gua pakai yang open source",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     800,
+     880,
+     1080,
+     1080,
+     1240,
+     1240,
+     1400,
+     1400,
+     1600,
+     1720
+    ],
+    "end_time": [
+     800,
+     800,
+     1080,
+     1080,
+     1240,
+     1240,
+     1400,
+     1400,
+     1600,
+     1600,
+     2160
+    ],
+    "text": [
+     "viewer-nya",
+     " ",
+     "gua",
+     " ",
+     "pakai",
+     " ",
+     "yang",
+     " ",
+     "open",
+     " ",
+     "source"
+    ]
+   }
+  },
+  {
+   "t": 24.6,
+   "end": 26.267,
+   "text": "jadi gue tinggal flash aja",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     280,
+     320,
+     560,
+     560,
+     760,
+     920,
+     1400,
+     1480
+    ],
+    "end_time": [
+     280,
+     280,
+     560,
+     560,
+     760,
+     760,
+     1400,
+     1400,
+     1680
+    ],
+    "text": [
+     "jadi",
+     " ",
+     "gue",
+     " ",
+     "tinggal",
+     " ",
+     "flash",
+     " ",
+     "aja"
+    ]
+   }
+  },
+  {
+   "t": 26.633,
+   "end": 27.433,
+   "text": "cara kerjanya",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     240,
+     280
+    ],
+    "end_time": [
+     240,
+     240,
+     800
+    ],
+    "text": [
+     "cara",
+     " ",
+     "kerjanya"
+    ]
+   }
+  },
+  {
+   "t": 28.0,
+   "end": 30.267,
+   "text": "Suara gue dikirim ke server lewat Wi fi",
+   "y": 0.7571,
+   "words": {
+    "start_time": [
+     0,
+     240,
+     360,
+     600,
+     680,
+     1080,
+     1120,
+     1240,
+     1280,
+     1600,
+     1720,
+     1880,
+     1960,
+     2040,
+     2120
+    ],
+    "end_time": [
+     240,
+     240,
+     600,
+     600,
+     1080,
+     1080,
+     1240,
+     1240,
+     1600,
+     1600,
+     1880,
+     1880,
+     2040,
+     2040,
+     2280
+    ],
+    "text": [
+     "Suara",
+     " ",
+     "gue",
+     " ",
+     "dikirim",
+     " ",
+     "ke",
+     " ",
+     "server",
+     " ",
+     "lewat",
+     " ",
+     "Wi",
+     " ",
+     "fi"
+    ]
+   }
+  },
+  {
+   "t": 30.733,
+   "end": 31.933,
+   "text": "diolah jadi jawaban",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     400,
+     520,
+     680,
+     800
+    ],
+    "end_time": [
+     400,
+     400,
+     680,
+     680,
+     1200
+    ],
+    "text": [
+     "diolah",
+     " ",
+     "jadi",
+     " ",
+     "jawaban"
+    ]
+   }
+  },
+  {
+   "t": 32.0,
+   "end": 33.233,
+   "text": "dan balik lagi ke speaker",
+   "y": 0.7573,
+   "words": {
+    "start_time": [
+     0,
+     160,
+     160,
+     400,
+     400,
+     600,
+     600,
+     760,
+     800
+    ],
+    "end_time": [
+     160,
+     160,
+     400,
+     400,
+     600,
+     600,
+     760,
+     760,
+     1240
+    ],
+    "text": [
+     "dan",
+     " ",
+     "balik",
+     " ",
+     "lagi",
+     " ",
+     "ke",
+     " ",
+     "speaker"
+    ]
+   }
+  },
+  {
+   "t": 33.667,
+   "end": 35.433,
+   "text": "semua prosesnya di bawah tiga detik",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     200,
+     240,
+     760,
+     920,
+     1040,
+     1040,
+     1240,
+     1280,
+     1440,
+     1480
+    ],
+    "end_time": [
+     200,
+     200,
+     760,
+     760,
+     1040,
+     1040,
+     1240,
+     1240,
+     1440,
+     1440,
+     1760
+    ],
+    "text": [
+     "semua",
+     " ",
+     "prosesnya",
+     " ",
+     "di",
+     " ",
+     "bawah",
+     " ",
+     "tiga",
+     " ",
+     "detik"
+    ]
+   }
+  },
+  {
+   "t": 35.867,
+   "end": 36.633,
+   "text": "yang paling lama",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     160,
+     160,
+     320,
+     360
+    ],
+    "end_time": [
+     160,
+     160,
+     320,
+     320,
+     760
+    ],
+    "text": [
+     "yang",
+     " ",
+     "paling",
+     " ",
+     "lama"
+    ]
+   }
+  },
+  {
+   "t": 36.633,
+   "end": 37.767,
+   "text": "bukan ngodingnya",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     200,
+     400
+    ],
+    "end_time": [
+     200,
+     200,
+     1120
+    ],
+    "text": [
+     "bukan",
+     " ",
+     "ngodingnya"
+    ]
+   }
+  },
+  {
+   "t": 37.767,
+   "end": 40.833,
+   "text": "tapi nyari tahu kenapa oled gue cuma nampilin semut",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     280,
+     360,
+     640,
+     680,
+     840,
+     880,
+     1080,
+     1280,
+     1800,
+     1800,
+     2000,
+     2040,
+     2200,
+     2280,
+     2760,
+     2880
+    ],
+    "end_time": [
+     280,
+     280,
+     640,
+     640,
+     840,
+     840,
+     1080,
+     1080,
+     1800,
+     1800,
+     2000,
+     2000,
+     2200,
+     2200,
+     2760,
+     2760,
+     3240
+    ],
+    "text": [
+     "tapi",
+     " ",
+     "nyari",
+     " ",
+     "tahu",
+     " ",
+     "kenapa",
+     " ",
+     "oled",
+     " ",
+     "gue",
+     " ",
+     "cuma",
+     " ",
+     "nampilin",
+     " ",
+     "semut"
+    ]
+   }
+  },
+  {
+   "t": 41.067,
+   "end": 43.433,
+   "text": "ternyata oled gue pakai chip yang beda",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     360,
+     680,
+     1200,
+     1240,
+     1400,
+     1440,
+     1600,
+     1720,
+     2040,
+     2080,
+     2240,
+     2240
+    ],
+    "end_time": [
+     360,
+     360,
+     1200,
+     1200,
+     1400,
+     1400,
+     1600,
+     1600,
+     2040,
+     2040,
+     2240,
+     2240,
+     2480
+    ],
+    "text": [
+     "ternyata",
+     " ",
+     "oled",
+     " ",
+     "gue",
+     " ",
+     "pakai",
+     " ",
+     "chip",
+     " ",
+     "yang",
+     " ",
+     "beda"
+    ]
+   }
+  },
+  {
+   "t": 43.7,
+   "end": 44.5,
+   "text": "tapi dia belum selesai",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     320,
+     320,
+     520,
+     520
+    ],
+    "end_time": [
+     320,
+     320,
+     520,
+     520,
+     800
+    ],
+    "text": [
+     "dia",
+     " ",
+     "belum",
+     " ",
+     "selesai"
+    ]
+   }
+  },
+  {
+   "t": 47.433,
+   "end": 48.433,
+   "text": "dan dia belum punya badan",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     200,
+     200,
+     360,
+     360,
+     560,
+     560,
+     760,
+     800
+    ],
+    "end_time": [
+     200,
+     200,
+     360,
+     360,
+     560,
+     560,
+     760,
+     760,
+     1000
+    ],
+    "text": [
+     "dan",
+     " ",
+     "dia",
+     " ",
+     "belum",
+     " ",
+     "punya",
+     " ",
+     "badan"
+    ]
+   }
+  },
+  {
+   "t": 48.933,
+   "end": 51.1,
+   "text": "masih kabel berantakan di atas meja gue",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     240,
+     320,
+     640,
+     720,
+     1200,
+     1240,
+     1360,
+     1360,
+     1520,
+     1560,
+     1840,
+     1960
+    ],
+    "end_time": [
+     240,
+     240,
+     640,
+     640,
+     1200,
+     1200,
+     1360,
+     1360,
+     1520,
+     1520,
+     1840,
+     1840,
+     2160
+    ],
+    "text": [
+     "masih",
+     " ",
+     "kabel",
+     " ",
+     "berantakan",
+     " ",
+     "di",
+     " ",
+     "atas",
+     " ",
+     "meja",
+     " ",
+     "gue"
+    ]
+   }
+  },
+  {
+   "t": 51.633,
+   "end": 52.233,
+   "text": "minggu depan",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     200,
+     200
+    ],
+    "end_time": [
+     200,
+     200,
+     600
+    ],
+    "text": [
+     "minggu",
+     " ",
+     "depan"
+    ]
+   }
+  },
+  {
+   "t": 52.233,
+   "end": 54.1,
+   "text": "gue pindahin otaknya ke server sendiri",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     160,
+     240,
+     640,
+     720,
+     1000,
+     1080,
+     1200,
+     1240,
+     1520,
+     1600
+    ],
+    "end_time": [
+     160,
+     160,
+     640,
+     640,
+     1000,
+     1000,
+     1200,
+     1200,
+     1520,
+     1520,
+     1880
+    ],
+    "text": [
+     "gue",
+     " ",
+     "pindahin",
+     " ",
+     "otaknya",
+     " ",
+     "ke",
+     " ",
+     "server",
+     " ",
+     "sendiri"
+    ]
+   }
+  },
+  {
+   "t": 54.3,
+   "end": 55.533,
+   "text": "biar gak numpang lagi",
+   "y": -0.56,
+   "words": {
+    "start_time": [
+     0,
+     240,
+     320,
+     440,
+     600,
+     960,
+     1040
+    ],
+    "end_time": [
+     240,
+     240,
+     440,
+     440,
+     960,
+     960,
+     1240
+    ],
+    "text": [
+     "biar",
+     " ",
+     "gak",
+     " ",
+     "numpang",
+     " ",
+     "lagi"
+    ]
+   }
+  }
+ ],
+ "vo": [
+  {
+   "t": 0.0,
+   "end": 16.133,
+   "src": 0.933,
+   "vol": 1.4622,
+   "file": "VO 1 - final.wav"
+  },
+  {
+   "t": 16.133,
+   "end": 18.2,
+   "src": 17.333,
+   "vol": 1.4622,
+   "file": "VO 1 - final.wav"
+  },
+  {
+   "t": 18.2,
+   "end": 37.767,
+   "src": 19.767,
+   "vol": 1.4622,
+   "file": "VO 1 - final.wav"
+  },
+  {
+   "t": 37.767,
+   "end": 41.067,
+   "src": 39.633,
+   "vol": 1.4622,
+   "file": "VO 1 - final.wav"
+  },
+  {
+   "t": 41.067,
+   "end": 43.433,
+   "src": 42.933,
+   "vol": 1.4622,
+   "file": "VO 1 - final.wav"
+  },
+  {
+   "t": 43.5,
+   "end": 43.967,
+   "src": 45.7,
+   "vol": 1.4125,
+   "file": "VO 1 - final.wav"
+  },
+  {
+   "t": 43.967,
+   "end": 44.9,
+   "src": 46.4,
+   "vol": 1.4125,
+   "file": "VO 1 - final.wav"
+  },
+  {
+   "t": 45.033,
+   "end": 57.533,
+   "src": 47.633,
+   "vol": 1.4125,
+   "file": "VO 1 - final.wav"
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0.2,
+   "end": 0.733,
+   "src": 0.0,
+   "vol": 0.5508,
+   "name": "The swing of the sword (shaking the big sword)(52448)"
+  },
+  {
+   "t": 0.867,
+   "end": 1.9,
+   "src": 0.0,
+   "vol": 0.5172,
+   "name": "Swing a fishing rod (also called casting)(1111466)"
+  },
+  {
+   "t": 2.467,
+   "end": 2.933,
+   "src": 0.0,
+   "vol": 0.4988,
+   "name": "Swing, wind noise, knife, punch, etc. 16(980475)"
+  },
+  {
+   "t": 3.267,
+   "end": 5.267,
+   "src": 0.0,
+   "vol": 0.6464,
+   "name": "Deep woosh"
+  },
+  {
+   "t": 5.833,
+   "end": 6.2,
+   "src": 0.0,
+   "vol": 0.6444,
+   "name": "pop! (tapping the mouth with a hand)(912415)"
+  },
+  {
+   "t": 6.833,
+   "end": 8.1,
+   "src": 0.0,
+   "vol": 0.4467,
+   "name": "Gust zoom sound(1022440)"
+  },
+  {
+   "t": 8.167,
+   "end": 9.767,
+   "src": 0.0,
+   "vol": 0.4944,
+   "name": "Zoom Whoosh Sound 2(1697774)"
+  },
+  {
+   "t": 9.967,
+   "end": 10.467,
+   "src": 0.0,
+   "vol": 1.0896,
+   "name": "The sound of an object moving at high speed near the surface of the water(933872)"
+  },
+  {
+   "t": 11.867,
+   "end": 12.4,
+   "src": 0.0,
+   "vol": 0.7499,
+   "name": "Swish sound. Swaying sound."
+  },
+  {
+   "t": 13.467,
+   "end": 13.967,
+   "src": 0.0,
+   "vol": 1.0896,
+   "name": "The sound of an object moving at high speed near the surface of the water(933872)"
+  },
+  {
+   "t": 14.367,
+   "end": 14.733,
+   "src": 0.0,
+   "vol": 0.6444,
+   "name": "pop! (tapping the mouth with a hand)(912415)"
+  },
+  {
+   "t": 16.1,
+   "end": 16.467,
+   "src": 0.0,
+   "vol": 0.6444,
+   "name": "pop! (tapping the mouth with a hand)(912415)"
+  },
+  {
+   "t": 18.167,
+   "end": 18.533,
+   "src": 0.0,
+   "vol": 0.6444,
+   "name": "pop! (tapping the mouth with a hand)(912415)"
+  },
+  {
+   "t": 19.167,
+   "end": 19.533,
+   "src": 0.0,
+   "vol": 0.6444,
+   "name": "pop! (tapping the mouth with a hand)(912415)"
+  },
+  {
+   "t": 20.433,
+   "end": 20.8,
+   "src": 0.0,
+   "vol": 0.6444,
+   "name": "pop! (tapping the mouth with a hand)(912415)"
+  },
+  {
+   "t": 22.0,
+   "end": 22.933,
+   "src": 0.0,
+   "vol": 0.9983,
+   "name": "Swish sound. Swaying sound."
+  },
+  {
+   "t": 23.467,
+   "end": 24.6,
+   "src": 0.0,
+   "vol": 1.2445,
+   "name": "Pop-up_tap_decision sound_09(806023)"
+  },
+  {
+   "t": 25.3,
+   "end": 26.167,
+   "src": 0.0,
+   "vol": 1.4125,
+   "name": "Notification sound & window pop-up sound(166904)"
+  },
+  {
+   "t": 26.533,
+   "end": 27.467,
+   "src": 0.0,
+   "vol": 0.9983,
+   "name": "Swish sound. Swaying sound."
+  },
+  {
+   "t": 45.4,
+   "end": 46.733,
+   "src": 0.0,
+   "vol": 0.7943,
+   "name": "Buzz (error sound)(202776)"
+  },
+  {
+   "t": 48.333,
+   "end": 49.3,
+   "src": 0.0,
+   "vol": 0.791,
+   "name": "Buzzer sound to represent incorrect answer in quiz(476383)"
+  },
+  {
+   "t": 51.133,
+   "end": 51.633,
+   "src": 0.0,
+   "vol": 0.9983,
+   "name": "Swish sound. Swaying sound."
+  },
+  {
+   "t": 54.4,
+   "end": 54.9,
+   "src": 0.0,
+   "vol": 0.8791,
+   "name": "The sound of an object moving at high speed near the surface of the water(933872)"
+  },
+  {
+   "t": 55.867,
+   "end": 57.533,
+   "src": 0.0,
+   "vol": 1.4125,
+   "name": "Follow/like notification ding"
+  }
+ ],
+ "music": [
+  {
+   "t": 0.0,
+   "end": 57.533,
+   "src": 7.333,
+   "vol": 0.327,
+   "fade_in": 0.0,
+   "fade_out": 1.033,
+   "name": "A Good Man with a Broken Heart"
+  }
+ ]
+}

@@ -3,8 +3,8 @@
 - **Fase roadmap:** 2 — server sendiri (Docker) + Whisper + LLM + TTS Indonesia; build firmware sendiri (SH1106)
 - **Tanda fase selesai:** Jason fasih Bahasa Indonesia, jalan di server milik sendiri
 - **Perkiraan blok A:** 7–10 hari
-- **Jumlah episode:** 6 (EP 06 – EP 11)
-- **Episode bermuka:** EP 11 (rekap + biaya)
+- **Jumlah episode:** 6 episode build (EP 07 – EP 12) + 6 episode diagram
+- **Episode bermuka:** EP 12 (rekap + biaya)
 - **Milestone carousel yang ikut tercapai:** Ep 7 ("Bisa Bahasa Indonesia")
 
 ---
@@ -41,7 +41,7 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 
 ## Pembagian episode
 
-### EP 06 — "Kenapa gue pindah dari server orang lain"
+### EP 07 — "Kenapa gue pindah dari server orang lain"
 - **Hook:** minta lagu Indonesia ke Jason → yang keluar lagu Mandarin / tidak ketemu. Rekam reaksi speaker apa adanya.
 - **Pertanyaan:** kenapa server resmi xiaozhi.me tidak cukup?
 - **Payoff:** tiga batasan nyata — katalog musik cuma Mandarin, tidak boleh untuk komersial, tidak bisa tambah plugin sendiri.
@@ -57,7 +57,7 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 
 ---
 
-### EP 07 — "Mindahin otaknya ke PC rumah"
+### EP 08 — "Mindahin otaknya ke PC rumah"
 - **Hook:** OLED berubah dari nama server resmi ke IP lokal — bukti dia sekarang nyambung ke rumah sendiri.
 - **Pertanyaan:** apa isi "otak" sebuah speaker AI?
 - **Payoff:** xiaozhi-esp32-server jalan di Docker, speaker nyambung — tapi suaranya masih default.
@@ -72,7 +72,7 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 
 ---
 
-### EP 08 — "Ngajarin dia ngerti Bahasa Indonesia"
+### EP 09 — "Ngajarin dia ngerti Bahasa Indonesia"
 - **Hook:** before/after dengan **kalimat uji yang sama persis**. Versi lama salah tangkap, versi baru benar.
 - **Pertanyaan:** kenapa STT bawaan tidak bisa Bahasa Indonesia?
 - **Payoff:** SenseVoice tidak mendukung ID → ganti Whisper large-v3-turbo via Groq.
@@ -90,7 +90,7 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 
 ---
 
-### EP 09 — "Ganti suaranya biar nggak kayak robot"
+### EP 10 — "Ganti suaranya biar nggak kayak robot"
 - **Hook:** adu suara langsung — TTS lama vs `id-ID-ArdiNeural`, kalimat sama, potong bolak-balik.
 - **Pertanyaan:** kenapa suara TTS terdengar aneh untuk telinga Indonesia?
 - **Payoff:** Edge TTS suara Indonesia, gratis.
@@ -107,11 +107,11 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 
 ---
 
-### EP 10 — "Build firmware sendiri — dan 3 jebakan sebelum sempat nge-build"
+### EP 11 — "Build firmware sendiri — dan 3 jebakan sebelum sempat nge-build"
 
 > Diperbarui 22 Nov sesuai temuan nyata di `docs/devlog.md` dan `docs/build-firmware.md`.
-> Materinya ternyata lebih kaya dari perkiraan — kalau kepanjangan, pecah jadi EP 10a
-> (tiga jebakan) dan EP 10b (build + flash + bukti jalan).
+> Materinya ternyata lebih kaya dari perkiraan — kalau kepanjangan, pecah jadi EP 11a
+> (tiga jebakan) dan EP 11b (build + flash + bukti jalan).
 
 - **Hook:** layar error, teks besar: *"gue belum nulis satu baris kode pun, udah stuck 3 kali."*
 - **Pertanyaan:** kenapa tidak pakai firmware builder xiaozhi.me terus saja?
@@ -136,7 +136,7 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 
 ---
 
-### EP 11 — "Sebulan berapa sih?" *(episode bermuka — opsional)*
+### EP 12 — "Sebulan berapa sih?" *(episode bermuka — opsional)*
 - **Hook:** angka biaya duluan, sebelum penjelasan apa pun.
 - **Pertanyaan:** mahal nggak punya speaker AI sendiri?
 - **Payoff:** Groq ±gratis, Gemini Flash ±Rp20–40 rb, Edge TTS gratis, sisanya listrik — di bawah target PRD Rp50 rb.
@@ -144,13 +144,41 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 
 **Shot wajib**
 - [ ] **Portrait penuh frame**, HP vertikal, wajah mengisi ±40 % tinggi frame
-- [ ] B-roll menimpa sepanjang narasi — pakai sisa footage EP 06–10
+- [ ] B-roll menimpa sepanjang narasi — pakai sisa footage EP 07–10
 - [ ] Rekam layar: dashboard biaya / token
 - [ ] Shot penutup: speaker di meja, menyala, kalimat terakhir
 
 > Rekam portrait. Jangan landscape lalu di-letterbox — itu akar masalah Vlog #1–#3.
 
 ---
+
+## Episode diagram (jalur A2) — stok pengisi jeda blok A
+
+Tidak butuh footage. Bisa dibuat kapan saja, bahkan sebelum blok A mulai. Satu konsep,
+satu ilustrasi, 15–25 detik. Judulnya seperti heading buku, bukan jurnal harian.
+
+| # | Judul | Satu konsep yang dijelaskan | Uji keterbacaan |
+|---|---|---|---|
+| D1 | **Jalur suara lu, dari mulut sampai jawaban** | mic → STT → LLM → TTS → speaker, dengan angka latensi tiap tahap | ✅ siapa pun paham |
+| D2 | **Kenapa dia nggak ngerti Bahasa Indonesia** | SenseVoice vs Whisper — peta dukungan bahasa | ✅ |
+| D3 | **Kenapa otaknya gue pindah ke rumah** | batas katalog musik, lisensi non-komersial, tidak bisa tambah plugin | ✅ |
+| D4 | **Sebulan berapa buat punya AI sendiri?** | Groq + Gemini Flash + Edge TTS + listrik, dibanding langganan bulanan | ✅ paling kebaca |
+| D5 | **Dua jenis RAM, dan kenapa suara butuh yang mahal** | SRAM vs PSRAM untuk olah audio | ⚠️ agak teknis |
+| D6 | **Apa itu wake word — dan kenapa namanya bisa hilang** | WakeNet vs MultiNet; model `hijason` cuma ada di firmware builder | ✅ |
+
+Urutan tayang yang disarankan selama blok A: **D4 → D1 → D3 → D6 → D2 → D5**
+(paling kebaca duluan, paling teknis belakangan).
+
+## Shot yang merangkap jadi meme (jalur D)
+
+Beberapa shot wajib di atas sekaligus jadi bahan meme — satu rekaman, dua postingan:
+
+| Shot | Dari | Jadi meme |
+|---|---|---|
+| Minta lagu Indonesia → keluar lagu Mandarin | EP 07 baseline | *"minta lagu Indonesia ke AI buatan sendiri"* |
+| Panggil "Hi Jason" → tidak respons setelah build sendiri | EP 11 | *"dia lupa namanya sendiri"* |
+| Speaker mendengar suaranya sendiri lalu mengulang | picu ulang, 10 dtk | *"belum ada AEC"* |
+| Ditanya hal real-time → mengarang dengan pede | picu ulang, 10 dtk | *"pede banget padahal salah"* |
 
 ## Momen tak terduga yang harus ditangkap
 
@@ -176,9 +204,9 @@ Jangan rekam monitor pakai kamera HP. Teks tidak akan terbaca di 9:16.
 - [ ] Time-lapse satu sesi ngoding penuh
 
 ## Checklist tutup fase (sebelum masuk blok B)
-- [ ] Semua shot wajib EP 06–11 tercentang
+- [ ] Semua shot wajib EP 07–11 tercentang
 - [ ] Setiap before/after pakai kalimat uji baku yang sama
 - [ ] Voice memo sudah jadi entri `docs/devlog.md`
 - [ ] Klip panjang sudah dipotong di galeri HP
 - [ ] Tidak ada footage berisi API key Groq / Gemini, `.config.yaml`, atau password WiFi
-- [ ] Atribusi xiaozhi-esp32 (MIT) disiapkan untuk caption EP 07 & EP 10
+- [ ] Atribusi xiaozhi-esp32 (MIT) disiapkan untuk caption EP 08 & EP 11

@@ -1,6 +1,6 @@
 # 0006 — Format konten: VO dokumenter, diproduksi per fase
 
-- **Tanggal:** 2026-11-22
+- **Tanggal:** 2026-11-22 (direvisi 22 Nov setelah analisis 5 akun referensi)
 - **Status:** Diterima
 - **Menggantikan sebagian:** [0005](0005-format-konten.md) (jalur A saja; jalur B & C tetap)
 
@@ -47,7 +47,19 @@ saat hasil akhirnya sudah diketahui. Default tanpa muka.
 | **B — Produksi** | 1–2 hari | Edit **semua** episode fase itu sekaligus. **Satu sesi VO** untuk seluruh naskah. | Tidak ada pekerjaan proyek |
 | **C — Tayang** | 3–6 hari | Posting 1 episode/hari dari stok. Blok A fase berikutnya **sudah jalan**. | Tidak ada editing |
 
-Satu fase menghasilkan **3–6 episode**, direncanakan di muka lewat *capture brief*.
+Satu fase menghasilkan **8–12 postingan**, direncanakan di muka lewat *capture brief*.
+
+### 2b. Tiga jenis konten — hanya satu yang bergantung jadwal build
+
+| Jenis | Butuh footage baru? | Durasi | Per siklus |
+|---|---|---|---|
+| **A1 Episode build** | ✅ ya | 30–60 dtk | 6–8 |
+| **A2 Episode diagram** — 1 konsep, 1 ilustrasi | ❌ tidak | 15–25 dtk | 5–6 |
+| **D Selingan meme** — wajib tumbuh dari proyek ini | ❌ tidak | 10–20 dtk | 3–4 |
+
+A2 dan D menjadi stok pengisi jeda blok A, sehingga akun tidak diam 5–10 hari.
+Meme tidak mendapat nomor EP dan tidak membawa bar progres. Rasio ±1 meme tiap 3 postingan build.
+Dasar: separuh konten @sebsdesktop berbentuk episode diagram dengan views setara episode build.
 
 ### 3. Capture brief per fase
 
@@ -73,12 +85,18 @@ EP 06 · HARI 14
 - `HARI` dihitung sejak 17 Nov 2026 (Hari 1). Boleh melompat — justru jujur.
 - Bar 7 segmen = 7 fase di roadmap. Menunjukkan seri ini punya garis akhir.
 
+### 5b. Identitas visual & karakter
+Cutting mat hijau + wajah OLED + satu warna aksen tetap, dipakai di semua jalur.
+Asisten diperlakukan sebagai **karakter**, selalu disebut "dia"; wajah OLED muncul minimal
+sekali di tiap postingan.
+
 ### 6. Target teknis wajib
 
 | Parameter | Target |
 |---|---|
-| Durasi | 40–60 dtk |
-| Rata-rata shot | ≤ 2 dtk |
+| Durasi | 15–60 dtk — ikuti isi |
+| Rata-rata shot | Secepat narasi melepas informasi; episode build ≤ 2 dtk |
+| Uji keterbacaan | Orang awam paham payoff dalam 1 detik |
 | Layar terpakai | 100 % — nol kotak hitam |
 | Ekspor | 1080×1920, 30 fps |
 | Loudness | −14 LUFS, true peak −1 dBTP, LRA ≤ 7 LU |

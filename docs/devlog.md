@@ -4,6 +4,79 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-02 — Fase 2: server mini PC siap Docker (langkah 1–4 dari 10) + rapikan dokumen
+
+**Hasil:** mini PC #2 jadi server: Ubuntu Desktop 26.04.1 LTS, SSH lewat hotspot mini PC (`ssh ai-server@10.42.0.1`), Docker Engine jalan (`hello-world` lolos). Speaker **belum** disentuh — masih di server resmi xiaozhi.me. Dijeda di langkah 5 (ambil API key Groq + Gemini).
+
+**Keputusan:** server di mini PC rumah, dua tahap (lokal dulu, akses luar rumah nanti) → [ADR 0007](decisions/0007-server-mini-pc-rumah.md).
+
+**Yang dikerjakan**
+- Flashdisk installer Ubuntu (Rufus), install Ubuntu.
+- **Mini PC #1 (i5-5350U, fanless) gagal:** mati tiba-tiba, kadang tidak POST, kernel panic dengan pesan berubah-ubah ("Attempted to kill the idle task", "Fatal exception in interrupt") → hardware tidak stabil. RAM dibersihkan, CMOS > 3 V, kapasitor jack DC baik; pasta thermal & Memtest86+ belum dicek. Diparkir.
+- **Mini PC #2** (i5-6360U, RAM 4 GB, disk 128 GB): `apt update` → `openssh-server` → `apt upgrade` (354 update, dijalankan di terminal mini PC langsung, bukan lewat SSH) → hotspot `ai-server` autoconnect + 2.4 GHz (`802-11-wireless.band bg`) + milik sistem (`connection.permissions ""`) → `systemctl mask` sleep/suspend/hibernate/hybrid-sleep → tes reboot (hotspot nyala sendiri, band 2.4 GHz ch 11 terverifikasi) → `curl` → `get-docker.sh` → grup `docker` → `hello-world`.
+
+**Masalah & solusi**
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| `404 Not Found` saat install openssh | Daftar paket Ubuntu fresh install basi | `sudo apt update` dulu |
+| `Invalid operation`, `--now is not understood` | Perintah salah ketik / `;` hilang, dua perintah tergabung | Satu baris, satu Enter |
+| SSH `Connection refused` | IP benar, tapi port 22 belum dibuka (openssh belum terpasang) | Install openssh-server |
+| `curl: command not found` | Tidak bawaan Ubuntu Desktop 26.04 | `sudo apt install -y curl` |
+
+**Catatan untuk langkah berikutnya:** hotspot pakai WPA3 — kalau speaker gagal konek di langkah 8, turunkan ke WPA2. `timezone_offset` server ganti `+7`. Detail lengkap: [`catatan/teknis.md`](catatan/teknis.md).
+
+**Rapikan dokumen:** `CLAUDE.md` + `docs/catatan/` (teknis & konten) jadi satu-satunya sumber status; catatan sesi lama & rencana konten lama diarsipkan ke `docs/arsip/` dan `content/arsip/`; ADR 0007 & 0008 ditulis; README & PRD diperbarui.
+
+**Berikutnya:** langkah 5 — API key Groq & Gemini. **Konten:** rekam baseline "before" (kalimat uji di server resmi) sebelum langkah 8.
+
+## 2026-12-01 — Build firmware sendiri berhasil, identik dengan xiaozhi.me ✅
+
+**Hasil:** firmware hasil build sendiri jalan di speaker — boot normal, OLED bersih (status bar, wajah, teks), UI Bahasa Indonesia, wake word "Hi, Jason", bisa ngobrol. Fondasi (a) "bisa build sendiri" **selesai**. Sejak ini semua modifikasi firmware bisa dikerjakan sendiri, tidak lagi terbatas pada opsi yang disediakan firmware builder xiaozhi.me.
+
+**Yang dikerjakan**
+- `idf.py set-target esp32s3` → resolve dependency, `managed_components` lengkap (termasuk ESP-SR).
+- Build satu perintah lewat jalur resmi:
+  `python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}`
+- Backup jalan pulang: firmware xiaozhi.me ditarik balik **dari chip** (bukan dari file download) → `D:\esp-backup\xiaozhime-v2.6.0-hijason.bin`, 9.437.184 byte. Perintah: `python -m esptool --chip esp32s3 -p COM5 -b 460800 read-flash 0 0x900000 <file>`.
+- Flash + verifikasi: `idf.py -p COM5 flash monitor`.
+
+**Koreksi penting atas catatan 22 Nov**
+- ⚠️ Klaim lama "`wn9_hijason_tts2` tidak ada di source" **SALAH**. Model itu dikirim bersama komponen ESP-SR, bukan eksklusif builder xiaozhi.me. Terbukti di `scripts/build.py --list-wake-words`: `wn9_hijason_tts2 | Hi,Jason | esp32,esp32s3,esp32p4,esp32s31`. Jadi build sendiri bisa **100% identik** dengan firmware lama — tidak perlu turun ke `hiesp`, tidak perlu MultiNet custom wake word.
+- OLED SH1106 **tidak perlu menuconfig manual**. Tersedia sebagai opsi board resmi (`display_model` → `OLED_SH1106_128X64`), cukup lewat `--build-options-json`. Driver SH1106 memang sudah ada di source sejak awal, hanya tidak dipilih secara default — masalah "semut" dulu murni satu baris config, bukan kekurangan kode.
+
+**Config hasil build (terverifikasi di `sdkconfig`)**
+
+| Opsi | Nilai |
+|---|---|
+| `CONFIG_LANGUAGE_ID_ID` | y |
+| `CONFIG_OLED_SH1106_128X64` | y |
+| `CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI` | y |
+| `CONFIG_SR_WN_WN9_HIJASON_TTS2` | y |
+| `CONFIG_USE_AFE_WAKE_WORD` | y |
+| `CONFIG_SPIRAM` + `CONFIG_SPIRAM_MODE_OCT` | y |
+| `CONFIG_ESPTOOLPY_FLASHSIZE` | 16MB |
+
+Ukuran app `0x26b2d0` (2,46 MB) dari partisi `0x3f0000` → sisa 39%. Ruang untuk modifikasi masih lega. `build/merged-binary.bin` = 8.949.616 byte.
+
+**Masalah & solusi**
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| `--build-options-json is invalid JSON` (percobaan 22 Nov) | PowerShell + Windows sama-sama memakan tanda kutip JSON sebelum sampai ke python | Token stop-parsing `--%` + escape `\"` |
+| Build mangkrak ~1 minggu | — | `managed_components` tetap utuh; cukup lanjut ke `scripts/build.py`, tidak perlu `set-target` ulang |
+
+**Catatan dari log**
+- `MQTT: Received audio packet with wrong sequence` masih muncul, sama seperti waktu pakai firmware xiaozhi.me → bawaan transport UDP server resmi, bukan regresi dari build sendiri.
+- WiFi langsung tersambung tanpa provisioning ulang: `idf.py flash` menulis per-partisi, jadi NVS (tempat kredensial WiFi) tidak ikut tertimpa. Berbeda dengan flash `merged-binary.bin` @ 0x0 lewat esptool-js yang menimpa seluruh area.
+- Jawaban menyebut nama ("Hai Raihan, ada yang bisa dibantu?") dan jam lokal benar.
+
+**Berikutnya**
+1. Fase 2: server sendiri (Docker) + Whisper Groq + Edge TTS id-ID — ini yang memperbaiki "salah tangkap".
+2. OLED custom (LVGL) sebagai hasil pertama dari build sendiri.
+3. Cek INMP441 unit #1.
+
+**Konten:** momen "firmware buatan sendiri pertama kali bicara" — before-after yang kuat justru karena tampilannya identik; yang berubah adalah siapa yang membuatnya.
+
 ## 2026-11-22 — Rapikan toolchain: pindah repo + urutan kustomisasi disepakati
 
 **Yang dikerjakan**

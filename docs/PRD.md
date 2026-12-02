@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Pemilik** | Raihan (Hardware Engineer) |
-| **Status** | Draft v0.2 — fase 0 (komponen sudah lengkap, belum dirakit) |
-| **Tanggal** | 17 November 2026 |
+| **Status** | Draft v0.3 — fase 2 berjalan (server sendiri) |
+| **Tanggal** | 17 November 2026, diperbarui 2 Desember 2026 |
 | **Repo** | `speaker-ai-esp32` (lisensi MIT) |
 
 ---
@@ -80,10 +80,10 @@ Prinsip: **biaya bulanan seminimal mungkin**, setiap fase menghasilkan sesuatu y
 - Base: **xiaozhi-esp32** (MIT), board profile `bread-compact-wifi`, OLED **SH1106 128×64**.
 - Repo firmware = fork **`RaihanAlfarij/xiaozhi-esp32`**, dipasang sebagai git submodule `firmware/xiaozhi-esp32` (branch kerja `speaker-ai`, remote `upstream` → repo asli).
 - Modifikasi rencana: ring WS2812 (status), 2 sensor touch (talk & volume tap/hold), UI OLED versi sendiri, bahasa default, server URL ke server sendiri.
-- Toolchain: ESP-IDF ≥ 6.0.1, disarankan branch `release/v6.1` (VS Code + ekstensi ESP-IDF). Firmware xiaozhi 2.6.0 tidak mendukung IDF 5.x.
+- Toolchain: **ESP-IDF v6.1.1** lewat EIM (source xiaozhi 2.6.0 butuh ≥ 6.0.1; IDF 5.x tidak didukung). Langkah build: [`build-firmware.md`](build-firmware.md).
 
 ### 6.2 Lapis otak — server
-- **xiaozhi-esp32-server** (Python, Docker) di PC/laptop/STB rumah; VPS opsional.
+- **xiaozhi-esp32-server** (Python, Docker) di **mini PC rumah** (Ubuntu 26.04, mode server-only) — [ADR 0007](decisions/0007-server-mini-pc-rumah.md). Akses dari luar rumah (VPS / Cloudflare Tunnel + autentikasi) di tahap 2.
 - STT: **Whisper large-v3-turbo via Groq** (multibahasa termasuk ID, sangat murah). Catatan: ASR default xiaozhi (SenseVoice) tidak mendukung Bahasa Indonesia.
 - LLM: Gemini Flash (atau LLM lain yang kompatibel API OpenAI).
 - TTS: Edge TTS `id-ID-ArdiNeural` / `id-ID-GadisNeural` (gratis, endpoint tidak resmi — ganti TTS berbayar bila komersial).
@@ -142,82 +142,18 @@ Mono: 1 driver 4 Ω + passive radiator (dari speaker BT bekas atau beli). Box te
 | **7** | Rakitan kedua untuk tutorial YouTube (jalur C) | Video tutorial tayang | Tutorial |
 | Nanti | Bluetooth out, PCB custom, DSP/EQ hardware, kit & produk | — | — |
 
+> **Status per 2 Des 2026:** fase 0–1 selesai; fase 2 berjalan (build firmware sendiri ✅, server 4 dari 10 langkah). Detail: [`catatan/teknis.md`](catatan/teknis.md). Kolom "Milestone carousel" merujuk rencana konten lama — konten sekarang mengikuti [ADR 0008](decisions/0008-konten-milestone.md).
+
 Progres harian dicatat di [`docs/devlog.md`](devlog.md).
 
 ## 9. Rencana konten
 
-- **Penamaan (disengaja, bukan tidak konsisten):** branding di sosial media = **"Asisten Pintar"**. "Speaker AI" hanya istilah internal di repo & dokumen. Semua caption, teks layar, dan sampul pakai "Asisten Pintar".
-- **Judul seri:** "Bikin Speaker AI dari Nol" — hardware rakit sendiri, firmware open-source yang dimodifikasi (atribusi xiaozhi disebut).
-- **Gaya:** *dokumenter VO* / build in public — bangun dulu sampai satu fase kelar sambil didokumentasikan, narasi direkam belakangan; kegagalan ikut ditampilkan. Keputusan & datanya: [`docs/decisions/0006-format-vo-dokumenter.md`](decisions/0006-format-vo-dokumenter.md).
-
-### 9.1 Tiga jalur konten
-
-| Jalur | Kapan | Platform | Usaha |
-|---|---|---|---|
-| **A. Episode dokumenter VO** ("EP NN") | Per fase roadmap — 1 fase = 3–6 episode | IG Reels → YouTube Shorts → TikTok (9:16, **40–60 dtk**) | Sedang — konten utama |
-| **B. Carousel milestone** | Saat milestone tercapai | IG feed → Threads (4:5, 1080×1350) | Sedang — ilmu & rangkuman |
-| **C. Tutorial YouTube** | Setelah v1 jadi | YouTube (16:9, panjang) | Tinggi — dari **rakitan kedua** yang mulus |
-
-- "EP NN" dihitung **per video, berjalan lintas fase**. Vlog #1–#5 (format lama) = EP 01–05; berikutnya EP 06.
-- Satu fase roadmap = satu babak = **3–6 episode**, dibagi di muka lewat *capture brief* (`content/fase/`).
-- Produksi dibagi tiga blok yang tidak tumpang tindih: **A Build** (5–10 hari, rekam saja) → **B Produksi** (1–2 hari, edit semua + satu sesi VO) → **C Tayang** (3–6 hari, posting 1/hari sementara blok A fase berikutnya jalan).
-- Default **tanpa muka**; maksimal 1 episode bermuka per fase (opsional, wajib portrait penuh frame).
-- Bahasa gue/lu yang simpel & hangat.
-- Tutorial tidak direkam dari rakitan pertama (banyak jalan buntu). Rakitan kedua sekaligus menguji bahwa panduan bisa diikuti orang lain (bekal open-source & kit) dan menghasilkan unit kedua.
-- Footage terbaik dari jalur A dipakai ulang sebagai B-roll jalur B & C.
-
-### 9.2 Produksi
-- **HP 1 (dipegang):** kamera close-up, portrait **1080p 30 fps**. Pola tiap langkah: Sebelum (5 dtk) → Tangan (10–15 dtk) → Hasil (5–10 dtk). Klip 10–20 detik, bukan rekaman nonstop.
-- **HP 2 (tripod):** jaring pengaman — **time-lapse**, atau nonstop 1080p30. Bukan bahan utama.
-- **Laptop:** rekam layar (OBS / Win+Alt+R), zoom 125–150 %. Jangan merekam monitor pakai kamera HP.
-- **Suara:** VO direkam **terpisah** setelah edit kasar, di ruang kecil berkain, AC mati. Satu sesi VO untuk seluruh episode satu fase → loudness konsisten.
-- **Voice memo 20 detik** tiap langkah selesai → penanda waktu + isi devlog + kerangka naskah VO.
-- Ketuk meja 2× di momen penting (spike terlihat di gelombang audio saat edit).
-- Edit: CapCut, auto-caption, musik dari pustaka platform.
-- **Target teknis wajib:** 40–60 dtk · rata-rata shot ≤ 2 dtk · nol kotak hitam · ekspor 1080×1920 30 fps · −14 LUFS, peak −1 dBTP, LRA ≤ 7 LU.
+- Branding publik **"Asisten Pintar"**; "Speaker AI" hanya istilah internal. Nama asisten **Dexter**. Atribusi xiaozhi (MIT) selalu disebut.
+- Status, data, dan rencana konten: [`catatan/konten.md`](catatan/konten.md). Ringkasan: [`content/plan.md`](../content/plan.md).
+- Keputusan berlaku: [ADR 0008](decisions/0008-konten-milestone.md) — konten hanya di 7 milestone besar (`ASISTEN PINTAR · N/7`) + jalur pengisi resmi, minimal 1 post per minggu.
+- Tutorial YouTube tetap dibuat dari rakitan kedua setelah v1 jadi (fase 7).
+- Rencana lama (daily vlog, VO per fase, carousel 12 topik) ada di `content/arsip/` — bukan acuan.
 - **Privasi sebelum posting:** jangan tampilkan password WiFi, API key, `.config.yaml`, email pribadi.
-- Detail lengkap: [`content/plan.md`](../content/plan.md). Brief per fase: [`content/fase/`](../content/fase/).
-
-### 9.3 Peta fase → episode
-
-| Fase | Isi | Episode | Status |
-|---|---|---|---|
-| 1 | Rakit breadboard + flash firmware siap pakai | EP 01–05 *(format vlog lama)* | ✅ tayang 18–22 Nov |
-| 2 | Server sendiri + Whisper + LLM + TTS Indonesia; build firmware sendiri | EP 06–11 | 🟡 brief siap |
-| 3 | Ring LED, touch, UI OLED, multi-SSID | EP 12+ | ⬜ |
-| 4 | Plugin musik + IoT | ⬜ | ⬜ |
-| 5 | Daya portable + box akustik + casing | ⬜ | ⬜ |
-| 6 | Finishing + rilis open-source | ⬜ | ⬜ |
-| 7 | Rakitan kedua → tutorial YouTube (jalur C) | — | ⬜ |
-
-Naskah EP 01–05 (format tampil-muka) tetap disimpan di `content/vlog/` sebagai arsip.
-Brief fase berjalan: [`content/fase/fase-02-server-sendiri.md`](../content/fase/fase-02-server-sendiri.md).
-
-**Penanda seri di layar** (pojok kiri atas, monospace):
-```
-EP 06 · HARI 14
-▰▰░░░░░ FASE 2/7
-```
-`HARI` dihitung sejak 17 Nov 2026 = Hari 1; boleh melompat.
-
-### 9.4 Milestone carousel (jalur B)
-
-| Ep | Topik | Hook Reels | Isi carousel |
-|---|---|---|---|
-| 1 | Kenapa bikin ini | "Google Nest Mini, tapi rakit sendiri?" | Target fitur + arsitektur |
-| 2 | Belanja komponen | Unboxing semua komponen | Daftar komponen + harga |
-| 3 | Bongkar speaker BT rusak | "Speaker rusak ini jangan dibuang" | Cara uji driver & passive radiator |
-| 4 | Desain power | Spot weld baterai | IP2312, BMS, MT3608 + tips aman |
-| 5 | Mic + amp pertama | Bunyi pertama dari breadboard | Wiring I2S |
-| 6 | Flash firmware | Ngobrol pertama dengan AI | Alur suara → server → jawaban |
-| 7 | Bisa Bahasa Indonesia | "Akhirnya ngerti bahasa kita" | Whisper, LLM, TTS + biaya |
-| 8 | OLED + touch + saklar mic | Wajah & ekspresi di OLED | UI + kenapa saklar mic fisik |
-| 9 | Desain box + 3D print | Timelapse cetak casing | Hitungan box & passive radiator |
-| 10 | Kontrol IoT | "Nyalakan lampu" pakai suara | MCP/MQTT ke modul |
-| 11 | Putar musik | Minta lagu ke speaker | Cara kerja streaming |
-| 12 | Reveal final | Adu suara vs Nest Mini | Rekap, total biaya, pelajaran |
-
-Detail & template episode: [`content/plan.md`](../content/plan.md).
 
 ## 10. Biaya (perkiraan)
 
@@ -248,13 +184,17 @@ Lihat [`docs/decisions/`](decisions/).
 6. Lisensi MIT
 7. Konten: daily build vlog + carousel milestone; tutorial YouTube dari rakitan kedua
 8. Jalur A jadi dokumenter VO per fase, default tanpa muka, produksi blok Build→Produksi→Tayang (menggantikan sebagian keputusan 7)
+9. Server di mini PC rumah, Ubuntu + Docker, dua tahap: lokal dulu, akses luar rumah nanti ([ADR 0007](decisions/0007-server-mini-pc-rumah.md))
+10. Konten hanya di 7 milestone besar + jalur pengisi; nama asisten **Dexter** ([ADR 0008](decisions/0008-konten-milestone.md), menggantikan bagian produksi keputusan 8)
 
 ## 13. Pertanyaan terbuka
 
-- [ ] Nama/persona asisten (wake word custom?) — juga untuk branding konten
+- [x] ~~Nama asisten~~ → **Dexter** (1 Des 2026). Persona & wake word custom "Dexter" masih terbuka (wake word sekarang "Hi, Jason")
 - [x] ~~Gaya konten~~ → dokumenter VO per fase, 1 fase = 3–6 episode (keputusan 8, ADR 0006)
 - [x] ~~Tampil muka atau tidak; voice-over atau teks saja~~ → VO tanpa muka sebagai default; maks 1 episode bermuka per fase, opsional (keputusan 8, 22 Nov 2026)
-- [ ] Server di mana: PC rumah, STB, atau VPS
+- [x] ~~Server di mana~~ → mini PC rumah, dua tahap (ADR 0007, 1–2 Des 2026)
+- [ ] Tahap 2 server: VPS atau Cloudflare Tunnel + domain
+- [ ] 1 mic vs 2 mic / ES7210
 - [ ] LLM utama (Gemini Flash vs alternatif) & perlu mode "thinking"?
 - [ ] Driver final: speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator
 - [ ] 1S2P atau 1S4P (ukuran casing vs daya tahan)

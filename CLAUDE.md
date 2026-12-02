@@ -1,0 +1,53 @@
+# CLAUDE.md — Speaker AI ESP32 ("Asisten Pintar")
+
+Speaker pintar AI berbasis ESP32-S3-N16R8, dirakit sendiri. Firmware: fork xiaozhi-esp32 (MIT). Otak AI: xiaozhi-esp32-server di server sendiri. Proses build sekaligus jadi seri konten Instagram @raihan.alfarij. Nama asisten **Dexter** (wake word masih "Hi, Jason").
+
+## Baca dulu sebelum mengerjakan apa pun
+
+1. **`docs/catatan/teknis.md`** — status & progres hardware, firmware, server. Termasuk "jalan pulang" firmware dan langkah server berikutnya.
+2. **`docs/catatan/konten.md`** — status & rencana konten (konsep milestone-only, 1 Des 2026).
+3. `docs/devlog.md` — log harian, terbaru di atas.
+
+Dua file di `docs/catatan/` adalah **satu-satunya sumber status**. Kalau ada dokumen lain yang bertentangan, `docs/catatan/` yang benar. Salinan identiknya ada di Project claude.ai — kalau salah satu diubah, samakan yang lain.
+
+**Jangan pakai `docs/arsip/` dan `content/arsip/` sebagai acuan.** Isinya rencana lama yang sudah ditinggalkan, disimpan hanya sebagai sejarah.
+
+## Cara kerja dengan Raihan
+
+- Raihan **Hardware Engineer**: paham wiring, multimeter, serial monitor, RS232/RS485, Modbus, RTOS. Istilah web/devops (Docker, container, SSH, DNS, reverse proxy, domain) **jelaskan singkat saat pertama muncul**. Analogi ke dunia embedded membantu.
+- Bahasa santai **gue/lu**.
+- **Satu langkah dalam satu waktu.** Tunggu laporan hasil sebelum langkah berikutnya. Untuk tugas multi-langkah: jelaskan rencananya dulu, tunggu persetujuan.
+- Perintah terminal untuk Raihan: **satu baris, satu Enter** — jangan digabung dengan `;` atau `&&`.
+- Lebih suka **UI daripada terminal** kalau ada pilihan.
+- **Sebelum mengubah config firmware yang membuat speaker lepas dari server yang sedang dipakai, ingatkan cara baliknya dulu.**
+- Sebelum menghapus, menimpa, atau mengganti nama file yang sudah ada: tunjukkan perubahannya dan tunggu konfirmasi.
+- Di akhir tugas: sebutkan file yang dibuat/diubah, dan catat hasil sesi di `docs/devlog.md`.
+- Untuk konten: **tantang idenya**, jangan cuma mengiyakan. Editing adalah hambatan terbesar Raihan — rencana yang menambah kerjaan akan ditinggal.
+
+## Peta repo
+
+```
+CLAUDE.md                 ← file ini
+docs/catatan/             ← STATUS TERKINI (teknis.md, konten.md)
+docs/PRD.md               ← spesifikasi produk (fitur, arsitektur, hardware, risiko)
+docs/hardware/            ← pinout.md, power.md, bom.md
+docs/build-firmware.md    ← langkah build firmware sendiri (ESP-IDF v6.1.1)
+docs/devlog.md            ← log harian
+docs/decisions/           ← ADR 0001–0008 (catatan keputusan; jangan edit isi ADR lama, tulis ADR baru)
+docs/arsip/               ← dokumen lama, bukan acuan
+firmware/xiaozhi-esp32/   ← submodule fork RaihanAlfarij/xiaozhi-esp32, branch kerja `speaker-ai`
+server/                   ← config contoh TANPA API key + plugin buatan sendiri (masih kosong)
+hardware/                 ← skema, casing, foto (masih kosong)
+content/plan.md           ← rencana konten ringkas
+content/arsip/            ← rencana & naskah konten lama, bukan acuan
+content/Footage/, content/Hasil/  ← media besar, di-ignore git
+.claude/skills/vo-dokumenter-capcut/  ← skill edit episode lewat file draft CapCut
+```
+
+## Aturan keras
+
+- **API key & password tidak pernah masuk repo atau chat.** Tempatnya hanya `data/.config.yaml` di server (sudah di-ignore lewat `**/.config.yaml`).
+- Backup firmware versi server resmi: `D:\esp-backup\xiaozhime-v2.6.0-hijason.bin` → pulihkan dengan `write-flash 0x0 <file>`.
+- Build firmware hanya bisa di laptop Raihan (server Espressif diblokir dari workspace Claude). Perintah build yang terbukti jalan ada di `docs/catatan/teknis.md`.
+- **Jangan pindahkan `content/Footage/EP #6`** — draft CapCut EP 6 menyimpan path absolut ke situ.
+- Lingkungan: Windows, repo `D:\VScode\Speaker-AI-Esp32`, speaker di **COM5**, server = mini PC Ubuntu `ai-server` (SSH `ssh ai-server@10.42.0.1` lewat hotspot mini PC).

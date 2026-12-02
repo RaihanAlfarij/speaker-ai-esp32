@@ -1,7 +1,7 @@
 # 0006 — Format konten: VO dokumenter, diproduksi per fase
 
 - **Tanggal:** 2026-11-22 (direvisi 22 Nov setelah analisis 5 akun referensi)
-- **Status:** Diterima
+- **Status:** Diterima — bagian produksi per fase (3–6 episode, blok A/B/C, `EP NN · HARI N`) digantikan oleh [0008](0008-konten-milestone.md) (1 Des 2026)
 - **Menggantikan sebagian:** [0005](0005-format-konten.md) (jalur A saja; jalur B & C tetap)
 
 ## Konteks

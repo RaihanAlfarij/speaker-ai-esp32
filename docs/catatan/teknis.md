@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 2 Des 2026, sore
+**Status per:** 4 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -58,6 +58,7 @@ Ide tambahan (28 Nov): **kamera** sebagai "mata" — ESP32-CAM terpisah dulu (2 
  amp + speaker, OLED,         (Docker)                     Gemini Flash (LLM)
  LED ring, touch              STT → LLM → TTS, plugin      Edge TTS id-ID
                                                            Musik / MQTT / HA
+                                                           Harga emas / berita
 ```
 
 ---
@@ -89,8 +90,9 @@ Mono, 1 driver 4 Ω + passive radiator, box tertutup rapat; ukuran dari paramete
 - Daya sementara: 5V dari port USB-C modul IP2312 (kabel di pad IN+/IN−) ke pin 5V devkit + VIN amp, GND bersama. Port COM devkit tetap ke laptop untuk log.
 - Pin 5V devkit tidak dialiri dari USB. Kalau ada pad IN-OUT, **jangan dijembatani** selama suplai 5V eksternal dipakai bersamaan dengan USB laptop.
 
-### Keluhan Raihan (22 Nov, masih berlaku)
-Sering salah tangkap · wake word harus dekat mic · speaker terlalu kecil, belum bisa tuning, belum stereo · OLED masih bawaan xiaozhi · musik cuma dari katalog bawaan · smart home baru lampu yang ditanam di firmware.
+### Keluhan Raihan (22 Nov; diperbarui 3 Des)
+Wake word harus dekat mic · speaker terlalu kecil, belum bisa tuning, belum stereo · OLED masih bawaan xiaozhi · musik cuma dari katalog bawaan · smart home baru lampu yang ditanam di firmware.
+"Sering salah tangkap" dihapus 3 Des: Raihan menilai Jason di server resmi sudah cukup akurat & cepat.
 
 ### Ekspektasi mic yang realistis
 5 m ala Nest Mini **tidak tercapai** dengan 1× INMP441 (Nest pakai 2 mic + beamforming + AEC hardware). Dengan 1 INMP441 terpasang benar + AFE aktif: ±2–3 m di ruangan sepi, dan **tidak bisa disela** saat speaker bunyi.
@@ -153,15 +155,17 @@ Backup firmware versi xiaozhi.me: **`D:\esp-backup\xiaozhime-v2.6.0-hijason.bin`
 
 ## 5. Server — Fase 2 (sedang jalan)
 
-### Kenapa server sendiri
-ASR bawaan server resmi (SenseVoice) lemah untuk Bahasa Indonesia → akar keluhan "sering salah tangkap". Server sendiri juga membuka jalan musik, smart home, persona, dan EQ.
+### Kenapa server sendiri (dikoreksi 3 Des — [ADR 0010](../decisions/0010-tujuan-server-sendiri.md))
+**Kemandirian & full custom**, bukan salah tangkap — Jason di server resmi sudah cukup akurat & cepat (jeda ±1–1,5 dtk). Yang tidak bisa di server resmi (uji 18 Nov, `devlog.md`): info terkini (harga emas, berita, film baru), musik di luar katalog kecil lagu Mandarin, nama & kepribadian sendiri, plugin sendiri (smart home, EQ). Server resmi juga bukan untuk komersial.
+
+**Target:** server sendiri **minimal setara** server resmi (akurasi `>>` & jeda jawab) **+ tahu harga emas hari ini** (patokan: harga emas Antam 1 gram, dicocokkan dengan situs resmi Logam Mulia hari itu). Berita menyusul.
 
 **Stack:** Whisper `whisper-large-v3-turbo` via **Groq** (STT) + **Gemini Flash** (LLM) + **Edge TTS** `id-ID-ArdiNeural`/`id-ID-GadisNeural` (TTS). Semua didukung repo `xinnan-tech/xiaozhi-esp32-server` sebagai provider `GroqASR` (`type: openai`), `GeminiLLM` (`type: gemini`), `EdgeTTS` (`type: edge`).
 Kebutuhan mode server-only dengan semua lewat API: **2 core, 2 GB RAM**, tanpa database.
 
 ### Keputusan lokasi (1–2 Des)
 - **Mini PC di rumah**, dua tahap:
-  - **Tahap 1 (sekarang):** server cuma di jaringan lokal. Fokus: buktikan Whisper memperbaiki "salah tangkap".
+  - **Tahap 1 (sekarang):** server cuma di jaringan lokal. Fokus: server sendiri setara server resmi + tahu harga emas hari ini.
   - **Tahap 2 (nanti):** akses dari luar rumah — VPS, atau mini PC + **Cloudflare Tunnel + domain**. Wajib nyalakan autentikasi (`server.auth.enabled`) — pengembang menyebut proyek belum lolos evaluasi keamanan jaringan. ESP32 tidak bisa ikut ZeroTier/Tailscale; banyak ISP rumahan pakai CGNAT jadi port forwarding sering mentok.
 - Pi 4B ada tapi ARM (image resmi tidak menyebut ARM) dan Raihan malas ribet → tidak dipakai.
 - Windows di mini PC dihapus → **Ubuntu Desktop 26.04 LTS** (Docker Desktop butuh Win10 22H2 dan Win10 sudah lewat masa dukungan; di Linux Docker native & nyala tanpa login). Desktop dipertahankan atas permintaan Raihan; kerja utama lewat SSH.
@@ -187,7 +191,7 @@ Sudah dicek: RAM dibersihkan (alkohol 99%), CMOS > 3 V, kapasitor dekat jack DC 
 
 Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hotspot mini PC.
 
-### Progres langkah server (peta 10 langkah)
+### Progres langkah server (peta 11 langkah, diperbarui 3 Des)
 
 | # | Langkah | Status |
 |---|---|---|
@@ -198,18 +202,22 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 | 5 | Ambil API key Groq (`console.groq.com`) + Google AI Studio (`aistudio.google.com`) | ⏸️ **di sini, dijeda** |
 | 6 | Jalankan xiaozhi-esp32-server: `~/xiaozhi-server`, `docker-compose.yml`, `data/.config.yaml` (GroqASR + GeminiLLM + EdgeTTS id-ID + persona), `docker compose up -d`, `docker logs -f` | ⬜ |
 | 7 | Tes server tanpa speaker: buka alamat OTA di browser + halaman tes repo pakai mic laptop | ⬜ |
-| 8 | Arahkan speaker ke server sendiri: **ingatkan jalan pulang dulu**, ganti alamat OTA firmware, build, `idf.py -p COM5 flash monitor`. Speaker disambung ke hotspot `ai-server` | ⬜ |
-| 9 | Uji & tuning: bandingkan `>>` dengan server resmi; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⬜ |
-| 10 | Catat `docs/devlog.md` + perbarui catatan | ⬜ |
+| 8 | **Plugin info terkini** (baru 3 Des): harga emas Antam 1 gram hari ini dulu (patokan), lalu berita. Tes lewat halaman tes; angka harus sama dengan situs resmi Logam Mulia hari itu. Kode plugin di `server/plugins/` | ⬜ |
+| 9 | Arahkan speaker ke server sendiri: **ingatkan jalan pulang dulu**, ganti alamat OTA firmware, build, `idf.py -p COM5 flash monitor`. Speaker disambung ke hotspot `ai-server`. **Rekaman "before" (konten) diambil sebelum langkah ini** | ⬜ |
+| 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⬜ |
+| 11 | Catat `docs/devlog.md` + perbarui catatan | ⬜ |
 
-### Catatan teknis untuk langkah 5–8
+### Catatan teknis untuk langkah 5–9
 - API key = password: **jangan di chat, jangan di repo**. Simpan hanya di `data/.config.yaml` di mini PC. Tier gratis Gemini: Google bisa memakai isi percakapan untuk meningkatkan produk.
 - Override config ditaruh di `data/.config.yaml`; kunci yang tidak ada jatuh ke `config.yaml` bawaan.
 - `server.timezone_offset` default `+8` → ganti **`+7`**.
 - `GeminiLLM.model_name` default repo `gemini-2.0-flash` → pilih model Flash terbaru.
 - `server.port` 8000 (WebSocket), `server.http_port` 8003 (OTA). `server.websocket` isi alamat yang bisa dijangkau speaker, rencana `ws://10.42.0.1:8000/xiaozhi/v1/`.
 - Mode server-only + ASR via API seharusnya tidak butuh model SenseVoice lokal — cek saat langkah 6.
-- **WPA3:** kalau speaker gagal konek ke hotspot di langkah 8, turunkan hotspot ke WPA2.
+- Info terkini tidak otomatis ada: Gemini sendiri tidak tahu harga hari ini → perlu plugin (langkah 8). Plugin berita bawaan repo kemungkinan bersumber media China (belum dicek) — cek di langkah 6; harga emas & berita Indonesia kemungkinan perlu plugin sendiri.
+- **WPA3:** kalau speaker gagal konek ke hotspot di langkah 9, turunkan hotspot ke WPA2.
+- **Baseline "before" untuk langkah 10 (direkam 3 Des, server resmi):** 6 kalimat tetap + log `content/Footage/EP #7/log.xiaozhi.20261203191037.txt`; tabel lengkap di `content/episodes/ep-07.md`. Hasil: maksud tertangkap **6/6** (salah dengar kata di 4/6: "kantam", "KSP32", "masih", "Pak"), `>>`→`<<` median **±0,65 dtk**, server resmi menyapa "Hai Raihan" dan tahu proyek speakernya (ada memori pengguna) → persona/memori server sendiri perlu setara. **"Tutup mic" sekarang menutup sesi** (`listening -> idle`) — beda dari uji 18 Nov.
+- Log monitor dengan timestamp: `idf.py -p COM5 monitor --timestamps`, simpan ke file **Ctrl+T lalu Ctrl+L** (file `log.xiaozhi.*.txt` muncul di folder firmware — pindahkan keluar submodule).
 - Opsional: BIOS mini PC #2 "Restore on AC Power Loss → Power On"; laptop centang *Connect automatically* ke hotspot `ai-server`.
 
 ### Pelajaran yang muncul (untuk belajar)
@@ -232,7 +240,7 @@ Dua fondasi memblokir hampir semua keinginan: **(a)** build firmware sendiri —
 0. **Quick win hardware** (tanpa build): volume maksimal (tahan touch 2); pin GAIN MAX98357A (default 9 dB, ke GND 15 dB); speaker ke box tertutup (perubahan paling besar per rupiah); rapikan mic, pendekkan jumper I2S, decoupling 100 nF + 10 µF di VDD INMP441.
 1. ESP-IDF v6.1.1 — ✅ 22 Nov
 2. Build xiaozhi identik — ✅ 1 Des
-3. **Server sendiri** — ⏳ (lihat bagian 5)
+3. **Server sendiri** + plugin info terkini (harga emas, lalu berita) — ⏳ (lihat bagian 5)
 4. **OLED custom** (mata/ekspresi, LVGL) — risiko rendah, paling kelihatan di kamera, latihan menavigasi codebase.
 5. **Keputusan arsitektur mic** — sebelum box & daya final: tetap 1× INMP441 (2–3 m, tidak bisa disela) vs 2 mic / ES7210 (target 5 m + jalur referensi AEC).
 6. **Stereo + EQ + box akustik final.** Stereo = 2× MAX98357A di satu bus I2S (SD_MODE satu Left satu Right) + output 2 channel; hanya berguna untuk musik.
@@ -250,6 +258,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Server di **mini PC rumah**, Ubuntu Desktop 26.04 LTS, Docker, dua tahap (lokal dulu, akses luar nanti) — 1–2 Des 2026.
 - Boost MT3608 dengan perbaikan modul (resistor tetap); daya 1S2P + BMS 1S + IP2312 + load sharing.
 - Bluetooth ke speaker lain ditunda.
+- **Tujuan server sendiri: kemandirian & info terkini**, bukan salah tangkap; target minimal setara server resmi + tahu harga emas hari ini (patokan Antam 1 gram) — 3 Des 2026, [ADR 0010](../decisions/0010-tujuan-server-sendiri.md).
 - **Nama asisten: Dexter** (1 Des 2026). Wake word tetap "Hi, Jason" sampai ada wake word custom.
 - Protoboard tetap jadi tahap sebelum PCB.
 
@@ -261,11 +270,12 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Persona Dexter (prompt)
 - Wake word custom "Dexter" (kerjaan teknis tersendiri)
 - Tahap 2 server: VPS vs Cloudflare Tunnel
+- Sumber data harga emas & berita untuk plugin (langkah 8)
 
 ## 9. Menunggu / to-do kecil
 
 - Cek INMP441 unit #1.
-- Persona: perketat prompt; cek tab Ekstensi console (MCP endpoint) untuk info real-time (harga emas, berita).
+- Persona: perketat prompt (dikerjakan di langkah 10). Info terkini (harga emas, berita) pindah ke langkah 8 server.
 - Kalau ada modul tidak jalan: sketch tes Arduino per modul (I2C scan/OLED, sinus 1 kHz MAX98357, level meter INMP441, animasi WS2812).
 - Mini PC #1: pasta thermal + Memtest86+.
 
@@ -287,7 +297,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Laptop Windows (Git Bash/MINGW64 + PowerShell). Repo **`D:\VScode\Speaker-AI-Esp32`** (pindah 22 Nov dari path berspasi), GitHub **`RaihanAlfarij/speaker-ai-esp32`** (branch main, MIT).
 - Port speaker: **COM5** (CH343).
 - Backup firmware: `D:\esp-backup\`.
-- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0008) · `firmware/xiaozhi-esp32` (submodule) · `server/` (config tanpa API key + plugin, masih kosong) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
+- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0010) · `firmware/xiaozhi-esp32` (submodule) · `server/` (config tanpa API key + plugin, masih kosong) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
 
@@ -301,3 +311,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 28 Nov | Ide kamera (ESP32-CAM); rencana awal server di Pi |
 | 1 Des | **Build firmware sendiri berhasil**, identik dengan versi xiaozhi.me; backup flash dibuat; nama **Dexter** diputuskan; server diputuskan di mini PC rumah |
 | 2 Des | Mini PC #1 tumbang (kernel panic) → mini PC #2; Ubuntu 26.04 + SSH via hotspot + Docker selesai. Dijeda di langkah 5 (API key) |
+| 3 Des | Briefing: tujuan server dikoreksi (kemandirian & info terkini, bukan salah tangkap); peta server jadi 11 langkah (+ plugin harga emas/berita); konten jadi 1 progress 1 EP (ADR 0009–0010). Malamnya: rekaman "before" + log baseline di server resmi |

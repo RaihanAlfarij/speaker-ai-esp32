@@ -4,6 +4,44 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-03/04 — Konten: EP 07 direkam, bahan edit siap; tes CapCut free
+
+**Hasil:** semua bahan EP 07 sudah direkam dan disiapkan untuk diedit; editnya diserahkan ke Claude Code (keputusan Raihan 4 Des: sesi Cowork = brief, Claude Code = eksekusi edit). Draft CapCut **belum** ditulis — project kosong `EP #7 + Claude edit` sudah dibuat Raihan.
+
+**Rekaman**
+- **Before** (3 Des 19:10, server resmi xiaozhi.me): 6 kalimat tetap + log serial `--timestamps`. Jason tidak tahu harga emas ("cek langsung di situs Antam") dan berita ("nggak ada tool untuk itu"); maksud tertangkap 6/6, salah dengar kata 4/6, `>>`→`<<` ±0,65 dtk; "tutup mic" sekarang menutup sesi.
+- Shot EP 07: tukar mini PC #1 → #2 + LED nyala + 15 dtk diam, rekam layar `ssh` + `docker run hello-world`, bonus 4 mnt Raihan setup (tanpa muka), foto kernel panic (2). VO direkam sendiri (45 dtk mentah).
+
+**Keputusan konten**
+- Naskah EP 07 final = versi Raihan + 3 usulan Claude; bagian kernel panic jadi B-roll + jokes "eh, sorry, maksudnya yang ini"; CTA pakai VO; harga emas **tidak** ditampilkan di EP 07 (disimpan untuk payoff EP 09/10).
+- Benang merah EP 07–09: otak lama nggak tahu harga emas → otak baru bisa ngomong tapi masih nggak tahu → tahu & cocok dengan situs Logam Mulia.
+
+**Tes CapCut free (EP 6):** aset Pro membuat ekspor **diblokir** (bukan watermark). Pro = Enhance voice, Auto captions + template `逐词高亮-黄`, Poppins, Shake Blur, Slide Left. Solusi: style pack baru `style-free.json` (Montserrat, Showing Down, Left, peran `caption_free`); `build_draft.py` tidak diubah, dipanggil dengan `--style`. Dry run EP 07: 20 shot, rata-rata 1,93 dtk, 38,6 dtk, tanpa id aset Pro.
+
+**Kit `claude-editing-kit`** (render tanpa aplikasi) dinilai: cadangan untuk EP 08 kalau finishing EP 07 > 45 mnt; tidak dipakai sekarang (dibuat untuk video bicara ke kamera, setup macOS).
+
+**File baru:** `content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`; `.claude/skills/vo-dokumenter-capcut/assets/style-free.json`, `scripts/make_style_free.py`; di `content/Footage/EP #7/` (di-ignore git): `VO EP7 - final.wav`, `VO EP7 - peta segmen final.txt`, `Hook S1 - bersih.wav`, `_backup-draft/` (`plan-ep7.json`, `make_plan_ep7.py`, `vo_ep7.py`, `hook_s1.py`, pembantu VM `vm_build.py`/`vm_write.py`/`preview_sheet.py`, hasil dry run). **Diubah:** `docs/catatan/konten.md`, `docs/catatan/teknis.md` (baseline langkah 10), `docs/devlog.md`. Log monitor dipindah dari folder firmware ke `content/Footage/EP #7/`.
+
+**Berikutnya:** Claude Code mengedit EP 07 (perintah & daftar cek di `content/episodes/ep-07.md` bagian *Serah terima*), ukur waktu finishing. Teknis: langkah 5 server — sambil merekam shot EP 08.
+
+## 2026-12-03 — Briefing: tujuan server dikoreksi + konten jadi 1 progress 1 EP
+
+**Hasil:** semua dokumen diselaraskan; tidak ada kerja hardware/firmware/server. Speaker masih di server resmi xiaozhi.me; server masih di langkah 5 (API key).
+
+**Keputusan**
+- **Tujuan server sendiri dikoreksi:** kemandirian & info terkini, **bukan** salah tangkap — Jason di server resmi sudah cukup akurat & cepat. Target: minimal setara server resmi + tahu harga emas hari ini (patokan: Antam 1 gram vs situs resmi Logam Mulia). Peta server jadi **11 langkah** (langkah 8 baru: plugin harga emas, lalu berita) → [ADR 0010](decisions/0010-tujuan-server-sendiri.md).
+- **Konten: 1 progress 1 EP** — nomor lanjut EP 07, penanda `EP NN · FASE N`, EP 30–45 dtk, ritme sesempatnya (ideal 1/hari; 3 hari kosong → aesthetic), VO rekam sendiri, daftar shot ≤ 5 sebelum rekam, tanpa watermark, humor diselipin ala-ala biar hangat → [ADR 0009](decisions/0009-konten-progress-ep.md) (menggantikan 0008).
+- **Editing pindah ke CapCut free** (tidak langganan Pro lagi): Auto caption & Enhance voice kemungkinan Pro → caption dibuat Claude Code, VO dibersihkan ffmpeg. Jangan update CapCut dari v9.8.
+- Kit audio dicari Raihan sendiri, ditaruh di `content/kit-audio/`.
+
+**Rencana EP Fase 2:** EP 07 masuk Fase 2 + mini PC tumbang → EP 08 server jalan → EP 09 harga emas → EP 10 Dexter pindah otak.
+
+**File diubah:** `CLAUDE.md`, `README.md`, `docs/PRD.md`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, `docs/decisions/0007` & `0008` (baris Status), `content/plan.md`, `.claude/skills/vo-dokumenter-capcut/SKILL.md`. **Baru:** `docs/decisions/0009-konten-progress-ep.md`, `docs/decisions/0010-tujuan-server-sendiri.md`. Salinan `teknis.md` & `konten.md` di Project disamakan.
+
+**Berikutnya:** konten — rekam before (harga emas & berita ke Jason + layar situs Logam Mulia + 2–3 obrolan dengan log serial), tes ekspor EP 6 di CapCut free, kerjakan EP 07. Teknis — langkah 5 (API key Groq & Gemini).
+
+---
+
 ## 2026-12-02 — Fase 2: server mini PC siap Docker (langkah 1–4 dari 10) + rapikan dokumen
 
 **Hasil:** mini PC #2 jadi server: Ubuntu Desktop 26.04.1 LTS, SSH lewat hotspot mini PC (`ssh ai-server@10.42.0.1`), Docker Engine jalan (`hello-world` lolos). Speaker **belum** disentuh — masih di server resmi xiaozhi.me. Dijeda di langkah 5 (ambil API key Groq + Gemini).

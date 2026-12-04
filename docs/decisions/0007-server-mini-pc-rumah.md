@@ -1,7 +1,7 @@
 # 0007 — Server AI di mini PC rumah (Ubuntu + Docker), dua tahap
 
 - **Tanggal:** 2026-12-01 s/d 2026-12-02
-- **Status:** Diterima
+- **Status:** Diterima — alasan ("salah tangkap") dan tujuan Tahap 1 dikoreksi oleh [0010](0010-tujuan-server-sendiri.md) (3 Des 2026)
 - **Melengkapi:** [0002](0002-server-self-hosted.md) (0002 memutuskan *self-hosted*; ADR ini memutuskan *di mana* dan *bagaimana*)
 
 ## Konteks

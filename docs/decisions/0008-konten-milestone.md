@@ -1,7 +1,7 @@
 # 0008 — Konten hanya di milestone besar + jalur pengisi resmi
 
 - **Tanggal:** 2026-12-01
-- **Status:** Diterima (kit audio masih menunggu persetujuan — lihat `docs/catatan/konten.md`)
+- **Status:** Digantikan oleh [0009](0009-konten-progress-ep.md) (3 Des 2026)
 - **Menggantikan:** [0006](0006-format-vo-dokumenter.md) bagian produksi per fase (3–6 episode per fase, siklus blok Build→Produksi→Tayang, penomoran `EP NN · HARI N`). Gaya VO dokumenter tanpa muka dari 0006 tetap dipakai untuk episode milestone.
 
 ## Konteks

@@ -1,37 +1,41 @@
-# Rencana Konten — "Asisten Pintar" (versi 1 Des 2026)
+# Rencana Konten — "Asisten Pintar" (versi 3 Des 2026)
 
-> Detail lengkap, data, dan status terkini: **[`docs/catatan/konten.md`](../docs/catatan/konten.md)**. Keputusan: [ADR 0008](../docs/decisions/0008-konten-milestone.md).
-> Rencana lama (VO per fase, blok A/B/C, `EP NN · HARI N`) ada di [`arsip/`](arsip/) — bukan acuan.
+> Detail lengkap, data, dan status terkini: **[`docs/catatan/konten.md`](../docs/catatan/konten.md)**. Keputusan: [ADR 0009](../docs/decisions/0009-konten-progress-ep.md).
+> Rencana lama (VO per fase, blok A/B/C, `EP NN · HARI N`, milestone `N/7`) ada di [`arsip/`](arsip/) dan ADR lama — bukan acuan.
 
 ## Inti
 
 - Branding publik **"Asisten Pintar"**; "Speaker AI" hanya istilah internal. Asisten bernama **Dexter** (wake word masih "Hi, Jason").
-- Konten **hanya di milestone besar**. Langkah teknis yang hasilnya tidak kelihatan tidak dijadikan episode.
-- Target ritme: **minimal 1 post per minggu**, jalur apa pun.
+- **1 progress 1 EP.** Nomor lanjut EP 07 dst., penanda layar `EP NN · FASE N` ±3 dtk di awal. Tiap EP wajib punya satu payoff yang kelihatan/kedengeran; progress tanpa payoff digabung ke EP berikutnya.
+- Ritme: **sesempatnya, idealnya 1 post/hari**. Kalau 3 hari belum ada post → konten aesthetic.
+- Ciri khas: hardware engineer yang nyasar ke dunia server & AI (satu perbandingan ke embedded per EP), kegagalan nyata ikut ditayangkan, humor diselipin ala-ala biar hangat, Dexter sebagai karakter, cutting mat hijau.
 
 ## Dua jalur
 
-| Jalur | Isi | Kerja | Alat |
+| Jalur | Isi | Kerja Raihan | Alat |
 |---|---|---|---|
-| **Milestone** | 7 milestone, VO dokumenter tanpa muka, 30–45 dtk, penanda `ASISTEN PINTAR · N/7` | ±1,5 jam (finishing maks 45 mnt) | Claude Code → draft CapCut (skill `.claude/skills/vo-dokumenter-capcut`) |
-| **Pengisi** | Klip aesthetic, tanpa VO/teks, audio trending IG, Dexter terlihat | ≤ 30 mnt | Aplikasi IG langsung |
+| **EP progress** | VO dokumenter tanpa muka, VO rekam sendiri, 30–45 dtk, `EP NN · FASE N` | ±1,5 jam (finishing maks 45 mnt) | Claude Code → draft **CapCut free** (skill `.claude/skills/vo-dokumenter-capcut`) |
+| **Pengisi** | Klip aesthetic, tanpa VO, audio trending IG, Dexter terlihat | ≤ 30 mnt | Aplikasi IG / Edits |
 
-## Tujuh milestone
+## Fase 2 — Otak sendiri
 
-| # | Milestone | Payoff yang kebaca 1 detik |
+| EP | Progress | Payoff |
 |---|---|---|
-| 1/7 | Otak sendiri — server + umumkan nama | Before/after salah tangkap |
-| 2/7 | Pamer fitur — OLED, smart home, musik (dipecah) | Wajah OLED / lampu nyala / lagu muter |
-| 3/7 | Lepas dari jumper — protoboard | Breadboard kusut → papan rapi |
-| 4/7 | Papan sendiri — desain + cetak PCB | Unboxing papan yang digambar sendiri |
-| 5/7 | Nyala pertama — solder PCB | Papan kecil nyala, dia ngomong |
-| 6/7 | Punya badan — casing | Papan telanjang jadi barang |
-| 7/7 | Jadi — penyempurnaan + hasil akhir | Dipakai sehari-hari |
+| 07 | Masuk Fase 2 + mini PC #1 tumbang → mini PC #2 jadi server | Jason nggak tahu harga emas hari ini → mini PC #2 nyala, "Hello from Docker!" |
+| 08 | Server AI jalan | Ngomong lewat laptop ke otak baru |
+| 09 | Server tahu harga emas (lalu berita) | Jawaban = angka situs resmi Logam Mulia hari itu |
+| 10 | Dexter pindah otak | Speaker jawab harga emas; nama Dexter diumumkan; before/after |
 
-## Aturan rekam minimum
+Patokan info terkini: **harga emas Antam 1 gram**. Rekaman "before": Jason ditanya harga emas & berita hari ini (detail di `docs/catatan/konten.md` 4.3).
 
-Tiap sesi kerja yang hasilnya **berubah secara visual**: 3 shot pendek (sebelum, tangan, sesudah; 10–20 dtk) + 1 klip aesthetic (tripod, cahaya bagus). Rekam **1080p 30 fps**. Sesi tanpa perubahan visual tidak perlu direkam.
+## Alur per EP
+
+Ide umum (Raihan) → detail + daftar shot ≤ 5 (Claude) → rekam → naskah VO (Claude Code) → sesuaikan & rekam VO (Raihan) → bersihkan VO, potong, B-roll, teks, caption, kit audio (Claude Code) → finishing CapCut free (Raihan).
+
+## Aturan rekam minimum (kalau tidak ada daftar shot)
+
+Tiap sesi kerja yang hasilnya **berubah secara visual**: 3 shot pendek (sebelum, tangan, sesudah; 10–20 dtk) + 1 klip aesthetic (tripod, cahaya bagus). Rekam **1080p 30 fps**.
 
 ## Standar ekspor
 
-1080×1920 30 fps · nol kotak hitam · −14 LUFS, true peak −1 dBTP, LRA ≤ 7 LU · sampul full-bleed · watermark `@raihan.alfarij` posisi tetap · jangan tampilkan password, API key, `.config.yaml`, email.
+1080×1920 30 fps · nol kotak hitam · −14 LUFS, true peak −1 dBTP, LRA ≤ 7 LU · sampul full-bleed · **tanpa watermark** · tanpa aset Pro CapCut · jangan tampilkan password, API key, `.config.yaml`, email.

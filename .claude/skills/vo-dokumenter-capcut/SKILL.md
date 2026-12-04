@@ -1,6 +1,6 @@
 ---
 name: vo-dokumenter-capcut
-description: Bikin episode video VO dokumenter vertikal (9:16, 30–60 dtk) proyek Speaker AI ESP32 dengan gaya persis EP #6, dengan menulis langsung file draft CapCut 9.8 tanpa membuka CapCut. Pakai saat user minta edit/bikin timeline episode baru (EP #7 dst.), menyusun shot list dari footage + VO, memasang teks judul/caption/SFX/musik/grading gaya EP6, atau QC hasil export (gambar, warna, loudness, SFX, teks).
+description: Bikin episode video VO dokumenter vertikal (9:16, 30–45 dtk) proyek Speaker AI ESP32 dengan gaya persis EP #6, dengan menulis langsung file draft CapCut 9.8 tanpa membuka CapCut. Pakai saat user minta edit/bikin timeline episode baru (EP #7 dst.), menyusun shot list dari footage + VO, memasang teks judul/caption/SFX/musik/grading gaya EP6, atau QC hasil export (gambar, warna, loudness, SFX, teks).
 ---
 
 # VO dokumenter → draft CapCut (gaya EP #6)
@@ -8,6 +8,11 @@ description: Bikin episode video VO dokumenter vertikal (9:16, 30–60 dtk) proy
 Skill ini mereproduksi EP #6 ("Jason") secara persis: struktur babak, ritme potong, sistem
 teks, caption, grading, mix audio, dan SFX. Gaya disimpan sebagai **style pack** (salinan
 material CapCut asli dari EP6), jadi font/warna/animasi/efek identik, bukan perkiraan.
+
+> **Status 3 Des 2026 ([ADR 0009](../../../docs/decisions/0009-konten-progress-ep.md)):** teks skill ini disesuaikan — label `EP NN · FASE N`,
+> CapCut **free** v9.8 (tanpa Auto caption & Enhance voice), caption dari Claude Code, VO dibersihkan ffmpeg,
+> durasi 30–45 dtk. **Skrip `build_draft.py` belum diubah** — menunggu tes ekspor EP 6 di CapCut free untuk
+> tahu elemen style pack mana yang Pro.
 
 Baca dulu:
 - [reference/resep-ep6.md](reference/resep-ep6.md) — resep kreatif + angka terukur + target QC. **Wajib** sebelum menyusun plan.
@@ -29,14 +34,17 @@ Baca dulu:
 ## Standar terkunci (keputusan Raihan setelah EP #6 — jangan diubah tanpa ditanya)
 
 1. **Tanpa watermark** `@raihan.alfarij`.
-2. Stempel **`HARI KE-N` hanya ±3 dtk di awal**, bertumpuk dengan judul (peran `label_white` +
+2. Label **`EP NN · FASE N` hanya ±3 dtk di awal** (menggantikan stempel `HARI KE-N` sejak 3 Des), bertumpuk dengan judul (peran `label_white` +
    `title_yellow` + `sub_white`), tidak sepanjang video.
 3. Klip **landscape** (rekam layar) = **overlay di atas B-roll portrait**, diperbesar ke area
    penting (EP6: skala 2,5). Bukan crop jadi klip utama, bukan inset berbingkai.
 4. Subtitle **dua warna**: putih + kata kunci kuning, sepertiga bawah, **tanpa emoji**
-   (Auto caption template `逐词高亮-黄`).
-5. Durasi target **±60 dtk**.
+   (gaya template `逐词高亮-黄`). Sejak 3 Des (CapCut free) Auto caption kemungkinan Pro → caption dibuat
+   Claude Code sebagai teks native dari naskah VO + peta segmen, meniru gaya itu dari style pack.
+5. Durasi target **30–45 dtk** untuk EP progress (EP 6 = ±60 dtk).
 6. Kanvas **1080×1920, 30 fps**.
+7. **CapCut free, tetap v9.8** — jangan update (draft versi baru bisa terenkripsi). Hindari aset Pro di
+   timeline (memicu watermark saat ekspor). Musik & SFX dari `content/kit-audio/`.
 
 Acuan lengkap + checklist ada di `content/Footage/EP #6/BRIEF-Claude-Code-EP6.md` (bagian 2–3).
 
@@ -63,9 +71,11 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
    python -I scripts/build_draft.py "EP 7 + Claude Edit" --plan <plan.json> --write  # setelah user setuju
    ```
    Builder memvalidasi: rujukan material, track video tanpa celah, file ada, sumber tidak lewat durasi.
-7. **User finishing di CapCut** (yang memang lebih cepat di sana): Auto caption → template
-   **逐词高亮-黄** (sorot kata kuning) posisi y −0.56, hapus/hide caption yang dobel dengan teks
-   desain; Enhance voice/Reduce noise di VO; SFX tambahan; export ke `content/Hasil/EP #N/`.
+7. **User finishing di CapCut free**: tonton, betulkan 3–5 potongan, SFX tambahan dari kit, export ke
+   `content/Hasil/EP #N/` (maks 45 menit). VO sudah dibersihkan Claude Code sebelum masuk draft
+   (highpass 80 Hz, `afftdn nr=18`, jeda diseragamkan, `loudnorm I=-14 TP=-1.0 LRA=7`).
+   Sebelum 3 Des langkah ini memakai Auto caption (template **逐词高亮-黄**, y −0.56) + Enhance voice —
+   keduanya kemungkinan Pro di CapCut free.
 8. **QC export:** `python -I scripts/qc_export.py "EP 7 + Claude Edit" "<export.mp4>"` lalu lihat
    `sheet_shots.jpg` + `sheet_text.jpg`. Laporkan per kategori (gambar, warna, VO, musik, SFX,
    teks) dengan angka, bandingkan ke target di resep. Usulkan perbaikan, jangan langsung ubah.
@@ -95,6 +105,8 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
   di cache CapCut). SFX baru: user pakai sekali di CapCut, lalu ekstrak ulang style pack.
 - Caption per kata paling akurat dari Auto caption CapCut. Builder bisa membawa caption hanya
   kalau `words` (timing per kata) sudah ada, misalnya hasil `draft_to_plan` dari draft lain.
+  Di CapCut free (tanpa Auto caption), timing per kata/frasa harus dibuat sendiri dari VO — builder
+  belum punya fitur ini.
 - Efek Enhance voice (vocal_beautify) tidak disalin karena menunjuk file olahan di folder project lama.
 - Ukuran/posisi teks dari peran EP6 sudah teruji; teks baru yang jauh lebih panjang perlu dicek
   user di CapCut (maks 2 baris).

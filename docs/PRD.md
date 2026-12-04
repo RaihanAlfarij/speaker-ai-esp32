@@ -84,7 +84,7 @@ Prinsip: **biaya bulanan seminimal mungkin**, setiap fase menghasilkan sesuatu y
 
 ### 6.2 Lapis otak — server
 - **xiaozhi-esp32-server** (Python, Docker) di **mini PC rumah** (Ubuntu 26.04, mode server-only) — [ADR 0007](decisions/0007-server-mini-pc-rumah.md). Akses dari luar rumah (VPS / Cloudflare Tunnel + autentikasi) di tahap 2.
-- STT: **Whisper large-v3-turbo via Groq** (multibahasa termasuk ID, sangat murah). Catatan: ASR default xiaozhi (SenseVoice) tidak mendukung Bahasa Indonesia.
+- STT: **Whisper large-v3-turbo via Groq** (multibahasa termasuk ID, sangat murah). Catatan: ASR default xiaozhi (SenseVoice) tidak mendukung Bahasa Indonesia (catatan lama — 3 Des Raihan menilai server resmi sudah cukup akurat; alasan server sendiri dikoreksi di [ADR 0010](decisions/0010-tujuan-server-sendiri.md)).
 - LLM: Gemini Flash (atau LLM lain yang kompatibel API OpenAI).
 - TTS: Edge TTS `id-ID-ArdiNeural` / `id-ID-GadisNeural` (gratis, endpoint tidak resmi — ganti TTS berbayar bila komersial).
 - Plugin: folder `plugins_func/` di server → kode plugin kita disimpan di `server/plugins/` repo ini.
@@ -134,7 +134,7 @@ Mono: 1 driver 4 Ω + passive radiator (dari speaker BT bekas atau beli). Box te
 |---|---|---|---|
 | **0** | Persiapan: komponen, repo, PRD | Repo & PRD ada di GitHub | Ep 1–2 |
 | **1** | Rakit breadboard + flash firmware siap pakai xiaozhi + server resmi xiaozhi.me | Bisa ngobrol dengan AI | Ep 5–6 |
-| **2** | Server sendiri (Docker) + Whisper + LLM + TTS Indonesia; build firmware sendiri (SH1106) | Fasih B. Indonesia, server milik sendiri | Ep 7 |
+| **2** | Server sendiri (Docker) + Whisper + LLM + TTS Indonesia + plugin info terkini; build firmware sendiri (SH1106) | Server milik sendiri, minimal setara server resmi, tahu harga emas hari ini | Ep 7 |
 | **3** | Modifikasi firmware: ring LED, touch, UI OLED, multi-SSID | Tampilan & kontrol versi sendiri | Ep 8 |
 | **4** | Plugin: musik (YouTube, Spotify) + IoT (MQTT, HA/MCP) | "Putar lagu X", "nyalakan lampu" jalan | Ep 10–11 |
 | **5** | Daya portable + box akustik + casing 3D | Unit portable utuh | Ep 3–4, 9 |
@@ -142,7 +142,7 @@ Mono: 1 driver 4 Ω + passive radiator (dari speaker BT bekas atau beli). Box te
 | **7** | Rakitan kedua untuk tutorial YouTube (jalur C) | Video tutorial tayang | Tutorial |
 | Nanti | Bluetooth out, PCB custom, DSP/EQ hardware, kit & produk | — | — |
 
-> **Status per 2 Des 2026:** fase 0–1 selesai; fase 2 berjalan (build firmware sendiri ✅, server 4 dari 10 langkah). Detail: [`catatan/teknis.md`](catatan/teknis.md). Kolom "Milestone carousel" merujuk rencana konten lama — konten sekarang mengikuti [ADR 0008](decisions/0008-konten-milestone.md).
+> **Status per 3 Des 2026:** fase 0–1 selesai; fase 2 berjalan (build firmware sendiri ✅, server 4 dari 11 langkah). Detail: [`catatan/teknis.md`](catatan/teknis.md). Kolom "Milestone carousel" merujuk rencana konten lama — konten sekarang mengikuti [ADR 0009](decisions/0009-konten-progress-ep.md).
 
 Progres harian dicatat di [`docs/devlog.md`](devlog.md).
 
@@ -150,7 +150,7 @@ Progres harian dicatat di [`docs/devlog.md`](devlog.md).
 
 - Branding publik **"Asisten Pintar"**; "Speaker AI" hanya istilah internal. Nama asisten **Dexter**. Atribusi xiaozhi (MIT) selalu disebut.
 - Status, data, dan rencana konten: [`catatan/konten.md`](catatan/konten.md). Ringkasan: [`content/plan.md`](../content/plan.md).
-- Keputusan berlaku: [ADR 0008](decisions/0008-konten-milestone.md) — konten hanya di 7 milestone besar (`ASISTEN PINTAR · N/7`) + jalur pengisi resmi, minimal 1 post per minggu.
+- Keputusan berlaku: [ADR 0009](decisions/0009-konten-progress-ep.md) — 1 progress 1 EP (`EP NN · FASE N`) + jalur pengisi aesthetic; ritme sesempatnya, idealnya 1 post/hari.
 - Tutorial YouTube tetap dibuat dari rakitan kedua setelah v1 jadi (fase 7).
 - Rencana lama (daily vlog, VO per fase, carousel 12 topik) ada di `content/arsip/` — bukan acuan.
 - **Privasi sebelum posting:** jangan tampilkan password WiFi, API key, `.config.yaml`, email pribadi.
@@ -186,6 +186,8 @@ Lihat [`docs/decisions/`](decisions/).
 8. Jalur A jadi dokumenter VO per fase, default tanpa muka, produksi blok Build→Produksi→Tayang (menggantikan sebagian keputusan 7)
 9. Server di mini PC rumah, Ubuntu + Docker, dua tahap: lokal dulu, akses luar rumah nanti ([ADR 0007](decisions/0007-server-mini-pc-rumah.md))
 10. Konten hanya di 7 milestone besar + jalur pengisi; nama asisten **Dexter** ([ADR 0008](decisions/0008-konten-milestone.md), menggantikan bagian produksi keputusan 8)
+11. Konten 1 progress 1 EP, penanda `EP NN · FASE N` ([ADR 0009](decisions/0009-konten-progress-ep.md), menggantikan keputusan 10; nama Dexter tetap)
+12. Tujuan server sendiri: kemandirian & info terkini, bukan salah tangkap; patokan harga emas ([ADR 0010](decisions/0010-tujuan-server-sendiri.md))
 
 ## 13. Pertanyaan terbuka
 

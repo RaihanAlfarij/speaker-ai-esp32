@@ -11,7 +11,7 @@ Speaker pintar portable berbasis **ESP32-S3-N16R8** yang bisa diajak ngobrol (AI
 |---|---|
 | 0 — Persiapan (komponen, repo, PRD) | ✅ selesai (17 Nov 2026) |
 | 1 — Breadboard + firmware siap pakai | ✅ selesai (18–19 Nov 2026) |
-| 2 — Server AI sendiri + build firmware sendiri | 🟡 berjalan — build firmware sendiri ✅ (1 Des), server 4 dari 10 langkah (2 Des) |
+| 2 — Server AI sendiri + build firmware sendiri | 🟡 berjalan — build firmware sendiri ✅ (1 Des), server 4 dari 11 langkah (per 3 Des) |
 | 3 — Modifikasi firmware (LED, touch, OLED) | ⚪ belum |
 | 4 — Plugin musik & IoT | ⚪ belum |
 | 5 — Daya portable + casing | ⚪ belum |

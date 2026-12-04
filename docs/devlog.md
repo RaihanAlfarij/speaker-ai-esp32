@@ -4,6 +4,43 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-04 (malam) — Konten: EP 07 tayang + koreksi suara + catatan performa
+
+**Hasil:** EP 07 tayang di IG + TikTok. Posting pertama dihapus karena **suara kecil di HP**; Raihan ekspor ulang (VO +5 dB, BGM −10 dB) lalu posting ulang siang. IG ±10 jam: **2.580 tayangan**, 1.958 pemirsa, rata-rata nonton 18 dtk dari 38, 23 follow; simpan (1,5%) & komentar (0,7%) di atas reel biasa, skip 38,7% lebih rendah.
+
+**Temuan suara:** ekspor ulang −11,2 LUFS tapi clipping (TP +0,4 dBTP, 39 sampel > 0 dBFS) dan selisih VO vs musik tidak berubah (12,4 dB, BGM ikut naik) → dimaster ulang jadi `EP #7 + Claude edit - master HP.mp4` (−11,9 LUFS, −1,4 dBTP, tanpa clipping). Simulasi speaker HP: −14 LUFS terdengar ±−19 LUFS. **Resep suara Raihan mulai EP 08:** VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM (dari mix EP 07 lama), lalu wajib master (ekspor pasti lewat 0 dB).
+
+**CapCut:** auto-update ke 9.9 ternyata karena ikut **program beta** (`joinBeta=true` di `User Data/Config/updateInfo`). Cara matikan: Settings → "Beta test version" + "Automatic updates" off.
+
+**Sikap Raihan:** tidak ngejar views/follower dulu, yang dikejar kualitas tiap video (visual, editing, isi). Dari kurva retensi: separuh penonton pergi di 5 detik pertama, sisanya hampir semua nonton sampai habis → yang dipoles di EP 08 = 5 detik pertama.
+
+**File diubah:** `content/episodes/ep-07.md` (status tayang, baris koreksi suara, bagian *Performa*), `docs/catatan/konten.md` (tabel tayang, sikap kualitas, status 4.1, yang terbuka), `docs/devlog.md`. **Di luar git:** `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master HP.mp4`.
+
+**Berikutnya:** sesi baru untuk EP 08 (server langkah 5–7 sambil rekam). Default −14 LUFS di `master_loudness.py`/`SKILL.md` belum diubah — tunggu keputusan Raihan. Salinan `konten.md` & `teknis.md` di Project claude.ai disamakan manual oleh Raihan.
+
+## 2026-12-04 — Konten: EP 07 selesai diedit lewat Claude Code (CapCut free), siap posting
+
+**Hasil:** EP 07 jadi — `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master.mp4` (38,6 dtk, −14 LUFS) + sampul v2 + caption IG. **Finishing Raihan ±30 menit** (target maks 45) dan **ekspor CapCut free tanpa jendela Pro** → alur `style-free.json` + `caption_free` terbukti.
+
+**Yang dikerjakan**
+- Pasang **faster-whisper** lokal (venv `C:\Users\User\.venvs\whisper`, model `small`, offline) supaya Claude Code bisa "dengar" VO. Peta segmen VO terbukti benar (transkripsi + energi pita 300–3400 Hz di tiap titik potong). Temuan: **kalimat 3 & 7 diucapkan beda dari naskah** → caption diganti sesuai ucapan + waktu per kata dari whisper. Bisikan −8 dB tidak tertangkap whisper (dicek lewat energi). Catatan teknis: `av` 19 bentrok dengan faster-whisper 1.2.1 → audio dikonversi ke WAV 16 kHz lalu dikirim sebagai array.
+- Dry run → `--write` ke `EP #7 + Claude edit` (backup otomatis). Font hanya Montserrat; animasi Drift Down, Fade Out, Showing Down/Right, Slide Unfurl, Text Fade In.
+- Finishing Raihan: caption "BERAPA YA?", fade out audio setelah "hello from Docker", transisi Left, latar hitam di panel "SERVER ORANG" (ekspor ulang 12:17 = versi final).
+- QC (diulang di ekspor final): 20 shot rata-rata 1,93 dtk, warna di rentang EP 6, VO 12,6 dB di atas musik/SFX, semua VO bercaption; −15,3 LUFS → master −14,0 LUFS / −1,5 dBTP.
+- `SKILL.md` diperbarui: status terbukti, langkah 1b whisper, caption `caption_free`, `--style style-free.json` wajib, catatan CapCut 9.9, sampul EP 07, uji 4 Des.
+- Sampul 3 varian gaya EP 6 (frame mentah + grading `colorfit` EP 6). Raihan pilih **v2 "OTAKNYA HARUS PUNYA SENDIRI"** (mini PC bikin penasaran), label `EP 07 · FASE 2`.
+
+**Temuan / keputusan**
+- **CapCut sudah ter-update sendiri ke 9.9.0.4252** (3 Des 21:26). Draft masih JSON polos, builder & ekspor jalan. Perlu matikan auto-update.
+- **Penamaan seri dikunci: `EP NN · FASE N`** (Raihan 4 Des), bukan "Hari ke-N". Post lama tidak diganti namanya.
+- Caption IG pakai bahasa awam; **penyebab kernel panic mini PC #1 = RAM** (Raihan) → dicatat di `teknis.md`.
+- Latar `alert_panel` di `style-free.json` **tidak tampil** → "SERVER ORANG" merah kurang kontras; Raihan pasang manual. Penyebab: bit 16 `check_flag` mati (7; semua peran berlatar = 23). **Diperbaiki** di `make_style_free.py` (style 2, #000000, alpha 0,725, flag 23) → `style-free.json` dibuat ulang, hanya 4 nilai itu yang berubah; dry run EP 07 ke salinan project kosong: kedua panel berlatar, tanpa aset Pro.
+- Caption ditulis ulang untuk **IG dan TikTok** (bahasa awam, branding "Asisten Pintar", TikTok lebih pendek dengan hook di kalimat pertama).
+
+**File diubah (repo):** `docs/catatan/konten.md`, `docs/catatan/teknis.md`, `content/episodes/ep-07.md` (status + bagian *Hasil edit* + caption IG & TikTok), `.claude/skills/vo-dokumenter-capcut/SKILL.md`, `scripts/make_style_free.py`, `assets/style-free.json`, `docs/devlog.md`. **Di luar git:** `content/Hasil/EP #7 + Claude edit/` (master, 4 sampul, `_qc/`), `content/Footage/EP #7/_backup-draft/` (`make_plan_ep7-v2-caption-whisper.py`, `plan-ep7-v2-caption-whisper.json`, `plan-ep7-final.json`, `transcribe_whisper.py`, `whisper-vo-final.json`, backup project). Salinan `konten.md` & `teknis.md` di Project claude.ai perlu disamakan.
+
+**Berikutnya:** posting EP 07 (IG + TikTok); rekam EP 08 sambil langkah 5 server.
+
 ## 2026-12-03/04 — Konten: EP 07 direkam, bahan edit siap; tes CapCut free
 
 **Hasil:** semua bahan EP 07 sudah direkam dan disiapkan untuk diedit; editnya diserahkan ke Claude Code (keputusan Raihan 4 Des: sesi Cowork = brief, Claude Code = eksekusi edit). Draft CapCut **belum** ditulis — project kosong `EP #7 + Claude edit` sudah dibuat Raihan.

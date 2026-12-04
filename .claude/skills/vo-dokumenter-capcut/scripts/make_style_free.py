@@ -11,6 +11,9 @@ Perubahan:
   - transisi Slide Left dibuang (pakai "Left")
   - template caption dibuang; peran baru `caption_free`: Montserrat Bold putih + outline hitam,
     tanpa latar, tanpa animasi (caption ditulis sebagai teks biasa; kata kunci kuning lewat `runs`)
+  - latar `alert_panel` dinyalakan (4 Des 2026, setelan Raihan di EP 07): background_style 2, #000000,
+    alpha 0,725, check_flag |= 16. Di style-ep6 latarnya ada (style 1, #0B0F14) tapi bit 16 check_flag mati
+    -> tidak tampil, tulisan merah "SERVER ORANG" kurang kontras. Semua peran yang latarnya tampil = flag 23.
 """
 import copy, json, os, sys
 
@@ -63,6 +66,12 @@ for m in cb["materials"].get("material_animations", []):
     m["animations"] = []
 cb["segment"]["clip"]["transform"] = {"x": 0.0, "y": -0.5}
 P["text"]["caption_free"] = cb
+
+# latar gelap alert_panel (bit 16 check_flag = latar tampil)
+for tx in P["text"]["alert_panel"]["materials"]["texts"]:
+    tx.update(background_style=2, background_color="#000000", background_alpha=0.725,
+              check_flag=tx.get("check_flag", 0) | 16)
+    changed.append("latar alert_panel: style 2, #000000, alpha 0.725, check_flag %d" % tx["check_flag"])
 P["source_project"] = P.get("source_project", "") + " -> style-free (bebas Pro, 3 Des 2026)"
 
 blob = json.dumps(P, ensure_ascii=False)

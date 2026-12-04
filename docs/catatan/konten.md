@@ -52,11 +52,13 @@
 | EP 05 | 22 Nov | Vlog muka | 1.417 (hari-1) |
 | **EP 06** | **24 Nov** | VO dokumenter, diedit Claude Code via draft CapCut | **1.478** |
 | Aesthetic | 27 Nov | Hampir tanpa edit | **1.748** (penonton Indonesia + India) |
+| **EP 07 · FASE 2** | **4 Des** | VO dokumenter, draft CapCut free via Claude Code | **2.580** (±10 jam; simpan & komentar di atas rata-rata, 23 follow) |
 
 - Follower 405 per 22 Nov; konversi follower ±0,28% → yang mau dinaikkan.
 - **Temuan penting:** post aesthetic yang hampir tanpa edit **mengalahkan** EP 06 yang makan berjam-jam. Baru satu data, tapi cukup untuk menjadikan jalur pengisi jalur utama penjaga konsistensi.
 - Penonton India hampir pasti tidak follow akun berbahasa gue/lu → yang dipantau di Insights adalah **jumlah follow per post**, bukan views.
-- Belum ada post sejak 27 Nov (per 4 Des). EP 07 sudah direkam, bahan edit siap.
+- **EP 07 tayang 4 Des** (IG + TikTok). Rincian Insights + kurva retensi: `content/episodes/ep-07.md` bagian *Performa*. Separuh penonton pergi di 5 detik pertama; yang lewat itu hampir semua nonton sampai habis.
+- **Sikap Raihan (4 Des):** tidak ngejar views/follower dulu — yang dikejar **kualitas tiap video** (visual, editing, isi). Angka Insights dipakai sebagai cermin kualitas, bukan target.
 
 ---
 
@@ -74,6 +76,7 @@
 - **`EP NN · FASE N`** ±3 dtk di awal, bertumpuk dengan judul (peran teks yang sama dengan stempel `HARI KE-N` di EP 6). Contoh: `EP 07 · FASE 2`.
 - Fase ikut roadmap `docs/PRD.md` (Fase 2 = otak sendiri: server + build firmware sendiri).
 - Penanda `N/7`, bar progres, dan stempel `HARI N` **tidak dipakai**.
+- **Dikunci Raihan 4 Des:** penamaan seri tetap **`EP NN · FASE N`** di video, sampul, dan caption IG (bukan "Hari ke-N": nomor EP tidak rusak kalau ada jeda posting). Post lama (Vlog #1–5, Hari ke-6) tidak diganti namanya.
 
 ### 3.3 Ritme
 - **Sesempatnya, idealnya 1 post per hari.**
@@ -105,7 +108,7 @@
 | Bersihkan VO (ffmpeg), potong klip, pasang B-roll, teks, caption, label `EP NN · FASE N`, kit audio | Claude Code | — |
 | Finishing di **CapCut free**: tonton, betulkan 3–5 potongan, ekspor | Raihan | **maks 45 mnt** |
 
-Target waktu Raihan **±1,5 jam per EP** — belum terbukti, ukur di EP 07. VO **direkam sendiri** (bukan kloning suara AI atau narasi TTS).
+Target waktu Raihan **±1,5 jam per EP**. **EP 07 (4 Des): finishing ±30 menit** (di bawah batas 45) — caption "BERAPA YA?", fade out audio setelah "hello from Docker", transisi Left, latar hitam di panel "SERVER ORANG", ekspor (2×). VO **direkam sendiri** (bukan kloning suara AI atau narasi TTS).
 
 **Pembagian sesi (keputusan Raihan 4 Des):** sesi Cowork/claude.ai = **brief** (ide, beat, daftar shot, cek footage, naskah, bahan siap edit). **Eksekusi edit** (tulis draft CapCut, finishing, QC ekspor) = **Claude Code** di laptop. Brief per EP: `content/episodes/ep-NN.md`.
 
@@ -130,7 +133,9 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 - **Tes 3 Des (project EP 6 di CapCut free):** aset Pro di timeline membuat **ekspor diblokir** (bukan sekadar watermark). Yang Pro: **Enhance voice, Auto captions + template caption `逐词高亮-黄`, font Poppins, animasi Shake Blur, transisi Slide Left**. Yang tidak muncul di daftar → aman: Montserrat, Drift Down, Slide Unfurl, Text Fade In, Showing Right/Down, Fade Out, transisi Left, SFX & musik library EP 6, Adjust/HSL/keyframe.
 - Penggantinya: **style pack bebas Pro** `.claude/skills/vo-dokumenter-capcut/assets/style-free.json` (dibuat `scripts/make_style_free.py`): Poppins → Montserrat Bold, Shake Blur → Showing Down, Slide Left & template caption dibuang, peran baru `caption_free` (caption = teks biasa dari naskah, kata kunci kuning). **VO dibersihkan pakai ffmpeg** (resep EP 06 di bagian 7). Builder dipanggil dengan `--style …/style-free.json` — default-nya masih `style-ep6.json` (berisi aset Pro).
 - SFX & musik library EP 6 gratis → EP 07 tidak harus menunggu kit audio.
-- **Jangan update CapCut dari v9.8** — project dari versi lebih baru bisa terenkripsi dan builder tidak bisa menulisnya.
+- **Jangan update CapCut dari v9.8** — project dari versi lebih baru bisa terenkripsi dan builder tidak bisa menulisnya. **Temuan 4 Des:** CapCut ternyata sudah ter-update sendiri ke **9.9.0.4252** (3 Des 21:26, `ProductInfo.xml`). Draft 9.9 masih JSON polos (`version` 360000 / `new_version` 195.0.0), builder bisa menulis, CapCut bisa membuka & mengekspor. Matikan auto-update supaya tidak lompat ke versi berikutnya.
+- **Terbukti di EP 07 (4 Des):** `build_draft.py --style style-free.json` + caption `caption_free` → ekspor CapCut free **tanpa jendela Pro**. Alur lengkap: VO ffmpeg → plan → dry run → `--write` → finishing Raihan ±30 mnt → `qc_export.py` → `master_loudness.py` → sampul.
+- **Caption harus dicek ke ucapan, bukan naskah.** Di EP 07, kalimat 3 & 7 diucapkan beda dari naskah. Claude Code sekarang punya transkripsi lokal **faster-whisper** (model `small`, venv `C:\Users\User\.venvs\whisper`, offline) untuk mencocokkan teks + memberi waktu per kata. Bisikan −8 dB tidak tertangkap whisper → bagian seperti itu tetap dicek telinga/energi.
 - Cadangan kalau CapCut free mentok: **Kdenlive** (gratis, open-source, file project berupa teks → bisa ditulis Claude Code; builder harus ditulis ulang, ±1–2 sesi).
 - Cadangan kedua: **`.claude/skills/claude-editing-kit/`** — kit pihak ketiga yang merender video langsung (ffmpeg + whisper + HyperFrames), tanpa aplikasi edit. Dinilai 3 Des: menghilangkan masalah Pro dan memberi timing caption per kata, **tapi** dibuat untuk video bicara ke kamera (mirror semua footage, caption di bawah dagu, potong semua jeda ≥ 0,1 dtk), setup-nya macOS, revisi kecil harus lewat render ulang, lisensi SFX/musik bawaannya tidak jelas, efek HyperFrames kelihatannya butuh login/kuota. **Keputusan:** EP 07 tetap CapCut free; kalau finishing EP 07 > 45 mnt, EP 08 dicoba lewat render (ambil intinya: ffmpeg + whisper + caption, dengan aturan format kita).
 
@@ -152,7 +157,7 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 | **10** | Dexter pindah otak (langkah 9–10) | Speaker ditanya harga emas → jawab benar; nama Dexter diumumkan; before/after berdampingan |
 
 Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naskah, status): **`content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`**.
-**Status 4 Des:** EP 07 direkam + naskah final + bahan edit siap (edit oleh Claude Code). EP 08 & 09: daftar shot siap, direkam sambil sesi server langkah 5–8. Pertanyaan emas di EP 07–10 selalu kalimat yang sama: *"Harga emas Antam satu gram hari ini berapa?"*. Hindari pertanyaan "kamu siapa?" di EP 08–09 (nama Dexter baru diumumkan EP 10).
+**Status 4 Des:** **EP 07 tayang** (IG + TikTok, posting ulang setelah suara dinaikkan) — `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master HP.mp4` (38,6 dtk, −11,9 LUFS; **master EP berikutnya −12 LUFS**, −14 kerasa pelan di HP), sampul `sampul-v2-otak-sendiri-EP07.jpg` (pilihan Raihan: mini PC bikin penasaran), caption IG & TikTok bahasa awam di `content/episodes/ep-07.md`. EP 08 & 09: daftar shot siap, direkam sambil sesi server langkah 5–8. Pertanyaan emas di EP 07–10 selalu kalimat yang sama: *"Harga emas Antam satu gram hari ini berapa?"*. Hindari pertanyaan "kamu siapa?" di EP 08–09 (nama Dexter baru diumumkan EP 10).
 
 ### 4.2 Patokan info terkini: harga emas
 **Harga emas Antam 1 gram**, dicocokkan dengan situs resmi Logam Mulia pada hari yang sama. Berubah tiap hari → bukti jujur bahwa Dexter tahu info terkini. Berita menyusul setelah harga emas jalan.
@@ -255,8 +260,10 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 
 ## 10. Yang masih terbuka
 
-1. **Edit EP 07 lewat Claude Code** — bahan siap (`content/episodes/ep-07.md` bagian *Serah terima*); project CapCut kosong `EP #7 + Claude edit` sudah dibuat. Ukur waktu finishing Raihan. Post terakhir 27 Nov.
+1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju.
 2. **Rekam EP 08 & 09 sambil sesi server** (langkah 5–8) — daftar shot di `content/episodes/ep-08.md`, `ep-09.md`.
-3. Perbarui `SKILL.md` vo-dokumenter-capcut (`style-free.json`, `caption_free`) setelah EP 07 terbukti bisa diekspor tanpa jendela Pro.
+3. ~~Perbarui `SKILL.md`~~ — selesai 4 Des (`style-free.json`, `caption_free`, whisper, catatan CapCut 9.9).
 4. Kit audio — Raihan cari, taruh di `content/kit-audio/` (EP 07 masih pakai SFX library EP 6 yang gratis).
-5. Kalau finishing EP 07 > 45 mnt → coba pipeline render untuk EP 08 (lihat 3.8).
+5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.
+6. ~~Latar panel `alert_panel` tidak tampil~~ — diperbaiki 4 Des di `make_style_free.py` (bit 16 `check_flag` + setelan Raihan: hitam, alpha 0,725). EP 08 tidak perlu pasang manual.
+7. Matikan auto-update CapCut (sudah lompat ke 9.9.0): ternyata `joinBeta=true` (ikut program beta). Di CapCut → Settings: matikan **"Beta test version"** dan **"Automatic updates"**. Tetap di 9.9.0.4252 (terbukti jalan), jangan turun ke 9.8.

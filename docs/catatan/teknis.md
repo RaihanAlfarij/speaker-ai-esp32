@@ -174,6 +174,7 @@ Kebutuhan mode server-only dengan semua lewat API: **2 core, 2 GB RAM**, tanpa d
 ### Mini PC #1 — GAGAL, diparkir
 i5-5350U, RAM 8 GB, SSD 128 GB, **fanless (casing = heatsink)**, adaptor CWT 12V 3.33A 40W. Setelah install Ubuntu: mati tiba-tiba, kadang tidak POST (LED power saja), kernel panic dengan pesan **berubah-ubah** ("Attempted to kill the idle task", "Fatal exception in interrupt") → ciri hardware tidak stabil.
 Sudah dicek: RAM dibersihkan (alkohol 99%), CMOS > 3 V, kapasitor dekat jack DC baik. **Belum:** pasta/pad thermal CPU ke casing, Memtest86+ (≥1 pass, casing terpasang). Sempat dinyalakan dengan casing terbuka = tanpa pendingin.
+**Penyebab (Raihan, 4 Des): RAM** — yang bikin kernel panic adalah RAM-nya. Dipakai di caption IG EP 07 ("biang keroknya RAM-nya rusak").
 
 ### Mini PC #2 — SERVER AKTIF
 

@@ -214,7 +214,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 ### Catatan teknis langkah 5–9 (diperbarui 5 Des)
 
 **Langkah 5 — API key (4 Des)**
-- Key Groq + Google AI Studio hanya di `~/xiaozhi-server/data/.config.yaml` di mini PC. Key Google ada di project AI Studio **`brankas-mini-lm`**; kuota free tier dihitung **per project** (kalau Artharium nanti memakai Gemini di project yang sama, kuotanya berbagi). Tier gratis Gemini: isi percakapan boleh dipakai Google untuk meningkatkan produk.
+- Key Groq + Google AI Studio hanya di `~/xiaozhi-server/data/.config.yaml` di mini PC. Key Google ada di project AI Studio **`speaker-ai-server`** (dikoreksi Raihan 5 Des; sebelumnya tercatat salah sebagai `brankas-mini-lm`); kuota free tier dihitung **per project** (kalau Artharium nanti memakai Gemini di project yang sama, kuotanya berbagi). Tier gratis Gemini: isi percakapan boleh dipakai Google untuk meningkatkan produk.
 - Rate limit free tier (`aistudio.google.com/rate-limit`, dibaca 5 Des): `gemini-3.8-flash` (Flash terbaru) 5 RPM / **20 RPD**; 3.6 Flash, 3 Flash, Gemini 4 Hydrogen juga 20 RPD; **`gemini-3.5-flash-lite` 15 RPM / 500 RPD ← dipakai**; Gemma 4 14,4 rb RPD tapi cuma 16 rb TPM; `gemini-2.0-flash` (default repo) **0/0 = mati**; model Pro tidak gratis. Groq Whisper gratis 20 RPM / 2.000 RPD.
 
 **Langkah 6 — server jalan (4–5 Des)**
@@ -316,6 +316,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Wake word custom "Dexter" (kerjaan teknis tersendiri)
 - Tahap 2 server: VPS vs Cloudflare Tunnel
 - Sumber berita untuk plugin (harga emas sudah: ADR 0011)
+- **Google Search grounding** (Gemini mencari sendiri untuk pertanyaan acak: berita, skor, film) — **ditunda, plugin dulu karena gratis** (Raihan, 5 Des). Dicek 5 Des: tidak bisa lewat endpoint kompatibel OpenAI yang dipakai sekarang (perlu jalur Gemini asli = tulis provider sendiri); free tier Gemini 3 kemungkinan 0, tier berbayar 5.000 prompt/bulan gratis lalu $14/1.000 pencarian. Harga emas tetap lewat plugin (sumber pasti, angka tidak diubah model, ada riwayat).
 - "Colek" HP tiap pagi lewat FCM (Artharium sudah pakai FCM via Supabase) — opsional
 
 ## 9. Menunggu / to-do kecil

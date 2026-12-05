@@ -159,6 +159,8 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naskah, status): **`content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`**.
 **Status 4 Des:** **EP 07 tayang** (IG + TikTok, posting ulang setelah suara dinaikkan) — `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master HP.mp4` (38,6 dtk, −11,9 LUFS; **master EP berikutnya −12 LUFS**, −14 kerasa pelan di HP), sampul `sampul-v2-otak-sendiri-EP07.jpg` (pilihan Raihan: mini PC bikin penasaran), caption IG & TikTok bahasa awam di `content/episodes/ep-07.md`. EP 08 & 09: daftar shot siap, direkam sambil sesi server langkah 5–8. Pertanyaan emas di EP 07–10 selalu kalimat yang sama: *"Harga emas Antam satu gram hari ini berapa?"* (persis, tanpa "ya" — di EP 08 sempat terucap "…berapa ya"). Hindari pertanyaan "kamu siapa?" di EP 08–09 (nama Dexter baru diumumkan EP 10; persona server menjawab "namaku masih rahasia").
 **Status 5 Des:** **EP 08 selesai direkam** (S1–S5 + payoff, `content/Footage/EP #8/`, inventaris & catatan edit di `content/episodes/ep-08.md`) — siap diedit Claude Code. **EP 09: S1 terekam** (`content/Footage/EP #9/`); payoff **menunggu Artharium bisa melapor harga resmi** ke server (Raihan menolak payoff pakai Galeri24, [ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)).
+**Status 5 Des malam:** **EP 08 — VO final direkam, draft edit v1 ditulis Claude Code** ke CapCut (`EP 08 + Claude Edit`, 43,6 dtk, 20 shot, aset Pro 0). Tinggal finishing Raihan → ekspor → master −12 LUFS → sampul & caption. Naskah final & daftar cek: `content/episodes/ep-08.md`.
+**Status 6 Des:** **EP 08 siap posting** — `content/Hasil/EP 08 + Claude Edit/EP 08 + Claude Edit - master HP.mp4` (43,7 dtk, −12,0 LUFS), sampul v1 `OTAKNYA GEMINI / SERVERNYA DI MEJA GUE` (sama dengan hook), caption IG & TikTok di `ep-08.md`. Alur kerja baru: revisi setelah Raihan mengedit ditambal langsung di draft, tidak dibangun ulang dari plan.
 
 ### 4.2 Patokan info terkini: harga emas
 **Harga emas Antam 1 gram**, dicocokkan dengan situs resmi Logam Mulia pada hari yang sama. Berubah tiap hari → bukti jujur bahwa Dexter tahu info terkini. Berita menyusul setelah harga emas jalan.
@@ -189,6 +191,8 @@ Rekaman lama di `content/Footage/EP #6` (`01 Jason Ngomong`, `Jason Sapa Raihan`
 - Beat humor yang muncul sendiri: **"server misbehaving" ternyata kabel LAN belum dicolok**; log server **berbahasa Mandarin** ("ngomongnya Indonesia, ngedumelnya Mandarin"); telinga server mendengar "Halo, kamu" sebagai **"Halo, komentar."**; avatar halaman tes = **cewek anime di kamar pink** (dipotong/crop, bukan jadi beat — nabrak karakter Dexter).
 - Perbandingan embedded kandidat EP 08: `docker logs -f` = serial monitor; port mapping = GPIO matrix; volume = partisi NVS. EP 09: 403 = register write-protected; situs yang diisi JavaScript = baca ADC sebelum konversi selesai.
 - EP 09: *"Situs Antam cuma mau sama HP. Jadi HP gue jadi kurirnya server."* — crossover dengan Artharium (proyek Brankas Mini LM) muncul alami di sini.
+- **Alur EP 07 → 08 → 09, satu pesan per EP** (5 Des malam, Raihan): EP 08 = bukti calon otak sendiri bisa ngobrol → **spek otaknya** (telinga Groq & suara Edge TTS = layanan online, otak Gemini Flash-Lite gratis 500 chat/hari, semua diatur dari server sendiri) → tanya emas, **masih kudet** karena model mentah lewat API tidak bisa searching seperti Gemini di HP → harus bikin plugin (EP 09) → "Follow, biar dia makin pinter". Naskah VO ditulis & direkam Raihan sendiri. Jujur apa adanya; jokes dihindari, kecuali kabel LAN lupa dicolok. Beat log Mandarin, "Halo, komentar", dan perbandingan embedded **tidak dipakai** di EP 08.
+- Logo layanan (Groq, Edge TTS, Gemini) = **screenshot Raihan sendiri** (keputusan Raihan, konten non-komersial); logo Google/Microsoft/Groq resmi butuh izin.
 
 ---
 
@@ -267,8 +271,8 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 
 ## 10. Yang masih terbuka
 
-1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju.
-2. ~~Rekam EP 08 & 09 sambil sesi server~~ — EP 08 terekam lengkap 4–5 Des; EP 09 baru S1. **Berikutnya: edit EP 08** (Claude Code; inventaris, blur IPv6, sinkron audio, teks hook di `ep-08.md`) dan **payoff EP 09** setelah Artharium bisa lapor (S2–S4 di hari yang sama dengan layar Logam Mulia, setelah ±08.30 WIB).
+1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju. Draft EP 08 sudah pakai resep ini (VO +5 dB, BGM 0,283, SFX +3 dB); master tetap jalankan dengan target −12.
+2. ~~Rekam EP 08 & 09 sambil sesi server~~ — EP 08 terekam lengkap 4–5 Des; EP 09 baru S1. ~~Edit EP 08~~ — selesai 6 Des (siap posting); **berikutnya posting EP 08** dan **payoff EP 09** setelah Artharium bisa lapor (S2–S4 di hari yang sama dengan layar Logam Mulia, setelah ±08.30 WIB).
 3. ~~Perbarui `SKILL.md`~~ — selesai 4 Des (`style-free.json`, `caption_free`, whisper, catatan CapCut 9.9).
 4. Kit audio — Raihan cari, taruh di `content/kit-audio/` (EP 07 masih pakai SFX library EP 6 yang gratis).
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.

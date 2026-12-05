@@ -4,11 +4,86 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-06 — Konten: revisi 1 EP 08 (spek, 500 chat, ikon dilarang)
+
+**Hasil:** Raihan review draft dan ngerapihin sendiri placement footage, animasi error, dan timing chat emas. Claude Code menambal tiga bagian **langsung di draft editan Raihan** (`content/Footage/EP #8/_backup-draft/revisi_spek_ep8.py`):
+- papan spek: logo muncul bergiliran dan menetap bareng teksnya;
+- zoom rate limit pakai screenshot baru, highlight kuning di `13 / 500`;
+- ikon dilarang di `CARI: harga emas hari ini`.
+
+Diff sebelum/sesudah: video 20/20, VO 13/13, SFX 25/25, dan teks lain 43/43 tetap sama.
+
+**Pelajaran:** setelah Raihan ngedit di CapCut, jangan bangun ulang dari plan. `draft_to_plan.py` kehilangan peran teks (semua jadi `label_white`) dan placement bisa berubah. Revisi selanjutnya ditambal langsung di `draft_content.json` (backup otomatis).
+
+**File dibuat** (di luar git, `content/Footage/EP #8/`):
+- `_backup-draft/revisi_spek_ep8.py`
+- 6 PNG: `Spek - Groq/Edge TTS/Gemini`, `Rate limit - polos/highlight`, `Ikon - dilarang`
+- backup `_backup-draft/EP 08 + Claude Edit_20261206-003236`
+
+**Diubah:** `content/episodes/ep-08.md`, devlog ini.
+
+**Sampul EP 08:** Raihan selesai review & finishing di CapCut (belum ekspor). Claude Code bikin 3 varian sampul (`content/Hasil/EP #8/sampul-v1-otaknya-gemini.jpg`, `sampul-v2-masih-kudet.jpg`, `sampul-v3-gemini-gratis.jpg`; generator `_qc/cover_ep8.py`, di luar git). **Raihan memilih v1** (sama dengan hook video).
+
+**Ekspor & QC (6 Des):** Raihan ekspor ke `content/Hasil/EP 08 + Claude Edit/` (tanpa jendela Pro), sampul v1 dipasang lewat Cover CapCut. Folder `content/Hasil/EP #8/` (3 sampul + generator) sudah tidak ada.
+
+QC hasil ekspor:
+- 20 shot, rata-rata 2,18 dtk;
+- SFX ≤ +3 dB dari VO;
+- semua VO bertulisan;
+- privasi aman: IPv6 tetap blur, alamat di "Last login" terpotong;
+- ekspor −10,6 LUFS / TP +1,0 dBTP → **master −12,0 LUFS / TP −1,4 dBTP** (`EP 08 + Claude Edit - master HP.mp4`, 43,7 dtk).
+
+Catatan kecil yang tidak dibetulkan: gelembung Mandarin di chat S3 sekitar 11,4 dtk. Caption IG & TikTok ditulis di `ep-08.md`.
+
+**Diubah:** `content/episodes/ep-08.md`, `docs/catatan/konten.md`, devlog ini.
+
+**Berikutnya:** posting EP 08 (pakai file master HP), payoff EP 09 setelah Artharium bisa melapor harga.
+
+## 2026-12-05 (malam) — Konten: naskah final EP 08 + draft edit v1 di CapCut
+
+**Hasil:** alur EP 07 → 08 → 09 disepakati (satu pesan per EP). Raihan nulis & rekam VO final sendiri (11 kalimat: bisa ngobrol → spek otak → masih kudet → plugin di EP 09 → follow). Claude Code nyiapin bahan dan nulis **draft v1 ke CapCut** (`EP 08 + Claude Edit`): 43,6 dtk, 20 shot, 10 overlay, 25 caption, aset Pro 0.
+
+**Bahan** (file baru di `content/Footage/EP #8/`, footage asli tidak disentuh, skrip `_backup-draft/prep_ep8.py`):
+- video:
+  - S4 tegak, layar laptop di-blur
+  - 2 klip terminal Docker; IPv6 di-blur dan dicek sepanjang 30 dtk
+  - S3 di-crop ke kolom chat
+- gambar:
+  - crop AI Studio, tanpa email/URL
+  - 4 logo/screenshot dari Raihan; watermark polylabs dibuang
+- audio:
+  - hook dan jawaban emas dari S3, plus VO final
+  - VO dibersihkan pakai afftdn, jeda antar kalimat 0,30 dtk
+- ffmpeg pakai bawaan CapCut. Tidak ada libx264, jadi video di-encode `h264_qsv`.
+
+**Plan & draft:** `make_plan_ep8.py` → `plan-ep8.json` → skill `vo-dokumenter-capcut` (`style-free.json`). Resep suara 4 Des sudah masuk: VO +5 dB, BGM 0,283, SFX +3 dB. Draft lama dicadangkan di `_backup-draft/EP 08 + Claude Edit_20261205-234606`.
+
+**Koreksi:** nama project AI Studio yang benar **`speaker-ai-server`** (sebelumnya tercatat `brankas-mini-lm`). Sudah dibetulkan di `teknis.md` dan devlog.
+
+**Masalah kecil saat menyusun:**
+- Tanda `*` bocor ke caption. Sudah dibetulkan.
+- Overlay terminal EP 07 masih memperlihatkan UI VS Code. Di-zoom sampai yang kelihatan cuma terminal.
+- Teks error kekecilan. Diganti pan berskala 3,5.
+- Overlay chat nabrak caption. Dinaikkan ke y 0,20.
+
+**File dibuat:**
+- `content/Footage/EP #8/_backup-draft/` (`prep_ep8.py`, `make_plan_ep8.py`, `preview_ep8.py`, `plan-ep8.json`, cadangan draft)
+- bahan media di `content/Footage/EP #8/`, di luar git
+
+**Diubah:** `content/episodes/ep-08.md` (naskah final, bahan, timeline, daftar cek), `docs/catatan/konten.md`, `docs/catatan/teknis.md`, devlog ini.
+
+**Berikutnya:**
+1. Raihan finishing di CapCut (≤45 mnt, ukur waktunya).
+2. Ekspor ke `content/Hasil/EP #8/`.
+3. `qc_export.py`, lalu `master_loudness.py` −12 LUFS.
+4. Sampul + caption IG/TikTok yang jujur menyebut Groq, Gemini, Edge TTS.
+5. Hapus `out-dryrun/` dan `_tmp/`.
+
 ## 2026-12-04/05 — Server: langkah 5–8 (server sendiri jalan) + rekam EP 08 & S1 EP 09
 
 **Hasil:** server sendiri **jalan dan bisa diajak ngobrol lewat laptop** (langkah 5–7 ✅). Langkah 8 (harga emas): sisi server selesai — layanan `harga-emas` v0.2.0 + plugin `get_gold_price`; harga resmi Antam menunggu laporan HP Artharium ([ADR 0011](decisions/0011-sumber-harga-emas-hp-lapor.md)). EP 08 terekam lengkap, S1 EP 09 terekam.
 
-**Langkah 5 (4 Des):** key Groq + Google AI Studio (project `brankas-mini-lm`) langsung ke `data/.config.yaml`. Rate limit free tier: `gemini-3.8-flash` (Flash terbaru) cuma 20 RPD → dipakai **`gemini-3.5-flash-lite`** (500 RPD). `gemini-2.0-flash` (default repo) sudah 0/0.
+**Langkah 5 (4 Des):** key Groq + Google AI Studio (project `speaker-ai-server`) langsung ke `data/.config.yaml`. Rate limit free tier: `gemini-3.8-flash` (Flash terbaru) cuma 20 RPD → dipakai **`gemini-3.5-flash-lite`** (500 RPD). `gemini-2.0-flash` (default repo) sudah 0/0.
 
 **Langkah 6 (4–5 Des):** xiaozhi-esp32-server v0.9.7 lewat Docker (`server/docker-compose.yml`, image dikunci `server_0.9.7` dari ghcr.io, 3,46 GB). Kendala nyata: DNS `server misbehaving` (kabel LAN mini PC belum dicolok), download putus lewat IPv6 (lolos di percobaan ulang), log server Mandarin. SenseVoice lokal tidak perlu. Override penting: `TTS.EdgeTTS.language` (bahasa jawaban LLM, bawaan "中文"), persona tanpa nama, plugin bawaan China dibuang, `system_error_response` Indonesia.
 
@@ -30,6 +105,8 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 **Malam 5 Des — DHCP reservation:** sempat diputuskan dilewati, lalu dipasang juga. Router **Huawei EG8041V5** (ONT ISP, admin `http://192.168.18.1`): mini PC dicari di Status → User Device Information (`ai-server`, LAN1), lalu LAN → DHCP Static IP Configuration → New → MAC `enp2s0` → `192.168.18.79` → Apply. IP sama dengan yang lama, jadi tidak ada yang putus. Brief Artharium: cleartext cukup untuk `192.168.18.79`; ditambah tombol "Tes koneksi" dan kolom token disamarkan (layar bisa terekam). Diubah: `docs/catatan/teknis.md` (+ salinan Project), brief Artharium, `CLAUDE.md`, devlog ini.
 
 **Naskah VO EP 08 v1** ditulis di `content/episodes/ep-08.md` (66 kata, total ±40 dtk; usul teks hook `SERVER GUE SENDIRI. DAN DIA JAWAB.` karena otak bahasanya masih Gemini lewat API). Prompt sesi edit Claude Code diberikan ke Raihan: fase A bahan tanpa VO (blur IPv6 permanen lewat ffmpeg, hook, crop S3), fase B setelah VO direkam.
+
+**Diskusi malam 5 Des:** peran xiaozhi = pengatur lalu lintas (telinga Groq Whisper → otak Gemini → mulut Edge TTS + plugin); API Gemini = model mentah tanpa info hari ini. Keputusan: **plugin dulu (gratis)**, Google Search grounding ditunda (catatan di `teknis.md` bagian 8). Server sendiri dari nol tidak sekarang; dipertimbangkan lagi setelah langkah 10 kalau xiaozhi menghambat.
 
 **Berikutnya:** sesi Artharium (Brankas Mini LM) mengerjakan `POST /lapor` sesuai brief → payoff EP 09 (S2–S4 setelah ±08.30 di hari laporan masuk). Edit EP 08 (Claude Code). Langkah 9 (speaker ke server sendiri) baru setelah sapaan/wake word bawaan Mandarin dibereskan — ingat jalan pulang.
 

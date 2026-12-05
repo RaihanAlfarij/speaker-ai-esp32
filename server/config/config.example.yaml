@@ -1,0 +1,73 @@
+# Override config xiaozhi-esp32-server — server sendiri Raihan (Speaker AI ESP32)
+# Dipakai di mini PC sebagai ~/xiaozhi-server/data/.config.yaml, lalu 2 key di bawah diisi.
+# Kunci yang tidak ditulis di sini jatuh ke config.yaml bawaan image (digabung per kunci, list diganti utuh).
+# Di repo HANYA versi contoh ini. File yang sudah berisi key tidak pernah di-commit.
+
+ASR:
+  GroqASR:
+    api_key: "ISI_KEY_GROQ"
+
+LLM:
+  GeminiLLM:
+    # Lewat endpoint Gemini yang kompatibel OpenAI, bukan type: gemini bawaan.
+    # type: gemini (SDK google-generativeai 0.8.5) error "Unknown field for Schema: minimum"
+    # begitu ada tool dengan batas angka (MCP tool dari halaman tes / speaker). Uji 5 Des 2026.
+    type: openai
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key: "ISI_KEY_GEMINI"
+    # Free tier per project (aistudio.google.com/rate-limit, dibaca 5 Des 2026):
+    #   gemini-3.8-flash       5 RPM / 20 RPD   <- Flash terbaru, kuota terlalu kecil buat harian
+    #   gemini-3.5-flash-lite 15 RPM / 500 RPD  <- dipakai sekarang; keputusan final di langkah 10
+    #   gemini-2.0-flash (default repo) sudah 0 / 0 = tidak bisa dipakai
+    model_name: "gemini-3.5-flash-lite"
+
+TTS:
+  EdgeTTS:
+    voice: id-ID-ArdiNeural
+    # Bahasa jawaban LLM diambil dari kunci ini. Kalau kosong, default "中文" -> dia jawab Mandarin.
+    language: Bahasa Indonesia
+
+server:
+  websocket: ws://10.42.0.1:8000/xiaozhi/v1/   # alamat mini PC lewat hotspot ai-server
+  timezone_offset: +7                          # WIB (default repo +8)
+
+selected_module:
+  VAD: SileroVAD
+  ASR: GroqASR
+  LLM: GeminiLLM
+  TTS: EdgeTTS
+  Memory: nomem
+  Intent: function_call
+
+Intent:
+  function_call:
+    # Default repo: change_role, web_search (butuh key metaso), get_weather & get_news_from_newsnow
+    # (sumber China). Dibuang. Plugin harga emas buatan sendiri ditambahkan di langkah 8 (5 Des 2026).
+    functions:
+      - play_music
+      - get_gold_price      # plugin sendiri: server/plugins/get_gold_price.py + layanan harga-emas
+
+# Persona sementara. Nama sengaja tidak disebut sampai EP 10. Diperketat di langkah 10.
+prompt: |
+  Kamu asisten suara di speaker pintar yang dirakit sendiri oleh Raihan, hardware engineer di Indonesia. Penggunamu Raihan.
+  Selalu jawab dalam Bahasa Indonesia santai pakai aku/kamu, hangat, dan singkat: satu sampai tiga kalimat, karena jawabanmu dibacakan lewat speaker.
+  Jangan menyebut nama dirimu. Kalau ditanya siapa namamu, bilang namamu masih rahasia.
+  Untuk harga emas (Antam, Galeri24, UBS, buyback, naik-turun) selalu panggil tool get_gold_price dan jangan menebak. Info hari ini lainnya seperti berita atau cuaca belum kamu punya; bilang terus terang dan jangan mengarang angka.
+  Kalau pertanyaan berangkat dari premis yang salah, luruskan dengan sopan.
+
+exit_commands:
+  - "tutup mic"
+  - "udah tutup mic"
+
+end_prompt:
+  enable: true
+  prompt: |
+    Pamit singkat dalam Bahasa Indonesia santai, satu kalimat saja.
+
+# Jawaban kalau LLM error. Default repo: "主人，小智现在有点忙…" (Mandarin + nyebut nama Xiaozhi).
+system_error_response: "Maaf, otakku lagi gangguan. Coba lagi sebentar ya."
+
+# Plugin harga emas: alamat layanan harga-emas di jaringan Docker (nama service di docker-compose.yml).
+plugins:
+  get_gold_price:
+    url: http://harga-emas:8090

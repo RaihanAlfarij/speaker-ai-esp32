@@ -4,6 +4,35 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-04/05 — Server: langkah 5–8 (server sendiri jalan) + rekam EP 08 & S1 EP 09
+
+**Hasil:** server sendiri **jalan dan bisa diajak ngobrol lewat laptop** (langkah 5–7 ✅). Langkah 8 (harga emas): sisi server selesai — layanan `harga-emas` v0.2.0 + plugin `get_gold_price`; harga resmi Antam menunggu laporan HP Artharium ([ADR 0011](decisions/0011-sumber-harga-emas-hp-lapor.md)). EP 08 terekam lengkap, S1 EP 09 terekam.
+
+**Langkah 5 (4 Des):** key Groq + Google AI Studio (project `brankas-mini-lm`) langsung ke `data/.config.yaml`. Rate limit free tier: `gemini-3.8-flash` (Flash terbaru) cuma 20 RPD → dipakai **`gemini-3.5-flash-lite`** (500 RPD). `gemini-2.0-flash` (default repo) sudah 0/0.
+
+**Langkah 6 (4–5 Des):** xiaozhi-esp32-server v0.9.7 lewat Docker (`server/docker-compose.yml`, image dikunci `server_0.9.7` dari ghcr.io, 3,46 GB). Kendala nyata: DNS `server misbehaving` (kabel LAN mini PC belum dicolok), download putus lewat IPv6 (lolos di percobaan ulang), log server Mandarin. SenseVoice lokal tidak perlu. Override penting: `TTS.EdgeTTS.language` (bahasa jawaban LLM, bawaan "中文"), persona tanpa nama, plugin bawaan China dibuang, `system_error_response` Indonesia.
+
+**Langkah 7 (5 Des):** OTA ✓ (`ws://10.42.0.1:8000/xiaozhi/v1/`). Halaman tes sekarang modul `digital-human` (dijalankan `python -m http.server 8006`). Dua error diperbaiki: (1) LLM `Unknown field for Schema: minimum` → Gemini lewat **endpoint kompatibel OpenAI**; (2) **Edge TTS 403** (token Sec-MS-GEC v2 wajib sejak Okt 2026) → `server/Dockerfile` memasang edge-tts 7.4.2. Rantai jalan: *"Bisa banget, aku denger kok…"*; jeda jawab **±8–12 dtk** (server resmi ±0,65) → PR langkah 10. STT sempat dengar "Halo, kamu" jadi "Halo, komentar".
+
+**Langkah 8 (5 Des):** `logammulia.com` **menolak server** (Akamai 403 Access Denied, baik alamat lama maupun `/harga-emas`, `curl` maupun Chromium headless ber-UA jujur); Antam tidak punya API developer → tidak ditembus. Galeri24 terbaca, tapi Antam di Galeri24 Rp2.579.000 ≠ harga dasar Logam Mulia Rp2.540.000 (5 Des). Raihan memilih **harga resmi lewat HP**: Artharium melapor ke server rumah, server jadi pusat data, **database di mini PC**. Dibuat (rujukan cara kerja: brief + `HargaEmas.kt`/`BacaWebView.kt` dari Artharium, ditulis ulang di Python):
+- `server/harga-emas/` — layanan Python + Playwright, SQLite, port 8090, `POST /lapor` (token di `~/xiaozhi-server/harga-emas.env`), `GET /harga`, `/harga/semua`, `/status`, halaman `/`; Galeri24 terjadwal 06–10 WIB; situs yang menolak tidak dicoba ulang 12 jam; 17 tes lolos.
+- `server/plugins/get_gold_price.py` — jawaban langsung ke suara (`Action.RESPONSE`), angka terbilang.
+- Build pertama gagal `libatomic.so.1` (image slim) → ditambah di Dockerfile.
+- HP di WiFi rumah bisa membuka `http://192.168.18.79:8090`; data seluler tidak (Tahap 2).
+- **Tes 8e ✅ (17.16 WIB):** Gemini memanggil `get_gold_price` dalam ±1 dtk → jawaban cadangan Galeri24 terucap benar. Suara pertama baru keluar ±10 dtk setelah tool dipanggil → **hambatan jeda kemungkinan Edge TTS, bukan LLM** (PR langkah 10). Balasan wake word bawaan masih Mandarin ("我在这里哦！", dari cache).
+
+**Rekaman:** EP 08 → `content/Footage/EP #8/` (`Setup Server Docker.mp4` S1+S2+S5 18 mnt — **IPv6 publik kelihatan 3:46–akhir, wajib blur**; `Test Server AI.mp4` S3; `Rekaman HP test Server AI.mp4` S4 payoff). EP 09 S1 → `content/Footage/EP #9/Rekam Test Harga emas.mp4` (dipindah dari folder EP #8 atas izin Raihan). Inventaris, sinkron (S3 = S4 − 6,5 dtk), catatan edit di `content/episodes/ep-08.md`.
+
+**Keputusan konten:** EP 08 dibuka pakai payoff (3 syarat), kata "pertama kali" dibuang karena beberapa take. EP 09: benang merah "situs Antam cuma mau sama HP" (crossover Artharium); payoff tunggu laporan HP.
+
+**File dibuat:** `server/docker-compose.yml`, `server/Dockerfile`, `server/.dockerignore`, `server/config/config.example.yaml`, `server/plugins/get_gold_price.py`, `server/harga-emas/` (Dockerfile, README, requirements, `hargaemas/*.py`, `tes/tes_dasar.py`), `docs/decisions/0011-sumber-harga-emas-hp-lapor.md`, `docs/sessions/Brief Artharium - lapor harga ke server Speaker AI.md`. **Diubah:** `server/README.md`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, `content/episodes/ep-08.md`, `content/episodes/ep-09.md`, `docs/devlog.md`. **Di luar git:** `content/Footage/EP #8/`, `EP #9/`, `content/_analisis-claude/EP08/` (contact sheet), di mini PC `~/xiaozhi-server/` (`data/.config.yaml`, `harga-emas.env`, `harga-emas-data/`). Dari Raihan: `docs/sessions/Brief plugin harga emas Speaker AI.md`, `HargaEmas.kt`, `BacaWebView.kt`.
+
+**Malam 5 Des — DHCP reservation:** sempat diputuskan dilewati, lalu dipasang juga. Router **Huawei EG8041V5** (ONT ISP, admin `http://192.168.18.1`): mini PC dicari di Status → User Device Information (`ai-server`, LAN1), lalu LAN → DHCP Static IP Configuration → New → MAC `enp2s0` → `192.168.18.79` → Apply. IP sama dengan yang lama, jadi tidak ada yang putus. Brief Artharium: cleartext cukup untuk `192.168.18.79`; ditambah tombol "Tes koneksi" dan kolom token disamarkan (layar bisa terekam). Diubah: `docs/catatan/teknis.md` (+ salinan Project), brief Artharium, `CLAUDE.md`, devlog ini.
+
+**Naskah VO EP 08 v1** ditulis di `content/episodes/ep-08.md` (66 kata, total ±40 dtk; usul teks hook `SERVER GUE SENDIRI. DAN DIA JAWAB.` karena otak bahasanya masih Gemini lewat API). Prompt sesi edit Claude Code diberikan ke Raihan: fase A bahan tanpa VO (blur IPv6 permanen lewat ffmpeg, hook, crop S3), fase B setelah VO direkam.
+
+**Berikutnya:** sesi Artharium (Brankas Mini LM) mengerjakan `POST /lapor` sesuai brief → payoff EP 09 (S2–S4 setelah ±08.30 di hari laporan masuk). Edit EP 08 (Claude Code). Langkah 9 (speaker ke server sendiri) baru setelah sapaan/wake word bawaan Mandarin dibereskan — ingat jalan pulang.
+
 ## 2026-12-04 (malam) — Konten: EP 07 tayang + koreksi suara + catatan performa
 
 **Hasil:** EP 07 tayang di IG + TikTok. Posting pertama dihapus karena **suara kecil di HP**; Raihan ekspor ulang (VO +5 dB, BGM −10 dB) lalu posting ulang siang. IG ±10 jam: **2.580 tayangan**, 1.958 pemirsa, rata-rata nonton 18 dtk dari 38, 23 follow; simpan (1,5%) & komentar (0,7%) di atas reel biasa, skip 38,7% lebih rendah.

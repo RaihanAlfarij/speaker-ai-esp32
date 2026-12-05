@@ -33,10 +33,11 @@ docs/PRD.md               ← spesifikasi produk (fitur, arsitektur, hardware, r
 docs/hardware/            ← pinout.md, power.md, bom.md
 docs/build-firmware.md    ← langkah build firmware sendiri (ESP-IDF v6.1.1)
 docs/devlog.md            ← log harian
-docs/decisions/           ← ADR 0001–0010 (catatan keputusan; jangan edit isi ADR lama, tulis ADR baru)
+docs/decisions/           ← ADR 0001–0011 (catatan keputusan; jangan edit isi ADR lama, tulis ADR baru)
+docs/sessions/            ← brief lintas proyek (plugin harga emas ⇄ Artharium) + kode rujukan Artharium
 docs/arsip/               ← dokumen lama, bukan acuan
 firmware/xiaozhi-esp32/   ← submodule fork RaihanAlfarij/xiaozhi-esp32, branch kerja `speaker-ai`
-server/                   ← config contoh TANPA API key + plugin buatan sendiri (masih kosong)
+server/                   ← compose, Dockerfile, config contoh TANPA API key, plugin get_gold_price, layanan harga-emas (lihat server/README.md)
 hardware/                 ← skema, casing, foto (masih kosong)
 content/plan.md           ← rencana konten ringkas
 content/arsip/            ← rencana & naskah konten lama, bukan acuan
@@ -52,4 +53,4 @@ content/Footage/, content/Hasil/  ← media besar, di-ignore git
 - Build firmware hanya bisa di laptop Raihan (server Espressif diblokir dari workspace Claude). Perintah build yang terbukti jalan ada di `docs/catatan/teknis.md`.
 - **Jangan pindahkan `content/Footage/EP #6`** — draft CapCut EP 6 menyimpan path absolut ke situ.
 - **Jangan update CapCut dari v9.8** (sekarang versi free) — draft dari versi lebih baru bisa terenkripsi dan skill `vo-dokumenter-capcut` tidak bisa menulisnya. Hindari aset Pro (memicu watermark).
-- Lingkungan: Windows, repo `D:\VScode\Speaker-AI-Esp32`, speaker di **COM5**, server = mini PC Ubuntu `ai-server` (SSH `ssh ai-server@10.42.0.1` lewat hotspot mini PC).
+- Lingkungan: Windows, repo `D:\VScode\Speaker-AI-Esp32`, speaker di **COM5**, server = mini PC Ubuntu `ai-server` (SSH `ssh ai-server@10.42.0.1` lewat hotspot mini PC; IP LAN tetap `192.168.18.79` lewat DHCP reservation). Server jalan di `~/xiaozhi-server/` (salinan `server/` + `data/.config.yaml` berisi key + `harga-emas.env` berisi token); file dikirim dari laptop dengan `scp`.

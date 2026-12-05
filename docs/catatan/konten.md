@@ -2,7 +2,7 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 4 Des 2026
+**Status per:** 5 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4.
 
@@ -153,11 +153,12 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 |---|---|---|
 | **07** | Masuk Fase 2: kenapa butuh otak sendiri + mini PC #1 tumbang → mini PC #2 jadi server (langkah 1–4, sudah terjadi) | Pembuka: Jason ditanya harga emas → "nggak bisa… cek langsung di situs Antam" ("Pinter. Tapi kudet."). Kernel panic + "eh, sorry, maksudnya yang ini". Penutup: mini PC #2 nyala, kata pertamanya *hello from Docker* |
 | **08** | Server AI jalan (langkah 5–7) | Ngomong lewat laptop ke otak baru, dijawab suara baru. Cliffhanger: ditanya harga emas → kemungkinan masih nggak tahu (plugin belum ada) |
-| **09** | Server tahu harga emas hari ini, lalu berita (langkah 8) | Hook callback EP 07 ("cek sendiri di situs Antam"). Jawaban server = angka di situs resmi hari itu, berdampingan |
+| **09** | Server tahu harga emas hari ini, lalu berita (langkah 8) | Hook callback EP 07 ("cek sendiri di situs Antam") → server disuruh cek → **Access Denied** (S1, terekam 5 Des) → situs Antam cuma mau sama HP → HP (Artharium) jadi kurir server. Jawaban server = angka di situs resmi Logam Mulia hari itu, berdampingan |
 | **10** | Dexter pindah otak (langkah 9–10) | Speaker ditanya harga emas → jawab benar; nama Dexter diumumkan; before/after berdampingan |
 
 Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naskah, status): **`content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`**.
-**Status 4 Des:** **EP 07 tayang** (IG + TikTok, posting ulang setelah suara dinaikkan) — `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master HP.mp4` (38,6 dtk, −11,9 LUFS; **master EP berikutnya −12 LUFS**, −14 kerasa pelan di HP), sampul `sampul-v2-otak-sendiri-EP07.jpg` (pilihan Raihan: mini PC bikin penasaran), caption IG & TikTok bahasa awam di `content/episodes/ep-07.md`. EP 08 & 09: daftar shot siap, direkam sambil sesi server langkah 5–8. Pertanyaan emas di EP 07–10 selalu kalimat yang sama: *"Harga emas Antam satu gram hari ini berapa?"*. Hindari pertanyaan "kamu siapa?" di EP 08–09 (nama Dexter baru diumumkan EP 10).
+**Status 4 Des:** **EP 07 tayang** (IG + TikTok, posting ulang setelah suara dinaikkan) — `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master HP.mp4` (38,6 dtk, −11,9 LUFS; **master EP berikutnya −12 LUFS**, −14 kerasa pelan di HP), sampul `sampul-v2-otak-sendiri-EP07.jpg` (pilihan Raihan: mini PC bikin penasaran), caption IG & TikTok bahasa awam di `content/episodes/ep-07.md`. EP 08 & 09: daftar shot siap, direkam sambil sesi server langkah 5–8. Pertanyaan emas di EP 07–10 selalu kalimat yang sama: *"Harga emas Antam satu gram hari ini berapa?"* (persis, tanpa "ya" — di EP 08 sempat terucap "…berapa ya"). Hindari pertanyaan "kamu siapa?" di EP 08–09 (nama Dexter baru diumumkan EP 10; persona server menjawab "namaku masih rahasia").
+**Status 5 Des:** **EP 08 selesai direkam** (S1–S5 + payoff, `content/Footage/EP #8/`, inventaris & catatan edit di `content/episodes/ep-08.md`) — siap diedit Claude Code. **EP 09: S1 terekam** (`content/Footage/EP #9/`); payoff **menunggu Artharium bisa melapor harga resmi** ke server (Raihan menolak payoff pakai Galeri24, [ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)).
 
 ### 4.2 Patokan info terkini: harga emas
 **Harga emas Antam 1 gram**, dicocokkan dengan situs resmi Logam Mulia pada hari yang sama. Berubah tiap hari → bukti jujur bahwa Dexter tahu info terkini. Berita menyusul setelah harga emas jalan.
@@ -183,6 +184,12 @@ Rekaman lama di `content/Footage/EP #6` (`01 Jason Ngomong`, `Jason Sapa Raihan`
 - Bisa jadi bahan post pengisi juga (mis. klip mini PC + kernel panic + audio trending; 15 dtk diam di akhir `Shot Mini PC.mp4` memang disiapkan untuk ini).
 - Footage EP 07 + inventaris per detik: `content/Footage/EP #7/` dan `content/episodes/ep-07.md`.
 
+### 4.5 Keputusan & bahan EP 08–09 (sesi 4–5 Des)
+- **EP 08 dibuka pakai payoff** (usul Raihan, data EP 07: separuh penonton pergi di 5 detik pertama), dengan 3 syarat yang disetujui: (1) yang bikin spesial harus kebaca dari frame + teks (mini PC kelihatan, teks layar), bukan dari suaranya; (2) jujur soal "pertama kali" — karena take terakhir yang dipakai, **teks "pertama kali" dibuang**, ganti mis. *"Otak yang gue rakit sendiri. Dan dia jawab."*; (3) jeda nunggu jawaban (10–12 dtk nyata) dipotong, VO jangan klaim cepat.
+- Beat humor yang muncul sendiri: **"server misbehaving" ternyata kabel LAN belum dicolok**; log server **berbahasa Mandarin** ("ngomongnya Indonesia, ngedumelnya Mandarin"); telinga server mendengar "Halo, kamu" sebagai **"Halo, komentar."**; avatar halaman tes = **cewek anime di kamar pink** (dipotong/crop, bukan jadi beat — nabrak karakter Dexter).
+- Perbandingan embedded kandidat EP 08: `docker logs -f` = serial monitor; port mapping = GPIO matrix; volume = partisi NVS. EP 09: 403 = register write-protected; situs yang diisi JavaScript = baca ADC sebelum konversi selesai.
+- EP 09: *"Situs Antam cuma mau sama HP. Jadi HP gue jadi kurirnya server."* — crossover dengan Artharium (proyek Brankas Mini LM) muncul alami di sini.
+
 ---
 
 ## 5. Standar teknis (masih berlaku dari audit 22 Nov)
@@ -202,7 +209,7 @@ Hasil ukur ffmpeg terhadap EP 01–05 vs akun referensi:
 
 **Alat:** HP 1 dipegang (close-up, portrait 1080p30), HP 2 tripod (jaring pengaman / time-lapse / klip aesthetic), laptop rekam layar (OBS / Win+Alt+R, zoom 125–150%), edit **CapCut free** (Windows, **tetap v9.8.0**, jangan update).
 
-**Privasi sebelum posting:** jangan tampilkan password WiFi, API key, isi `.config.yaml`, email pribadi.
+**Privasi sebelum posting:** jangan tampilkan password WiFi, API key, token, isi `.config.yaml`, email pribadi, **alamat IP publik** (IPv6 rumah sempat kerekam di error `docker compose` — EP 08 wajib blur). Alamat lokal (`10.42.0.1`, `192.168.x.x`, `172.x`) aman.
 
 ---
 
@@ -254,14 +261,14 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 - `.claude/skills/claude-editing-kit/` — kit edit render pihak ketiga, cadangan (lihat 3.8). Setup aslinya untuk macOS — jangan dijalankan apa adanya.
 - `docs/decisions/0005`, `0006`, `0008`, `0009` — riwayat keputusan format konten (**0009 = 1 progress 1 EP, yang berlaku**).
 - `content/arsip/` — **jangan dipakai sebagai acuan**: rencana v2 (VO per fase, blok A/B/C), capture brief fase 2 (EP 07–12), brief EP 06, template carousel/episode/capture brief, naskah Vlog #1–#4.
-- Media (di-ignore git, tidak ikut ke GitHub): `content/Footage/` (±23 GB: `EP #6`, `EP #7`, `Referensi`, `Vlog #4` 16 GB rekaman mentah, `Vlog #5`), `content/Hasil/` (video final EP 01–06, sampul, screenshot insight), `content/_analisis-claude/` (contact sheet & pratinjau analisis Claude, boleh dihapus).
+- Media (di-ignore git, tidak ikut ke GitHub): `content/Footage/` (±25 GB: `EP #6`, `EP #7`, `EP #8` (±1,3 GB), `EP #9`, `Referensi`, `Vlog #4` 16 GB rekaman mentah, `Vlog #5`), `content/Hasil/` (video final EP 01–06, sampul, screenshot insight), `content/_analisis-claude/` (contact sheet & pratinjau analisis Claude, boleh dihapus).
 - ⚠️ **Jangan pindahkan `content/Footage/EP #6`** — draft CapCut EP 6 menyimpan path absolut ke situ.
 - `.gitignore` sudah menangkap media (`*.mp4`, `*.wav`, `*.zip`, `content/Footage/`, `content/Hasil/`, dll.) dan rahasia (`**/.config.yaml`, `.env`).
 
 ## 10. Yang masih terbuka
 
 1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju.
-2. **Rekam EP 08 & 09 sambil sesi server** (langkah 5–8) — daftar shot di `content/episodes/ep-08.md`, `ep-09.md`.
+2. ~~Rekam EP 08 & 09 sambil sesi server~~ — EP 08 terekam lengkap 4–5 Des; EP 09 baru S1. **Berikutnya: edit EP 08** (Claude Code; inventaris, blur IPv6, sinkron audio, teks hook di `ep-08.md`) dan **payoff EP 09** setelah Artharium bisa lapor (S2–S4 di hari yang sama dengan layar Logam Mulia, setelah ±08.30 WIB).
 3. ~~Perbarui `SKILL.md`~~ — selesai 4 Des (`style-free.json`, `caption_free`, whisper, catatan CapCut 9.9).
 4. Kit audio — Raihan cari, taruh di `content/kit-audio/` (EP 07 masih pakai SFX library EP 6 yang gratis).
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.

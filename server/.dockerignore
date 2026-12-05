@@ -1,0 +1,3 @@
+# Build image xiaozhi (Dockerfile di folder ini) tidak menyalin file apa pun.
+# Abaikan semua supaya data/.config.yaml (berisi key) tidak ikut terkirim ke proses build.
+*

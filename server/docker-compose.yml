@@ -1,0 +1,43 @@
+# xiaozhi-esp32-server, mode server-only (tanpa panel admin, tanpa database)
+# Diturunkan dari main/xiaozhi-server/docker-compose.yml repo xinnan-tech/xiaozhi-esp32-server (MIT), 5 Des 2026.
+# Beda dari aslinya:
+#   - image diambil langsung dari ghcr.io (aslinya lewat mirror ghcr.nju.edu.cn)
+#     dan dikunci ke versi 0.9.7, bukan server_latest yang bisa berubah tiap hari
+#   - tanpa mount model SenseVoiceSmall: ASR lewat Groq, model lokal tidak dipakai
+#   - image dibangun ulang dari Dockerfile di folder ini: base 0.9.7 + edge-tts >= 7.3.1 (fix 403 Edge TTS)
+#     -> jalankan dengan: docker compose up -d --build
+#   - plugin buatan sendiri (plugins/) di-mount ke plugins_func/functions/ server
+#   - layanan tambahan harga-emas (folder harga-emas/): pembaca harga Antam/Galeri24 + database SQLite
+# Di mini PC: ~/xiaozhi-server/docker-compose.yml, config di ~/xiaozhi-server/data/.config.yaml
+services:
+  xiaozhi-esp32-server:
+    build: .
+    image: xiaozhi-esp32-server-raihan:0.9.7-edgetts
+    container_name: xiaozhi-esp32-server
+    restart: always
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      - TZ=UTC            # biarkan UTC seperti aslinya; jam lokal diatur lewat server.timezone_offset
+    ports:
+      - "8000:8000"       # WebSocket: speaker & halaman tes
+      - "8003:8003"       # HTTP: OTA + vision
+    volumes:
+      - ./data:/opt/xiaozhi-esp32-server/data
+      - ./plugins/get_gold_price.py:/opt/xiaozhi-esp32-server/plugins_func/functions/get_gold_price.py:ro
+
+  harga-emas:
+    build: ./harga-emas
+    image: harga-emas-raihan:0.2.0
+    container_name: harga-emas
+    restart: always
+    environment:
+      - TZ=Asia/Jakarta
+    env_file:
+      - path: ./harga-emas.env   # LAPOR_TOKEN=... untuk POST /lapor dari HP. Rahasia: hanya di mini PC
+        required: false          # tanpa file ini layanan tetap jalan, pintu lapor mati
+    ports:
+      - "8090:8090"       # halaman & data harga emas, bisa dibuka dari laptop: http://10.42.0.1:8090/
+    volumes:
+      - ./harga-emas-data:/data   # database harga.db (riwayat harian)
+    shm_size: "256m"      # Chromium butuh /dev/shm lebih dari bawaan Docker (64 MB)

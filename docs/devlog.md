@@ -37,7 +37,9 @@ Catatan kecil yang tidak dibetulkan: gelembung Mandarin di chat S3 sekitar 11,4 
 
 **Diubah:** `content/episodes/ep-08.md`, `docs/catatan/konten.md`, devlog ini.
 
-**Berikutnya:** posting EP 08 (pakai file master HP), payoff EP 09 setelah Artharium bisa melapor harga.
+**Tayang 6 Des:** Raihan push commit `ac71700` dan posting EP 08 di IG + TikTok.
+
+**Berikutnya:** catat performa EP 08 (tayangan, rata-rata nonton, skip, follow) seperti EP 07; payoff EP 09 setelah Artharium bisa melapor harga.
 
 ## 2026-12-05 (malam) — Konten: naskah final EP 08 + draft edit v1 di CapCut
 

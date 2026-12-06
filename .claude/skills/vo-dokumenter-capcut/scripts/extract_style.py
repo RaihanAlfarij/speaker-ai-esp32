@@ -66,7 +66,7 @@ for t in d["tracks"]:
                                                   if idx.get(r, ("",))[0] != "vocal_beautifys"]
             if mat.get("type") == "extract_music" and "vo" not in pack["audio"]:
                 pack["audio"]["vo"] = b
-            elif mat.get("type") == "music":
+            elif mat.get("type") in ("music", "sound"):  # "sound" = SFX library CapCut baru (mis. slap EP 09)
                 lib = "music" if sg["target_timerange"]["duration"] > 20e6 else "sfx"
                 if name not in pack[lib]:
                     pack[lib][name] = b

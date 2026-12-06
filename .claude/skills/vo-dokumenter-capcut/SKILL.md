@@ -121,6 +121,10 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
 
 - SFX dan musik hanya bisa dipakai kalau sudah pernah dipakai di project referensi (file-nya ada
   di cache CapCut). SFX baru: user pakai sekali di CapCut, lalu ekstrak ulang style pack.
+  **SFX tambahan Raihan (EP 09, 7 Des):** `Bashi (slap / strong)(868903)` — tamparan "slap nyamuk", vol 0,5623
+  (−5 dB), dipakai sebagai **joke**: tepat di kata yang jadi punchline (EP 09: "…sama **ROBOT**." 12,5 dtk dan
+  "…ke **SPEAKER**nya." 44,6 dtk). Sudah masuk `style-free.json` (15 SFX). Maksimal 1–2× per EP, jangan di
+  bagian serius/bukti. Material bertipe `sound` (bukan `music`); `extract_style.py` sudah ikut membacanya.
 - Caption di CapCut free = teks `caption_free` per frasa (bukan sorot per kata seperti Auto caption);
   waktunya dari whisper (langkah 1b), jadi biasanya cukup pas — geser kecil di CapCut kalau meleset.
 - Efek Enhance voice (vocal_beautify) tidak disalin karena menunjuk file olahan di folder project lama.

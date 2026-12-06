@@ -4,6 +4,50 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-07 (pagi) — EP 09 siap posting: hasil edit Raihan, QC, master
+
+Raihan finishing ±2 jam: harga di hook disensor lalu dibuka di tengah, callback EP 08 dipanjangin (VO "Kemaren gue udah janji" dihapus), footage 403 jadi satu tarikan, bubble jadi `SARAN NETIZEN` + 🗣️, caption berwarna kata kunci, zoom & transisi dirapihin, **SFX baru slap** (joke ROBOT & SPEAKER), sampul sendiri (frame hook, harga tersensor).
+
+QC: tidak ada VO tanpa teks, VO 13,3 dB di atas musik, SFX ≤ +3 dB (pop CTA +3,5). Ekspor −10,6 LUFS / TP +0,1 → **master −12,0 LUFS / TP −1,5** (`EP 09 + Claude Edit - master HP.mp4`, 49,2 dtk). Draft final diarsipkan `plan-ep9-final.json`.
+
+Skill `vo-dokumenter-capcut`: slap `Bashi (slap / strong)(868903)` masuk `style-free.json` (15 SFX) + aturan pakai di `SKILL.md`; `extract_style.py` kini ikut membaca SFX bertipe `sound`.
+
+**File dibuat:** `content/Hasil/EP 09 + Claude Edit/EP 09 + Claude Edit - master HP.mp4`, `_qc/`, `content/Footage/EP #9/_backup-draft/plan-ep9-final.json`. **File diubah:** `.claude/skills/vo-dokumenter-capcut/` (`SKILL.md`, `assets/style-free.json`, `scripts/extract_style.py`), `content/episodes/ep-09.md` (hasil QC + draft caption), `docs/catatan/konten.md`, devlog ini.
+
+Keputusan Raihan: caption **tanpa nama akun penonton**, cukup "makasih netizen" (izin kredit tidak diperlukan). Caption final di `ep-09.md`.
+
+Sampul: 3 varian tambahan (`sampul-v1-nggak-kudet`, `sampul-v2-saran-netizen`, `sampul-v3-speakernya-belum`, generator `_qc/cover_ep9.py`); rekomendasi Claude v2 → **dipilih Raihan: v2** (`sampul-v2-saran-netizen.jpg`).
+
+**Berikutnya:** posting IG + TikTok.
+
+---
+
+## 2026-12-07 (dini hari) — EP 09: VO final + draft CapCut v1
+
+**Inventaris & titik potong** (frame dilihat): situs LM bersih mulai 0:05,5 (pakai ≥0:06; foto profil Chrome di pojok → di-crop), harga diam 13,0–17,0; terminal output muncul sekaligus di 36,5; rekam 403: banner di 5,0, kursor ke Galeri24 12,5 (potong ≤ 12,0); 404 di 19,5 (beat dibuang); callback EP 08 di master 37,72–39,10.
+
+**VO Raihan** (naskah ditulis ulang Raihan) dibersihkan ffmpeg → 40,6 dtk; whisper: semua kalimat masuk, "mulai" tidak terucap, take ganda "Percobaan pertama" dibuang. **Keputusan Raihan:** suara jawaban AI asli (cewek) diputar; beat 6 (404) dibuang; komen penonton = bubble parafrase tanpa nama di atas footage laptop zoom in; CTA = footage yang sama zoom out; durasi **49 dtk** dipertahankan (target 45).
+
+**Draft v1 ditulis** ke `EP 09 + Claude Edit` (backup `_backup-draft/EP 09 + Claude Edit_20261207-003426`): 24 potongan gambar, 21 teks, 29 caption, 28 SFX, aset Pro 0. Kartu terminal & bukti situs = potongan piksel asli (satu angka harga, bertanggal).
+
+**File dibuat:** `content/Footage/EP #9/` — `VO EP9 - final.wav` + peta segmen, `Jawaban AI - emas.wav`, `Spek9 - *.png`, `Kartu - *.png`, `Bukti - jawaban vs situs.png`, `_backup-draft/` (`prep_ep9.py`, `make_plan_ep9.py`, `preview_ep9.py`, `plan-ep9.json`, whisper JSON, pratinjau). **File diubah:** `content/episodes/ep-09.md`, `docs/catatan/konten.md` (+ Project), devlog ini.
+
+**Berikutnya:** finishing Raihan di CapCut → ekspor → `qc_export.py` → master −12 LUFS → sampul → caption IG/TikTok (kredit Silent Project + komen asli).
+
+---
+
+## 2026-12-06 (malam, lanjutan 3) — Commit relay + alur konten EP 08 → 09 → 10
+
+**Commit** `3f22183` (relay Gemini Live + langkah 9 + dokumen), belum di-push.
+
+**Alur konten disepakati:** tiap EP nyambung satu benang ke belakang — EP 09 ke **janji plugin EP 08** (plugin ditolak situs Antam → saran penonton → panel spek EP 08 dicoret jadi Gemini Live → 2,6 dtk → angka = situs resmi → "speakernya belum ikut pinter"), EP 10 ke **Jason EP 07** (before/after + nama Dexter + suara baru). Aturan perubahan: sebut yang lama → alasan satu kalimat → tunjukkan yang baru. Angka harga selalu bertanggal; Galeri24 tidak muncul di EP 09; suara tes siang (cewek) tidak diputar. Wake word tetap "Hi, Jason" (di firmware); persona relay menjawab nama "masih rahasia" sampai EP 10.
+
+**File diubah:** `content/episodes/ep-09.md` (bagian *Alur final* = acuan edit Claude Code), `docs/catatan/konten.md` (+ Project), devlog ini. Belum di-commit.
+
+**Berikutnya:** Raihan screenshot komentar + minta izin → sesi Claude Code: inventaris, naskah final → VO Raihan → draft CapCut `EP 09 + Claude Edit`.
+
+---
+
 ## 2026-12-06 (malam, lanjutan 2) — Speaker asli ngobrol lewat relay Gemini Live (langkah 9)
 
 **Pindah server tanpa flash:** restart → BOOT sekali → AP `Xiaozhi-XXXX` → `192.168.4.1` → tab Advanced → Custom OTA URL `http://192.168.18.79:3000/xiaozhi/ota/` (speaker tetap di WiFi rumah) → kode aktivasi di OLED → approve di dashboard relay → tersambung. Jalan pulang: kosongkan kolom itu → Save → restart.

@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 5 Des 2026
+**Status per:** 6 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -206,7 +206,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 | 5 | Ambil API key Groq (`console.groq.com`) + Google AI Studio (`aistudio.google.com`) | ✅ 4 Des |
 | 6 | Jalankan xiaozhi-esp32-server: `~/xiaozhi-server`, `docker-compose.yml`, `data/.config.yaml` (GroqASR + GeminiLLM + EdgeTTS id-ID + persona), `docker compose up -d`, `docker logs -f` | ✅ 4–5 Des (v0.9.7) |
 | 7 | Tes server tanpa speaker: buka alamat OTA di browser + halaman tes repo pakai mic laptop | ✅ 5 Des (payoff EP 08 terekam) |
-| 8 | **Plugin info terkini** (baru 3 Des): harga emas Antam 1 gram hari ini dulu (patokan), lalu berita. Tes lewat halaman tes; angka harus sama dengan situs resmi Logam Mulia hari itu. Kode plugin di `server/plugins/` | ⏳ **di sini.** Sisi server selesai & plugin terbukti lewat halaman tes 5 Des (`harga-emas` v0.2.0 + `get_gold_price`). Harga resmi menunggu laporan HP Artharium ([ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)) |
+| 8 | **Plugin info terkini** (baru 3 Des): harga emas Antam 1 gram hari ini dulu (patokan), lalu berita. Tes lewat halaman tes; angka harus sama dengan situs resmi Logam Mulia hari itu. Kode plugin di `server/plugins/` | ⏳ **di sini.** Sisi server selesai & plugin terbukti lewat halaman tes 5 Des (`harga-emas` v0.2.0 + `get_gold_price`). Harga resmi **terbukti 6 Des lewat Gemini Live + Google Search** (catatan 8b); laporan HP Artharium ([ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)) **ditunda** |
 | 9 | Arahkan speaker ke server sendiri: **ingatkan jalan pulang dulu**, ganti alamat OTA firmware, build, `idf.py -p COM5 flash monitor`. Speaker disambung ke hotspot `ai-server`. **Rekaman "before" (konten) diambil sebelum langkah ini** | ⬜ |
 | 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⬜ |
 | 11 | Catat `docs/devlog.md` + perbarui catatan | ⬜ |
@@ -244,6 +244,15 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - **Tes 8e ✅ (5 Des 17.16 WIB, halaman tes, laptop di-mute):** "Harga emas Antam satu gram hari ini berapa?" → Gemini memanggil `get_gold_price {'gram': 1, 'merek': 'antam'}` dalam ±1 dtk → jawaban cadangan: *"Harga resmi Antam hari ini belum masuk, jadi ini harga Antam di Galeri24. Emas Antam satu gram hari ini dua juta lima ratus tujuh puluh sembilan ribu rupiah. Buyback-nya…"*. Tool call Gemini 3.x lewat endpoint OpenAI aman (jalur `Action.RESPONSE`, tanpa LLM kedua).
 - Menunggu: Artharium `POST /lapor` (brief `docs/sessions/Brief Artharium - lapor harga ke server Speaker AI.md`).
 
+**Langkah 8b — uji Gemini Live (6 Des; arah baru)**
+- Pemicu: komentar penonton EP 08 — Silent Project (Gemini + `google_search` "1 baris"; Gemini Live langsung di ESP32) dan itsobliv.ian (SearXNG lokal). Raihan ingin **kemandirian server**, jadi laporan HP Artharium **ditunda**.
+- Riset 6 Des: `gemini-2.5-flash` dimatikan 1 Des (dialihkan ke 3.8 Flash / 3.5 Flash-Lite). Halaman rate limit project `speaker-ai-server`: **Search grounding** Gemini 3 ke atas = 0, Gemini 2 / 2.5 / Default = **1.500/hari**; Map grounding semua 0; **Live API** (3.8 Live, 4 Live, 3 Flash Live, 2.5 Flash Native Audio Dialog) RPM & RPD **tanpa batas**, TPM 65K (2.5: 1M); 2.5 Flash Lite teks cuma 20 RPD. Search di 3.x/4 Live berbayar: 5.000/bulan gratis setelah billing, lalu $14/1.000.
+- Tes terpisah `server/tes-live/` (Docker sekali pakai `python:3.12-slim-bookworm`, key dibaca dari `data/.config.yaml` read-only, tidak dicetak): `cek_live.py`, `tes_live.py`, `tes_suara.py`.
+- **google-genai 3.x bawaannya API v1 → Live (WebSocket) HTTP 404.** Wajib `http_options={"api_version": "v1beta"}` (v1alpha juga jalan). Setelah itu 2.5 native audio dan 3.8 Live sama-sama tersambung.
+- Hasil `gemini-2.5-flash-native-audio-preview-12-2025` + `google_search` (pertanyaan dikirim sebagai teks): "Halo…" → suara pertama **1,9 dtk**, tidak mencari; "Harga emas Antam satu gram hari ini berapa?" → suara pertama **2,6 dtk**, Google "harga emas Antam 1 gram hari ini", jawab ***Rp2.540.000* dari logammulia.com** = situs Logam Mulia (diperbarui Minggu 6 Des 07.22 WIB). Rantai lama ±8–12 dtk. Catatan: perubahan harga 6 Des Rp0, jadi belum bukti Google membaca update pagi; uji ulang di hari harga berubah. Model ini dijadwalkan berhenti 31 Mar 2027.
+- Suara: bawaan model ternyata cewek; dites Charon, Orus, Puck, Achird → **Achird** (cowok, ramah) dipilih Raihan.
+- Berikutnya: sambungkan Live ke speaker **tanpa mengubah firmware** = relay berprotokol xiaozhi di mini PC (cek *Xiaozhi Universal Relay* Node.js atau tulis sendiri); plugin emas & SearXNG jadi function Live. Langkah 9 (speaker pindah server) baru setelah itu — ingat jalan pulang.
+
 **Langkah 9 (belum)**
 - Jalan pulang: `D:\esp-backup\xiaozhime-v2.6.0-hijason.bin` → `write-flash 0x0 <file>`.
 - **WPA3:** kalau speaker gagal konek ke hotspot, turunkan hotspot ke WPA2.
@@ -270,6 +279,8 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - **403** = host & port menjawab, tapi akses ditolak (≈ register write-protected). Penjaga bot (Akamai/Cloudflare) memang menolak program otomatis — jangan ditembus.
 - Situs yang angkanya diisi JavaScript: baca HTML langsung = dapat "cangkang" (≈ baca ADC sebelum konversi selesai).
 - Android 9+ memblokir HTTP polos (cleartext) secara bawaan.
+- Model AI lewat API = **model mentah**: tahu sampai batas data latihnya. Info hari ini butuh Google Search (grounding) atau plugin sendiri.
+- google-genai 3.x bawaannya API **v1**; Live (WebSocket) cuma dilayani di v1beta / v1alpha → **HTTP 404** kalau versi tidak diset.
 - **DHCP reservation** ≈ mengunci slave ID Modbus ke nomor seri perangkat: router selalu memberi IP yang sama ke MAC tertentu. Pilih IP yang sedang dipakai → tidak ada yang putus.
 - Di mini PC fanless, casing = satu-satunya pendingin.
 
@@ -306,6 +317,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - LLM sementara **`gemini-3.5-flash-lite` lewat endpoint kompatibel OpenAI** (5 Des; final di langkah 10).
 - **IP mini PC dikunci `192.168.18.79`** lewat DHCP reservation di router (sempat mau dilewati, akhirnya dipasang) — 5 Des 2026.
 - **Harga emas: HP melapor, server rumah jadi pusat data, database di mini PC**; Galeri24 cadangan berlabel; situs yang menolak tidak ditembus — 5 Des 2026, [ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md).
+- **Arah otak baru (uji coba): Gemini Live** — satu model yang langsung dengar & ngomong + Google Search, menggantikan rantai Groq → Gemini → Edge TTS; suara **Achird**; laporan HP Artharium ditunda (Raihan ingin kemandirian server) — 6 Des 2026. Final setelah tersambung ke speaker.
 
 ## 8. Belum diputuskan
 
@@ -316,7 +328,8 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Wake word custom "Dexter" (kerjaan teknis tersendiri)
 - Tahap 2 server: VPS vs Cloudflare Tunnel
 - Sumber berita untuk plugin (harga emas sudah: ADR 0011)
-- **Google Search grounding** (Gemini mencari sendiri untuk pertanyaan acak: berita, skor, film) — **ditunda, plugin dulu karena gratis** (Raihan, 5 Des). Dicek 5 Des: tidak bisa lewat endpoint kompatibel OpenAI yang dipakai sekarang (perlu jalur Gemini asli = tulis provider sendiri); free tier Gemini 3 kemungkinan 0, tier berbayar 5.000 prompt/bulan gratis lalu $14/1.000 pencarian. Harga emas tetap lewat plugin (sumber pasti, angka tidak diubah model, ada riwayat).
+- **Google Search grounding** (Gemini mencari sendiri untuk pertanyaan acak: berita, skor, film) — **ditunda, plugin dulu karena gratis** (Raihan, 5 Des). Dicek 5 Des: tidak bisa lewat endpoint kompatibel OpenAI yang dipakai sekarang (perlu jalur Gemini asli = tulis provider sendiri); free tier Gemini 3 kemungkinan 0, tier berbayar 5.000 prompt/bulan gratis lalu $14/1.000 pencarian. Harga emas tetap lewat plugin (sumber pasti, angka tidak diubah model, ada riwayat). **Update 6 Des:** lewat Gemini Live 2.5 native audio, search gratis 1.500/hari terbukti jalan (8b).
+- Model Live final: 2.5 native audio (search gratis, berhenti 31 Mar 2027) vs 3.8 / 4 Live (search berbayar setelah billing) · relay: Xiaozhi Universal Relay vs tulis sendiri · SearXNG lokal sebagai cadangan search
 - "Colek" HP tiap pagi lewat FCM (Artharium sudah pakai FCM via Supabase) — opsional
 
 ## 9. Menunggu / to-do kecil
@@ -325,7 +338,8 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Persona: perketat prompt (dikerjakan di langkah 10). Info terkini (harga emas, berita) pindah ke langkah 8 server.
 - Kalau ada modul tidak jalan: sketch tes Arduino per modul (I2C scan/OLED, sinus 1 kHz MAX98357, level meter INMP441, animasi WS2812).
 - Mini PC #1: pasta thermal + Memtest86+.
-- Artharium: `POST /lapor` + baca `/harga/semua` (sesi Brankas Mini LM, brief di `docs/sessions/`).
+- ~~Artharium: `POST /lapor` + baca `/harga/semua`~~ — **ditunda 6 Des** (arah Gemini Live; brief tetap di `docs/sessions/`).
+- **Relay Gemini Live ↔ protokol xiaozhi** di mini PC (langkah berikut setelah 8b).
 - Sapaan & wake word bawaan server masih Mandarin (lihat langkah 6) — bereskan sebelum langkah 9.
 - `12 updates` di mini PC: jalankan `apt upgrade` di terminal mini PC langsung, bukan lewat SSH hotspot.
 
@@ -340,6 +354,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | Situs harga emas menolak bot / ganti struktur | Tidak ditembus; HP sebagai pembaca resmi; cadangan Galeri24; pengurai dites ulang |
 | IP LAN mini PC berubah (router di-reset pabrik / ganti router) | DHCP reservation (5 Des). Kalau hilang: pasang lagi, atau cek IP lewat SSH hotspot `10.42.0.1` → `hostname -I` lalu ganti alamat di pengaturan Artharium. Sebelum rekam payoff EP 09, buka `http://192.168.18.79:8090` dari HP dulu |
 | Tanpa AEC hardware | Terima di MVP; upgrade codec/mic array nanti |
+| Model Live 2.5 native audio berhenti 31 Mar 2027 / free tier berubah (2.5 Flash sudah dimatikan 1 Des) | Pindah ke 3.8 / 4 Live (search berbayar) atau SearXNG lokal; script tes di `server/tes-live/` |
 | Server resmi xiaozhi.me bukan untuk komersial | Fase 2 server sendiri |
 | Jual perangkat nirkabel di Indonesia | Sertifikasi Komdigi sebelum produksi |
 
@@ -351,7 +366,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Port speaker: **COM5** (CH343).
 - Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Halaman tes: `D:\xiaozhi-test\digital-human`.
 - Backup firmware: `D:\esp-backup\`.
-- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
+- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
 
@@ -367,3 +382,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 2 Des | Mini PC #1 tumbang (kernel panic) → mini PC #2; Ubuntu 26.04 + SSH via hotspot + Docker selesai. Dijeda di langkah 5 (API key) |
 | 3 Des | Briefing: tujuan server dikoreksi (kemandirian & info terkini, bukan salah tangkap); peta server jadi 11 langkah (+ plugin harga emas/berita); konten jadi 1 progress 1 EP (ADR 0009–0010). Malamnya: rekaman "before" + log baseline di server resmi |
 | 4–5 Des | **Server sendiri jalan**: API key, xiaozhi-esp32-server v0.9.7 di Docker (fix Edge TTS 403 + LLM via endpoint OpenAI), tes laptop berhasil (payoff EP 08). Langkah 8: Logam Mulia menolak server (Akamai 403) → layanan `harga-emas` + plugin, harga resmi lewat laporan HP Artharium (ADR 0011). Malamnya: DHCP reservation mini PC di router |
+| 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda |

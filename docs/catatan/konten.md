@@ -2,7 +2,7 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 5 Des 2026
+**Status per:** 6 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4.
 
@@ -53,6 +53,7 @@
 | **EP 06** | **24 Nov** | VO dokumenter, diedit Claude Code via draft CapCut | **1.478** |
 | Aesthetic | 27 Nov | Hampir tanpa edit | **1.748** (penonton Indonesia + India) |
 | **EP 07 · FASE 2** | **4 Des** | VO dokumenter, draft CapCut free via Claude Code | **2.580** (±10 jam; simpan & komentar di atas rata-rata, 23 follow) |
+| **EP 08 · FASE 2** | **6 Des** | VO dokumenter (naskah & VO Raihan), CapCut free | TikTok **749** (per 6 Des 14.55; 28 suka, 7 komentar — 2 penonton kasih saran teknis) |
 
 - Follower 405 per 22 Nov; konversi follower ±0,28% → yang mau dinaikkan.
 - **Temuan penting:** post aesthetic yang hampir tanpa edit **mengalahkan** EP 06 yang makan berjam-jam. Baru satu data, tapi cukup untuk menjadikan jalur pengisi jalur utama penjaga konsistensi.
@@ -153,7 +154,7 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 |---|---|---|
 | **07** | Masuk Fase 2: kenapa butuh otak sendiri + mini PC #1 tumbang → mini PC #2 jadi server (langkah 1–4, sudah terjadi) | Pembuka: Jason ditanya harga emas → "nggak bisa… cek langsung di situs Antam" ("Pinter. Tapi kudet."). Kernel panic + "eh, sorry, maksudnya yang ini". Penutup: mini PC #2 nyala, kata pertamanya *hello from Docker* |
 | **08** | Server AI jalan (langkah 5–7) | Ngomong lewat laptop ke otak baru, dijawab suara baru. Cliffhanger: ditanya harga emas → kemungkinan masih nggak tahu (plugin belum ada) |
-| **09** | Server tahu harga emas hari ini, lalu berita (langkah 8) | Hook callback EP 07 ("cek sendiri di situs Antam") → server disuruh cek → **Access Denied** (S1, terekam 5 Des) → situs Antam cuma mau sama HP → HP (Artharium) jadi kurir server. Jawaban server = angka di situs resmi Logam Mulia hari itu, berdampingan |
+| **09** | Server tahu harga emas hari ini, lalu berita (langkah 8) | Hook callback EP 07 ("cek sendiri di situs Antam") → server disuruh cek → **Access Denied** (S1, terekam 5 Des) → **(arah 6 Des)** penonton EP 08 kasih saran → tes Gemini Live: gagal 404 dulu, lalu jawab dalam 2,6 dtk sambil googling (rencana kurir HP Artharium ditunda). Jawaban server = angka di situs resmi Logam Mulia hari itu, berdampingan |
 | **10** | Dexter pindah otak (langkah 9–10) | Speaker ditanya harga emas → jawab benar; nama Dexter diumumkan; before/after berdampingan |
 
 Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naskah, status): **`content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`**.
@@ -192,6 +193,7 @@ Rekaman lama di `content/Footage/EP #6` (`01 Jason Ngomong`, `Jason Sapa Raihan`
 - Perbandingan embedded kandidat EP 08: `docker logs -f` = serial monitor; port mapping = GPIO matrix; volume = partisi NVS. EP 09: 403 = register write-protected; situs yang diisi JavaScript = baca ADC sebelum konversi selesai.
 - EP 09: *"Situs Antam cuma mau sama HP. Jadi HP gue jadi kurirnya server."* — crossover dengan Artharium (proyek Brankas Mini LM) muncul alami di sini.
 - **Alur EP 07 → 08 → 09, satu pesan per EP** (5 Des malam, Raihan): EP 08 = bukti calon otak sendiri bisa ngobrol → **spek otaknya** (telinga Groq & suara Edge TTS = layanan online, otak Gemini Flash-Lite gratis 500 chat/hari, semua diatur dari server sendiri) → tanya emas, **masih kudet** karena model mentah lewat API tidak bisa searching seperti Gemini di HP → harus bikin plugin (EP 09) → "Follow, biar dia makin pinter". Naskah VO ditulis & direkam Raihan sendiri. Jujur apa adanya; jokes dihindari, kecuali kabel LAN lupa dicolok. Beat log Mandarin, "Halo, komentar", dan perbandingan embedded **tidak dipakai** di EP 08.
+- **EP 09 berubah arah (6 Des):** komentar penonton EP 08 (Silent Project: Gemini + Google Search / Live langsung; itsobliv.ian: SearXNG lokal) jadi benang merah — *penonton kasih saran → gue tes → gagal 404 → berhasil, jawab 2,6 dtk, angka = situs resmi*. Kredit penonton di video/caption (minta izin dulu). Jujur: harga 6 Des tidak berubah dari 5 Des (Rp0), jadi belum bukti baca update pagi. Footage & privasi: `content/episodes/ep-09.md`.
 - Logo layanan (Groq, Edge TTS, Gemini) = **screenshot Raihan sendiri** (keputusan Raihan, konten non-komersial); logo Google/Microsoft/Groq resmi butuh izin.
 
 ---
@@ -272,7 +274,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 ## 10. Yang masih terbuka
 
 1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju. Draft EP 08 sudah pakai resep ini (VO +5 dB, BGM 0,283, SFX +3 dB); master tetap jalankan dengan target −12.
-2. ~~Rekam EP 08 & 09 sambil sesi server~~ — EP 08 terekam lengkap 4–5 Des; EP 09 baru S1. ~~Edit & posting EP 08~~ — tayang 6 Des; **berikutnya catat performa EP 08** dan **payoff EP 09** setelah Artharium bisa lapor (S2–S4 di hari yang sama dengan layar Logam Mulia, setelah ±08.30 WIB).
+2. ~~Rekam EP 08 & 09 sambil sesi server~~ — EP 08 terekam lengkap 4–5 Des; EP 09 baru S1. ~~Edit & posting EP 08~~ — tayang 6 Des; **berikutnya catat performa EP 08** dan **payoff EP 09** setelah Artharium bisa lapor (S2–S4 di hari yang sama dengan layar Logam Mulia, setelah ±08.30 WIB). **6 Des:** EP 09 berubah arah ke tes Gemini Live (saran penonton); bahan inti terekam, lihat `ep-09.md`.
 3. ~~Perbarui `SKILL.md`~~ — selesai 4 Des (`style-free.json`, `caption_free`, whisper, catatan CapCut 9.9).
 4. Kit audio — Raihan cari, taruh di `content/kit-audio/` (EP 07 masih pakai SFX library EP 6 yang gratis).
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.

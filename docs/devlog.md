@@ -4,6 +4,22 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-06 — Arah otak: tes Gemini Live (saran penonton EP 08)
+
+**Pemicu:** EP 08 tayang (TikTok 749 views per 14.55). Penonton kasih saran: Silent Project (Gemini + `google_search`, Gemini Live langsung di ESP32), itsobliv.ian (SearXNG lokal). Raihan memilih **kemandirian server**: laporan HP Artharium **ditunda**, coba **Gemini Live**.
+
+**Riset:** `gemini-2.5-flash` dimatikan 1 Des. Free tier project `speaker-ai-server`: search grounding Gemini 3+ = 0, Gemini 2/2.5 = 1.500/hari; Live API tanpa batas harian. Claude (Opus/Sonnet/Haiku) dibahas: bisa jadi otak lewat jalur kompatibel OpenAI tapi tanpa suara & tanpa free tier — tidak dipakai sekarang.
+
+**Tes (`server/tes-live/`, Docker sekali pakai):** 404 pertama karena google-genai 3.7.0 default API v1 → pakai `v1beta`. `gemini-2.5-flash-native-audio-preview-12-2025` + Google Search: halo **1,9 dtk**, emas **2,6 dtk** sampai suara pertama (dulu ±10 dtk), jawab **Rp2.540.000** dari logammulia.com = situs (6 Des 07.22, perubahan Rp0). Suara dipilih: **Achird**.
+
+**Rekaman EP 09** (`content/Footage/EP #9/`): tes gagal 404, tes berhasil, situs Logam Mulia (buang 0:00–0:06: riwayat pencarian & bookmark), wav jawaban & tes suara. Inventaris di `content/episodes/ep-09.md`.
+
+**File dibuat:** `server/tes-live/tes_live.py`, `cek_live.py`, `tes_suara.py`; `content/_analisis-claude/EP09/` (contact sheet, di luar git). **Diubah:** `docs/catatan/teknis.md`, `docs/catatan/konten.md` (+ salinan Project), `content/episodes/ep-09.md`, `CLAUDE.md`, devlog ini. Di mini PC: `~/tes-live/`.
+
+**Berikutnya:** relay Gemini Live berprotokol xiaozhi di mini PC (firmware tidak diubah), plugin emas jadi function, lalu langkah 9.
+
+---
+
 ## 2026-12-06 — Konten: revisi 1 EP 08 (spek, 500 chat, ikon dilarang)
 
 **Hasil:** Raihan review draft dan ngerapihin sendiri placement footage, animasi error, dan timing chat emas. Claude Code menambal tiga bagian **langsung di draft editan Raihan** (`content/Footage/EP #8/_backup-draft/revisi_spek_ep8.py`):

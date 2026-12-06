@@ -37,7 +37,7 @@ docs/decisions/           ← ADR 0001–0011 (catatan keputusan; jangan edit is
 docs/sessions/            ← brief lintas proyek (plugin harga emas ⇄ Artharium) + kode rujukan Artharium
 docs/arsip/               ← dokumen lama, bukan acuan
 firmware/xiaozhi-esp32/   ← submodule fork RaihanAlfarij/xiaozhi-esp32, branch kerja `speaker-ai`
-server/                   ← compose, Dockerfile, config contoh TANPA API key, plugin get_gold_price, layanan harga-emas, tes Gemini Live tes-live/ (lihat server/README.md)
+server/                   ← compose, Dockerfile, config contoh TANPA API key, plugin get_gold_price, layanan harga-emas, tes Gemini Live tes-live/, relay Gemini Live relay/ (lihat server/README.md)
 hardware/                 ← skema, casing, foto (masih kosong)
 content/plan.md           ← rencana konten ringkas
 content/arsip/            ← rencana & naskah konten lama, bukan acuan
@@ -48,7 +48,7 @@ content/Footage/, content/Hasil/  ← media besar, di-ignore git
 
 ## Aturan keras
 
-- **API key & password tidak pernah masuk repo atau chat.** Tempatnya hanya `data/.config.yaml` di server (sudah di-ignore lewat `**/.config.yaml`).
+- **API key & password tidak pernah masuk repo atau chat.** Tempatnya hanya di mini PC: `data/.config.yaml` (di-ignore lewat `**/.config.yaml`) dan `relay.env` untuk relay Gemini Live (dibuat `server/relay/buat_relay_env.py` tanpa menampilkan isi, izin 600, di-ignore lewat `*.env`; sejak 6 Des 2026).
 - Backup firmware versi server resmi: `D:\esp-backup\xiaozhime-v2.6.0-hijason.bin` → pulihkan dengan `write-flash 0x0 <file>`.
 - Build firmware hanya bisa di laptop Raihan (server Espressif diblokir dari workspace Claude). Perintah build yang terbukti jalan ada di `docs/catatan/teknis.md`.
 - **Jangan pindahkan `content/Footage/EP #6`** — draft CapCut EP 6 menyimpan path absolut ke situ.

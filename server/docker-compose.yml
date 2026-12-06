@@ -8,6 +8,8 @@
 #     -> jalankan dengan: docker compose up -d --build
 #   - plugin buatan sendiri (plugins/) di-mount ke plugins_func/functions/ server
 #   - layanan tambahan harga-emas (folder harga-emas/): pembaca harga Antam/Galeri24 + database SQLite
+#   - layanan tambahan relay (folder relay/, 6 Des 2026): jembatan Gemini Live <-> protokol xiaozhi, port 3000
+#     -> nyalakan/perbarui relay saja: docker compose up -d --build relay
 # Di mini PC: ~/xiaozhi-server/docker-compose.yml, config di ~/xiaozhi-server/data/.config.yaml
 services:
   xiaozhi-esp32-server:
@@ -41,3 +43,50 @@ services:
     volumes:
       - ./harga-emas-data:/data   # database harga.db (riwayat harian)
     shm_size: "256m"      # Chromium butuh /dev/shm lebih dari bawaan Docker (64 MB)
+
+  relay:
+    # Gemini Live + Google Search, salinan 5ch4um1/xiaozhi-server-nodejs (MIT) + tambalan, lihat relay/README.md
+    build: ./relay
+    image: xiaozhi-relay-raihan:e60ce48-r1
+    container_name: xiaozhi-relay
+    restart: always
+    env_file:
+      - path: ./relay.env        # GEMINI_API_KEY, ADMIN_PASSWORD, CLIENT_AUTH_TOKEN. Rahasia: hanya di mini PC
+        required: false          # tanpa file ini relay tetap nyala, tapi Gemini & login dashboard mati
+    environment:
+      - TZ=Asia/Jakarta
+      - LLM_BACKEND=gemini
+      - GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
+      - GEMINI_VOICE=Achird
+      - GEMINI_GOOGLE_SEARCH=true
+      - GEMINI_API_VERSION=v1beta
+      - WEBSOCKET_URL_FOR_ALLOWED_DEVICE=auto   # ikut alamat OTA perangkat: WiFi rumah 192.168.18.79 atau hotspot 10.42.0.1
+      - TZ_OFFSET_MINUTES=420    # WIB, satuan menit (dibaca firmware)
+      - TZ_NAME=Asia/Jakarta
+      - LOG_LEVEL=info
+      # Setelan latensi (kosong = bawaan model), lihat relay/README.md. Ubah lalu: docker compose up -d relay
+      - GEMINI_THINKING_BUDGET=0      # 0 = thinking mati (model 2.5). Sejak putaran B uji latensi 6 Des
+      - GEMINI_VAD_SILENCE_MS=500     # bawaan server +-800. Putaran C 6 Des
+      - GEMINI_VAD_END_SENSITIVITY=HIGH  # HIGH / LOW. Putaran C 6 Des
+      - NOISE_GATE_RMS=               # kosong = mati; mis. 400 (derau -> hening digital sebelum ke Gemini)
+      - RELAY_VAD=on                  # on = relay yang menentukan selesai ngomong (GEMINI_VAD_* diabaikan). Putaran D 6 Des
+      - RELAY_VAD_MIN_RMS=600         # ambang minimum; ambang nyata = maks(ini, derau x RELAY_VAD_NOISE_MULT). 350 -> 600 (6 Des, suara kecil memicu giliran)
+      - RELAY_VAD_HANG_MS=700         # hening selama ini = selesai ngomong
+      - RELAY_VAD_MIN_SPEECH_MS=120   # 300 bikin "Ya"/"Ngga" terbuang (putaran F); bunyi disaring lewat RELAY_MUTE_NOISE
+      - RELAY_VAD_BARGEIN_MS=600      # syarat menyela saat AI sedang bicara
+      - RELAY_HALF_DUPLEX=on          # jaring pengaman: saat AI bicara + ekor, bunyi mic diabaikan (firmware sendiri tidak kirim mic saat bicara; menyela via wake word)
+      - RELAY_ECHO_TAIL_MS=800        # sisa suara di penyangga speaker + gaung setelah tts stop
+      - RELAY_VAD_BUSY_MS=400         # saat menunggu jawaban, bunyi < ini tidak membatalkan jawaban (perbaikan utama uji speaker 6 Des)
+      - RELAY_VAD_NOISE_MULT=2.5      # ambang = maks(min, derau x ini); derau speaker di ruang ber-AC +-350
+      - RELAY_MUTE_NOISE=on           # transkrip cuma bunyi (<noise>, うん, hmm) -> jawaban tidak diputar
+      - RELAY_MUTE_MAX_MS=1200        # ... tapi hanya kalau ucapannya pendek (batuk); ucapan panjang tetap diputar
+      - RELAY_IDLE_CLOSE_S=120        # diam 2 menit -> sambungan ditutup, speaker siaga (Gemini Live maks +-10 menit/sambungan)
+      - RELAY_BUILTIN_TOOLS=off       # tool bawaan relay lewat suara (sempat terpanggil oleh batuk)
+      - TTS_STOP_DELAY_MS=300         # jeda suara terakhir -> tts stop (perangkat kembali mendengar)
+    ports:
+      - "3000:3000"       # dashboard + OTA + WebSocket relay: http://10.42.0.1:3000/
+    volumes:
+      - relay-data:/app/data      # devices.json & mcp_devices.json (perangkat yang sudah disetujui)
+
+volumes:
+  relay-data:

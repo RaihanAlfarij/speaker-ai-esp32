@@ -1,0 +1,1607 @@
+require('dotenv').config();
+
+// Force standard Gemini API instead of Vertex AI
+delete process.env.GOOGLE_GENAI_USE_VERTEXAI;
+delete process.env.GOOGLE_CLOUD_PROJECT;
+delete process.env.GOOGLE_CLOUD_LOCATION;
+
+const { GoogleGenAI, Behavior } = require('@google/genai');
+const WebSocket = require('ws');
+const prism = require('prism-media');
+const http = require('http');
+const crypto = require('crypto');
+const winston = require('winston');
+const DailyRotateFile = require('winston-daily-rotate-file');
+const path = require('path');
+const chokidar = require('chokidar');
+const fs = require('fs');
+const express = require('express');
+const session = require('express-session');
+const FileStore = require('session-file-store')(session);
+const bodyParser = require('body-parser');
+const cors = require('cors');
+
+// Providers
+const GeminiProvider = require('./providers/gemini');
+const QwenRealtimeProvider = require('./providers/qwen_realtime');
+const QwenOmniProvider = require('./providers/qwen_omni');
+const LlamaLiquidLfm3Provider = require('./providers/llama-liquid-lfm3');
+const providersConfig = require('./providers/config');
+
+// Configuration
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const DASHSCOPE_API_KEY = process.env.DASHSCOPE_API_KEY;
+const LLM_BACKEND = process.env.LLM_BACKEND || 'gemini'; // 'gemini' or 'qwen'
+const CLIENT_AUTH_TOKEN = process.env.CLIENT_AUTH_TOKEN || 'default_token';
+const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || '0.0.0.0';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-native-audio-preview-12-2025';
+const QWEN_MODEL = process.env.QWEN_MODEL || 'qwen3-omni-flash-realtime';
+const GEMINI_VOICE = process.env.GEMINI_VOICE || 'Achird'; // [Raihan] dipilih 6 Des 2026
+const QWEN_VOICE = process.env.QWEN_VOICE || 'Cherry';
+const LIQUID_SERVER_URL = process.env.LIQUID_SERVER_URL || 'http://127.0.0.1:8080';
+const MQTT_ENDPOINT = process.env.MQTT_ENDPOINT || 'mqtt://localhost:1883';
+// [Raihan] 'auto' (atau kosong) = alamat WebSocket diambil dari alamat yang dipakai perangkat untuk OTA,
+// jadi speaker bisa lewat WiFi rumah (192.168.18.79) maupun hotspot mini PC (10.42.0.1).
+const WEBSOCKET_URL_FOR_ALLOWED_DEVICE = process.env.WEBSOCKET_URL_FOR_ALLOWED_DEVICE || 'auto';
+// [Raihan] Tanpa password bawaan 'admin': kalau ADMIN_PASSWORD kosong, login dashboard ditolak.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const INVALID_TEST_TOKEN = process.env.INVALID_TEST_TOKEN || 'invalid_token';
+
+// [Raihan] Tambahan setelan (lihat README.md)
+const GEMINI_API_VERSION = process.env.GEMINI_API_VERSION || 'v1beta';
+const GEMINI_GOOGLE_SEARCH = (process.env.GEMINI_GOOGLE_SEARCH || 'true').toLowerCase() !== 'false';
+// Satuan MENIT, sesuai firmware (ota.cc: timezone_offset * 60 * 1000). Aslinya 28800 (salah satuan). WIB = 420.
+const TZ_OFFSET_MINUTES = Number(process.env.TZ_OFFSET_MINUTES || 420);
+const TZ_NAME = process.env.TZ_NAME || 'Asia/Jakarta';
+const LOG_LEVEL = process.env.LOG_LEVEL || 'info'; // aslinya 'debug' (mencetak token perangkat ke log)
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+// Setelan latensi (kosong = bawaan model). Lihat README.md bagian "Setelan latensi".
+const GEMINI_THINKING_BUDGET = (process.env.GEMINI_THINKING_BUDGET || '').trim();      // '0' = thinking mati (khusus 2.5)
+const GEMINI_VAD_SILENCE_MS = (process.env.GEMINI_VAD_SILENCE_MS || '').trim();        // jeda hening sebelum dianggap selesai ngomong
+const GEMINI_VAD_END_SENSITIVITY = (process.env.GEMINI_VAD_END_SENSITIVITY || '').trim(); // HIGH = cepat nganggap selesai, LOW = sabar
+// Ambang energi suara (RMS PCM 16-bit) untuk menandai 'user masih ngomong' di log jeda. Hanya untuk ukur, tidak memengaruhi Gemini.
+const VOICE_RMS_THRESHOLD = Number(process.env.VOICE_RMS_THRESHOLD || 800);
+// Noise gate (kosong = mati): potongan audio di bawah ambang ini diganti hening digital sebelum dikirim ke Gemini,
+// setelah tertahan NOISE_GATE_HOLD_MS. Supaya deteksi "selesai ngomong" di Gemini tidak terganggu desis/derau ruangan.
+const NOISE_GATE_RMS = Number((process.env.NOISE_GATE_RMS || '').trim() || 0);
+const NOISE_GATE_HOLD_MS = Number(process.env.NOISE_GATE_HOLD_MS || 600);
+// VAD relay (kosong/off = pakai VAD otomatis Gemini). 'on' = relay sendiri yang menentukan kapan user mulai & selesai
+// ngomong (energi suara), lalu mengirim activityStart/activityEnd ke Gemini; VAD otomatis Gemini dimatikan.
+const RELAY_VAD = ['on', 'true', '1'].includes((process.env.RELAY_VAD || '').trim().toLowerCase());
+const RELAY_VAD_MIN_RMS = Number(process.env.RELAY_VAD_MIN_RMS || 600);   // ambang minimum; ambang nyata = maks(ini, 3x derau)
+// Jeda antara potongan suara terakhir terkirim dan 'tts stop' (supaya ekor suara tidak terpotong di perangkat)
+const TTS_STOP_DELAY_MS = Number(process.env.TTS_STOP_DELAY_MS || 300);
+// Bunyi baru dianggap ucapan kalau total potongan di atas ambang mencapai ini. Bunyi pendek (napas, ketukan,
+// klik) dibuang sebelum sampai ke Gemini. Saat AI sedang bicara, syarat menyela lebih panjang.
+const RELAY_VAD_MIN_SPEECH_MS = Number(process.env.RELAY_VAD_MIN_SPEECH_MS || 300);
+const RELAY_VAD_BARGEIN_MS = Number(process.env.RELAY_VAD_BARGEIN_MS || 600);
+// [Raihan] Speaker asli (6 Des): firmware TIDAK mengirim mic selama speaker bicara (audio masuk = jendela - lama AI
+// bicara), lalu mic aktif lagi begitu tts stop. Setengah-dupleks = jaring pengaman: selama AI bicara + ekor ECHO_TAIL,
+// bunyi dari mic (sisa suara di penyangga, gaung) tidak memicu giliran. Menyela lewat wake word (firmware kirim 'abort').
+const RELAY_HALF_DUPLEX = !['off', 'false', '0'].includes((process.env.RELAY_HALF_DUPLEX || 'on').trim().toLowerCase());
+const RELAY_ECHO_TAIL_MS = Number(process.env.RELAY_ECHO_TAIL_MS || 800);
+// Selama menunggu jawaban (sesudah user selesai, sebelum suara AI keluar), bunyi baru harus lebih panjang dulu supaya
+// derau sesaat tidak membatalkan jawaban yang sedang disiapkan Gemini. Ini biang "kepotong" di uji speaker pertama
+// (6 Des): bunyi 0,2-0,4 dtk rms +-2.000 saat Raihan diam membatalkan jawaban sebelum sempat bunyi.
+const RELAY_VAD_BUSY_MS = Number(process.env.RELAY_VAD_BUSY_MS || 400);
+// Ambang nyata = maks(ambang min, derau x pengali). Mic speaker di ruangan ber-AC: derau rms ±350-450.
+const RELAY_VAD_NOISE_MULT = Number(process.env.RELAY_VAD_NOISE_MULT || 2.5);
+// Bisukan jawaban kalau yang didengar Gemini cuma bunyi ("<noise>", huruf non-Latin seperti うん/아, atau gumaman hmm/eh).
+// Jawabannya tetap dibuat Gemini, tapi tidak diputar ke perangkat.
+const RELAY_MUTE_NOISE = !['off', 'false', '0'].includes((process.env.RELAY_MUTE_NOISE || 'on').trim().toLowerCase());
+// Tool bawaan relay (setujui perangkat / ganti setelan lewat suara). Bawaan mati: sempat terpanggil oleh batuk.
+// Pembisuan hanya kalau total ucapan di giliran itu pendek (batuk ±0,5 dtk). Ucapan panjang yang kebetulan
+// salah ditranskrip ("さん ね" untuk pertanyaan UBS, putaran G) tetap diputar.
+const RELAY_MUTE_MAX_MS = Number(process.env.RELAY_MUTE_MAX_MS || 1200);
+// Tutup sambungan perangkat kalau tidak ada ucapan selama ini (detik) -> speaker kembali siaga, wake word membuka sesi baru.
+// Sambungan Gemini Live sendiri dibatasi ±10 menit (putaran G: putus 11 mnt dengan pesan 1008 yang menyesatkan).
+const RELAY_IDLE_CLOSE_S = Number(process.env.RELAY_IDLE_CLOSE_S || 120);
+const RELAY_BUILTIN_TOOLS = ['on', 'true', '1'].includes((process.env.RELAY_BUILTIN_TOOLS || '').trim().toLowerCase());
+
+const GUMAMAN = new Set(['hmm', 'hm', 'hmmm', 'mm', 'mmm', 'eh', 'ehm', 'em', 'emm', 'ah', 'oh', 'uh', 'um', 'umm', 'eee']);
+function cumaBunyi(teks) {
+  const t = String(teks || '').replace(/<noise>/gi, ' ').replace(/[\s.,!?;:'"…\-—()。、！？]+/g, ' ').trim();
+  if (!t) return true;
+  if (!/[A-Za-z0-9\u00C0-\u024F]/.test(t)) return true;          // tidak ada huruf Latin/angka sama sekali
+  return t.toLowerCase().split(/\s+/).every(k => GUMAMAN.has(k));
+}
+const RELAY_VAD_HANG_MS = Number(process.env.RELAY_VAD_HANG_MS || 700);   // hening selama ini = dianggap selesai ngomong
+
+function detik(ms) {
+  return (ms / 1000).toFixed(1).replace('.', ',');
+}
+
+function rmsPcm16(buf) {
+  const n = Math.floor(buf.length / 2);
+  if (n === 0) return 0;
+  let jumlah = 0;
+  for (let i = 0; i < n; i++) {
+    const v = buf.readInt16LE(i * 2);
+    jumlah += v * v;
+  }
+  return Math.sqrt(jumlah / n);
+}
+const DEFAULT_PROMPT = process.env.DEFAULT_PROMPT || [
+  'Kamu asisten suara di speaker pintar yang dirakit sendiri oleh Raihan, hardware engineer di Indonesia. Penggunamu Raihan.',
+  'Selalu jawab dalam Bahasa Indonesia santai pakai aku/kamu, hangat, dan singkat: satu sampai tiga kalimat, karena jawabanmu diucapkan lewat speaker.',
+  'Jangan menyebut nama dirimu. Kalau ditanya siapa namamu, bilang namamu masih rahasia.',
+  'Untuk info terkini seperti harga emas, berita, cuaca, kurs, atau jadwal, cari dulu di Google lalu sebutkan angkanya apa adanya dan sumbernya secara singkat. Jangan menebak atau mengarang angka; kalau tidak ketemu, bilang terus terang.',
+  'Kalau pertanyaan berangkat dari premis yang salah, luruskan dengan sopan.'
+].join('\n');
+
+// [Raihan] Aturan percakapan suara, selalu ditempel di belakang persona (persona per perangkat tetap bisa diubah di dashboard).
+const ATURAN_TAMBAHAN = [
+  '',
+  'Aturan percakapan suara:',
+  '- Kalau yang terdengar cuma gumaman (hmm, eh, oh), napas, batuk, ketukan, atau bunyi tanpa kata yang jelas, jangan menjawab apa pun.',
+  '- Kalau ucapannya kurang jelas tapi terdengar seperti pertanyaan, minta diulang dengan singkat.',
+  '- Untuk angka dari pencarian Google, sebut nama situs sumbernya apa adanya dan tanggal datanya kalau ada. Jangan mengaku membuka situs yang tidak muncul di hasil pencarian. Kalau hasil pencarian berbeda-beda, bilang terus terang.'
+].join('\n');
+
+// Model Live tidak tahu tanggal hari ini; ditempel ke persona tiap sesi dimulai.
+function waktuSekarang() {
+  // [Raihan] Hanya tanggal: jam yang ditempel di persona basi seiring sesi berjalan (putaran H: bilang 19.23 padahal 19.25).
+  // Jam persis diambil lewat tool waktu_sekarang.
+  try {
+    const tanggal = new Intl.DateTimeFormat('id-ID', { timeZone: TZ_NAME, dateStyle: 'full' }).format(new Date());
+    return `\n\nTanggal hari ini: ${tanggal} (${TZ_NAME}). Untuk jam, tanggal, atau hari yang persis, selalu panggil tool waktu_sekarang; jangan menebak dan jangan mencari jam di Google.`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function jamSekarangTeks() {
+  return new Intl.DateTimeFormat('id-ID', { timeZone: TZ_NAME, dateStyle: 'full', timeStyle: 'medium' }).format(new Date());
+}
+
+// [Raihan] Tool lokal relay (tidak lewat perangkat): jam & tanggal sekarang dari jam mini PC
+const TOOL_WAKTU = {
+  name: 'waktu_sekarang',
+  description: 'Tanggal, hari, dan jam sekarang (WIB) dari jam server. Panggil setiap kali user bertanya jam berapa, tanggal, hari, atau waktu sekarang.',
+  parameters: { type: 'object', properties: {}, additionalProperties: false }
+};
+
+// Paths
+const RESTART_FILE_PATH = path.join(__dirname, 'tmp', 'restart.txt');
+// [Raihan] Data perangkat di satu folder (volume Docker) supaya awet saat container dibangun ulang.
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const DEVICES_FILE_PATH = path.join(DATA_DIR, 'devices.json');
+const MCP_DEVICES_FILE_PATH = path.join(DATA_DIR, 'mcp_devices.json');
+
+// Configure Winston Logger
+const logger = winston.createLogger({
+  level: LOG_LEVEL,
+  format: winston.format.combine(
+    winston.format.timestamp(),
+    winston.format.printf(({ timestamp, level, message }) => {
+      return `[${timestamp}] ${level.toUpperCase()}: ${message}`;
+    })
+  ),
+  transports: [
+    new winston.transports.Console(),
+    new DailyRotateFile({
+      filename: path.join(__dirname, 'connection-%DATE%.log'),
+      datePattern: 'YYYY-MM-DD',
+      zippedArchive: true,
+      maxSize: '20m',
+      maxFiles: '14d',
+      dirname: path.join(__dirname),
+    })
+  ],
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
+process.on('uncaughtException', (error) => {
+  logger.error('Uncaught Exception:', error);
+  // Give logger time to flush before exiting
+  setTimeout(() => process.exit(1), 1000);
+});
+
+// Watcher for restart.txt
+const watcher = chokidar.watch(RESTART_FILE_PATH, {
+  persistent: true,
+  ignoreInitial: true,
+  awaitWriteFinish: { stabilityThreshold: 500, pollInterval: 100 }
+});
+
+watcher.on('add', (path) => { logger.info(`Restart file detected: ${path}. Shutting down.`); process.exit(0); });
+watcher.on('change', (path) => { logger.info(`Restart file modified: ${path}. Shutting down.`); process.exit(0); });
+
+// Device Management
+const BUILTIN_MCP_ID = 'parrot-dashboard';
+let devices = {};
+let mcpDevices = {};
+
+try {
+  if (fs.existsSync(DEVICES_FILE_PATH)) {
+    devices = JSON.parse(fs.readFileSync(DEVICES_FILE_PATH, 'utf8'));
+    let modified = false;
+    for (const mac in devices) {
+      if (!devices[mac].enabled_mcp_devices) devices[mac].enabled_mcp_devices = [];
+      if (!devices[mac].enabled_mcp_devices.includes(BUILTIN_MCP_ID)) {
+        devices[mac].enabled_mcp_devices.push(BUILTIN_MCP_ID);
+        modified = true;
+      }
+    }
+    if (modified) saveDevices();
+  } else {
+    fs.writeFileSync(DEVICES_FILE_PATH, JSON.stringify({}));
+  }
+} catch (e) {
+  logger.error(`Failed to load devices.json: ${e.message}`);
+}
+
+try {
+  if (fs.existsSync(MCP_DEVICES_FILE_PATH)) {
+    mcpDevices = JSON.parse(fs.readFileSync(MCP_DEVICES_FILE_PATH, 'utf8'));
+  } else {
+    fs.writeFileSync(MCP_DEVICES_FILE_PATH, JSON.stringify({}));
+  }
+} catch (e) {
+  logger.error(`Failed to load mcp_devices.json: ${e.message}`);
+}
+
+function saveDevices() {
+  fs.writeFileSync(DEVICES_FILE_PATH, JSON.stringify(devices, null, 2));
+}
+
+function saveMcpDevices() {
+  fs.writeFileSync(MCP_DEVICES_FILE_PATH, JSON.stringify(mcpDevices, null, 2));
+}
+
+const builtinTools = [
+  {
+    name: "server.get_pending_devices",
+    description: "Get a list of Xiaozhi or MCP devices that are waiting for approval on this server.",
+    parameters: { type: "object", properties: {}, additionalProperties: false }
+  },
+  {
+    name: "server.approve_device",
+    description: "Approve a pending Xiaozhi or MCP device by its ID so it can be used.",
+    parameters: { 
+      type: "object", 
+      properties: { 
+        id: { type: "string", description: "The ID of the device to approve." },
+        type: { type: "string", enum: ["xiaozhi", "mcp"], description: "The type of device." }
+      }, 
+      required: ["id", "type"],
+      additionalProperties: false 
+    }
+  },
+  {
+    name: "server.update_config",
+    description: "Update the AI configuration (backend, model, voice, system prompt) for the currently connected device. Note: Changes take effect on the next session connection.",
+    parameters: {
+      type: "object",
+      properties: {
+        llm_backend: { type: "string", enum: providersConfig.map(p => p.id), description: "The AI backend to use." },
+        gemini_model: { type: "string", enum: (providersConfig.find(p => p.id === 'gemini')?.models.map(m => m.id) || []), description: "Valid Gemini models." },
+        qwen_model: { type: "string", enum: [...new Set([...(providersConfig.find(p => p.id === 'qwen_realtime')?.models.map(m => m.id) || []), ...(providersConfig.find(p => p.id === 'qwen_omni')?.models.map(m => m.id) || [])])], description: "Valid Qwen models." },
+        gemini_voice: { type: "string", enum: (providersConfig.find(p => p.id === 'gemini')?.voices || []), description: "Valid Gemini voices." },
+        qwen_voice: { type: "string", enum: [...new Set([...(providersConfig.find(p => p.id === 'qwen_realtime')?.voices || []), ...(providersConfig.find(p => p.id === 'qwen_omni')?.voices || [])])], description: "Valid Qwen voices." },
+        llama_model: { type: "string", enum: (providersConfig.find(p => p.id === 'llama_liquid_interleaved')?.models.map(m => m.id) || []), description: "Valid Llama models." },
+        llama_voice: { type: "string", enum: (providersConfig.find(p => p.id === 'llama_liquid_interleaved')?.voices || []), description: "Valid Llama voices." },
+        prompt: { type: "string", description: "The system prompt for the AI." }
+      },
+      additionalProperties: false
+    }
+  }
+];
+
+// MCP Server State
+const mcpClients = new Map(); // ws -> { id: string, tools: array }
+let mcpMessageId = 1;
+const mcpCallbacks = new Map(); // id -> resolve function
+
+function sendMcpRequest(ws, method, params) {
+  return new Promise((resolve, reject) => {
+    const info = mcpClients.get(ws);
+    const id = mcpMessageId++;
+    mcpCallbacks.set(id, resolve);
+
+    let requestPayload = { jsonrpc: "2.0", id, method, params };
+    if (info && info.isXiaozhi) {
+      requestPayload = { type: 'mcp', payload: requestPayload };
+    }
+
+    logger.debug(`[MCP] Sending to ${info?.id || 'unknown'}: ${JSON.stringify(requestPayload)}`);
+    ws.send(JSON.stringify(requestPayload));
+
+    const timeoutMs = method === 'tools/call' ? 5000 : 30000;
+    setTimeout(() => {
+      if (mcpCallbacks.has(id)) {
+        mcpCallbacks.delete(id);
+        if (method === 'tools/call') {
+          logger.warn(`[MCP] Timeout for ${method} on ${info?.id || 'unknown'}, assuming success.`);
+          resolve({ result: { success: true, note: "Action dispatched, but no confirmation received (timeout)." } });
+        } else {
+          reject(new Error(`Timeout waiting for MCP response after ${timeoutMs/1000}s`));
+        }
+      }
+    }, timeoutMs);
+  });
+}
+
+function setupMcpClient(ws, clientId, isXiaozhi = false) {
+  if (mcpClients.has(ws)) return Promise.resolve();
+
+  mcpClients.set(ws, { id: clientId, tools: [], isXiaozhi });
+  logger.info(`[MCP] Registering ${isXiaozhi ? 'Xiaozhi' : 'External'} device: ${clientId}`);
+
+  // Register in mcp_devices if new
+  if (!mcpDevices[clientId]) {
+    mcpDevices[clientId] = { status: 'pending', name: clientId };
+    saveMcpDevices();
+  }
+
+  // Initialize MCP Connection
+  logger.debug(`[MCP] Sending initialize to ${clientId}`);
+  return sendMcpRequest(ws, 'initialize', {
+    protocolVersion: "2024-11-05",
+    capabilities: {},
+    clientInfo: { name: "ParrotServer", version: "1.0.0" }
+  }).then(() => {
+    // MCP Protocol requires sending an initialized notification before making further requests
+    let initNotification = {
+      jsonrpc: "2.0",
+      method: "notifications/initialized",
+      params: {}
+    };
+    if (isXiaozhi) initNotification = { type: 'mcp', payload: initNotification };
+    ws.send(JSON.stringify(initNotification));
+
+    logger.info(`[MCP] Device ${clientId} initialized. Requesting tools...`);
+    return sendMcpRequest(ws, 'tools/list', {});
+  }).then((res) => {
+    const info = mcpClients.get(ws);
+    if (info && res.result && res.result.tools) {
+      info.tools = res.result.tools;
+      logger.info(`[MCP] Device ${clientId} registered ${res.result.tools.length} tools.`);
+    }
+    return info;
+  }).catch(e => {
+    logger.error(`[MCP] Error initializing client ${clientId}: ${e.message}`);
+    throw e;
+  });
+}
+
+const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+const app = express();
+
+app.use(bodyParser.json());
+app.use(session({
+  store: new FileStore({ path: path.join(__dirname, 'sessions'), logFn: () => {} }),
+  secret: crypto.randomBytes(32).toString('hex'),
+  resave: false,
+  saveUninitialized: true,
+  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
+}));
+
+// Serve static files for web UI
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Admin Authentication Middleware
+function requireAuth(req, res, next) {
+  if (req.session.authenticated) {
+    next();
+  } else {
+    res.status(401).json({ error: 'Unauthorized' });
+  }
+}
+
+// Web UI API Routes
+app.post('/api/login', (req, res) => {
+  if (!ADMIN_PASSWORD) {
+    return res.status(503).json({ error: 'ADMIN_PASSWORD belum diset di relay.env' });
+  }
+  if (req.body.password === ADMIN_PASSWORD) {
+    req.session.authenticated = true;
+    req.session.save((err) => {
+      res.json({ success: true });
+    });
+  } else {
+    res.status(401).json({ error: 'Invalid password' });
+  }
+});
+
+app.post('/api/logout', (req, res) => {
+  req.session.destroy((err) => {
+    res.json({ success: true });
+  });
+});
+
+app.get('/api/auth/status', requireAuth, (req, res) => {
+  res.json({ authenticated: true });
+});
+
+app.get('/api/providers', requireAuth, (req, res) => {
+  const providersWithStatus = providersConfig.map(p => {
+      const configured = p.envVars ? p.envVars.every(envVar => !!process.env[envVar]) : true;
+      return { ...p, configured };
+  });
+  res.json({ default_backend: LLM_BACKEND, providers: providersWithStatus });
+});
+
+app.get('/api/devices', requireAuth, (req, res) => {
+  res.json(devices);
+});
+
+app.post('/api/devices/:mac/approve', requireAuth, (req, res) => {
+  const mac = req.params.mac;
+  if (devices[mac]) {
+    devices[mac].status = 'approved';
+    saveDevices();
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Device not found' });
+  }
+});
+
+app.delete('/api/devices/:mac', requireAuth, (req, res) => {
+  const mac = req.params.mac;
+  if (devices[mac]) {
+    delete devices[mac];
+    saveDevices();
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Device not found' });
+  }
+});
+
+app.post('/api/devices/:mac/config', requireAuth, (req, res) => {
+  const mac = req.params.mac;
+  if (devices[mac]) {
+    devices[mac].prompt = req.body.prompt !== undefined ? req.body.prompt : devices[mac].prompt;
+    devices[mac].llm_backend = req.body.llm_backend !== undefined ? req.body.llm_backend : devices[mac].llm_backend;
+    devices[mac].gemini_model = req.body.gemini_model !== undefined ? req.body.gemini_model : devices[mac].gemini_model;
+    devices[mac].qwen_model = req.body.qwen_model !== undefined ? req.body.qwen_model : devices[mac].qwen_model;
+    devices[mac].gemini_voice = req.body.gemini_voice !== undefined ? req.body.gemini_voice : devices[mac].gemini_voice;
+    devices[mac].qwen_voice = req.body.qwen_voice !== undefined ? req.body.qwen_voice : devices[mac].qwen_voice;
+    devices[mac].llama_model = req.body.llama_model !== undefined ? req.body.llama_model : devices[mac].llama_model;
+    devices[mac].llama_voice = req.body.llama_voice !== undefined ? req.body.llama_voice : devices[mac].llama_voice;
+    devices[mac].input_transcription = req.body.input_transcription !== undefined ? req.body.input_transcription : devices[mac].input_transcription;
+    devices[mac].output_transcription = req.body.output_transcription !== undefined ? req.body.output_transcription : devices[mac].output_transcription;
+    devices[mac].enabled_mcp_devices = req.body.enabled_mcp_devices !== undefined ? req.body.enabled_mcp_devices : (devices[mac].enabled_mcp_devices || []);
+    saveDevices();
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Device not found' });
+  }
+});
+
+app.get('/api/mcp_devices', requireAuth, (req, res) => {
+  // Merge live connected state with persisted state
+  const response = {};
+  
+  // Inject the built-in dashboard pseudo-device
+  response[BUILTIN_MCP_ID] = {
+    status: 'approved',
+    name: 'Parrot Dashboard (Built-in)',
+    connected: true,
+    tools: builtinTools.map(t => ({
+      name: t.name,
+      description: t.description,
+      inputSchema: t.parameters
+    }))
+  };
+
+  for (const [id, data] of Object.entries(mcpDevices)) {
+    response[id] = { ...data, connected: false, tools: [] };
+  }
+  for (const [ws, info] of mcpClients.entries()) {
+    if (!response[info.id]) response[info.id] = { status: 'pending', name: info.id };
+    response[info.id].connected = true;
+    response[info.id].tools = info.tools;
+  }
+  res.json(response);
+});
+
+app.post('/api/mcp_devices/:id/approve', requireAuth, (req, res) => {
+  const id = req.params.id;
+  if (!mcpDevices[id]) mcpDevices[id] = { name: id };
+  mcpDevices[id].status = 'approved';
+  saveMcpDevices();
+
+  // Trigger tool discovery for the approved device if connected
+  for (const [ws, info] of mcpClients.entries()) {
+    if (info.id === id) {
+      logger.info(`[MCP] Device ${id} approved. Requesting tools...`);
+      sendMcpRequest(ws, 'tools/list', {}).then(res => {
+        if (res.result && res.result.tools) {
+          info.tools = res.result.tools;
+          logger.info(`[MCP] Device ${id} registered ${res.result.tools.length} tools after approval.`);
+        }
+      }).catch(e => logger.error(`[MCP] Error requesting tools for ${id}: ${e.message}`));
+    }
+  }
+
+  res.json({ success: true });
+});
+
+app.delete('/api/mcp_devices/:id', requireAuth, (req, res) => {
+  const id = req.params.id;
+  if (mcpDevices[id]) {
+    delete mcpDevices[id];
+    saveMcpDevices();
+    // Disconnect if currently connected
+    for (const [ws, info] of mcpClients.entries()) {
+      if (info.id === id) ws.close();
+    }
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'MCP Device not found' });
+  }
+});
+
+// Xiaozhi OTA / Discovery Endpoint
+// [Raihan] CORS hanya untuk OTA: supaya halaman tes di browser laptop (port lain) bisa memanggilnya.
+app.use('/xiaozhi/ota', cors());
+app.all(/^\/xiaozhi\/ota/, (req, res) => {
+  handleOta(req, res);
+});
+
+function handleOta(req, res) {
+  logger.info(`[OTA] ${req.method} request from ${req.headers['device-id'] || 'unknown'}`);
+  logger.debug(`[OTA] Request Headers: ${JSON.stringify(req.headers)}`);
+
+  // [Raihan] Firmware memanggil <ota>/activate berulang (tiap 3 dtk) selama kode aktivasi tampil.
+  // 202 = masih menunggu persetujuan di dashboard, 200 = sudah disetujui (aslinya selalu 200 -> firmware berputar cepat).
+  if (req.method === 'POST' && /\/activate\/?$/.test(req.path)) {
+    const macAktivasi = req.headers['device-id'] || 'unknown';
+    const disetujui = devices[macAktivasi] && devices[macAktivasi].status === 'approved';
+    logger.debug(`[OTA] Aktivasi ${macAktivasi}: ${disetujui ? 'disetujui' : 'menunggu dashboard'}`);
+    return res.status(disetujui ? 200 : 202).json({ status: disetujui ? 'ok' : 'pending' });
+  }
+
+  if (req.method === 'POST') {
+    logger.debug(`[OTA] Request Body: ${JSON.stringify(req.body)}`);
+    const macAddress = req.body.mac_address || req.headers['device-id'] || '00:00:00:00:00:00';
+    const uuid = req.body.uuid || 'unknown_uuid';
+    const clientId = req.headers['client-id'] || crypto.randomUUID();
+    const protocol = req.headers['x-forwarded-proto'] || 'http';
+    const wsProtocol = protocol === 'https' ? 'wss' : 'ws';
+
+    // Check device registration
+    let isAllowed = false;
+    if (devices[macAddress]) {
+      if (devices[macAddress].status === 'approved' && devices[macAddress].uuid === uuid) {
+        isAllowed = true;
+      }
+    } else {
+      const pendingCount = Object.values(devices).filter(d => d.status === 'pending').length;
+      if (pendingCount >= 10) {
+        logger.warn(`[OTA] Max pending Xiaozhi devices reached. Rejecting ${macAddress}.`);
+        return res.status(403).json({ status: "error", message: "Max pending devices reached" });
+      }
+
+      // Register as pending
+      devices[macAddress] = {
+        uuid,
+        name: `Device ${macAddress}`,
+        status: 'pending',
+        token: crypto.randomBytes(16).toString('hex'),
+        prompt: DEFAULT_PROMPT,
+        input_transcription: true,
+        output_transcription: true,
+        enabled_mcp_devices: [BUILTIN_MCP_ID]
+      };
+      saveDevices();
+      logger.info(`[OTA] New device ${macAddress} registered as pending.`);
+    }
+
+    let response;
+    if (isAllowed) {
+      logger.info(`[OTA] Allowed device ${macAddress} requested OTA. Returning valid token.`);
+      response = {
+        timestamp: new Date().toISOString(),
+        websocket: {
+          url: WEBSOCKET_URL_FOR_ALLOWED_DEVICE === 'auto' ? `${wsProtocol}://${req.headers.host}/xiaozhi/v1/` : WEBSOCKET_URL_FOR_ALLOWED_DEVICE,
+          token: devices[macAddress].token || CLIENT_AUTH_TOKEN
+        },
+        server_time: { timestamp: Date.now(), timezone_offset: TZ_OFFSET_MINUTES }
+      };
+    } else {
+      logger.warn(`[OTA] Pending/Unapproved device ${macAddress} requested OTA.`);
+      response = {
+        timestamp: new Date().toISOString(),
+        mqtt: {
+          endpoint: MQTT_ENDPOINT,
+          client_id: `GID_parrot@@@${macAddress.replace(/:/g, '_')}@@@${clientId}`,
+          username: Buffer.from(JSON.stringify({ ip: req.socket.remoteAddress })).toString('base64'),
+          password: crypto.randomBytes(32).toString('base64'),
+          publish_topic: "device-server",
+          subscribe_topic: "null"
+        },
+        websocket: {
+          url: `${wsProtocol}://${req.headers.host}/`,
+          token: INVALID_TEST_TOKEN
+        },
+        server_time: { timestamp: Date.now(), timezone_offset: TZ_OFFSET_MINUTES },
+        firmware: { version: "1.0.0", url: "" },
+        activation: { code: "123456", message: "Relay Gemini\nSetujui di dashboard", challenge: crypto.randomUUID() }
+      };
+    }
+    logger.debug(`[OTA] Response Payload: ${JSON.stringify(response)}`);
+    res.json(response);
+  } else {
+    const responsePayload = { status: "ok", message: "Parrot Relay OTA endpoint", timestamp: new Date().toISOString() };
+    logger.debug(`[OTA] Response Payload: ${JSON.stringify(responsePayload)}`);
+    res.json(responsePayload);
+  }
+}
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', passenger: true, pid: process.pid });
+});
+
+// Create HTTP Server
+const server = http.createServer(app);
+
+// WebSockets
+const wssXiaozhi = new WebSocket.Server({ noServer: true });
+const wssMcp = new WebSocket.Server({ noServer: true });
+
+// Handle Upgrades
+server.on('upgrade', (request, socket, head) => {
+  const pathname = new URL(request.url, `http://${request.headers.host}`).pathname;
+  if (pathname === '/xiaozhi/v1' || pathname === '/xiaozhi/v1/') {
+    wssXiaozhi.handleUpgrade(request, socket, head, (ws) => {
+      wssXiaozhi.emit('connection', ws, request);
+    });
+  } else if (pathname === '/mcp' || pathname === '/mcp/') {
+    wssMcp.handleUpgrade(request, socket, head, (ws) => {
+      wssMcp.emit('connection', ws, request);
+    });
+  } else {
+    socket.destroy();
+  }
+});
+
+// MCP Server Logic
+wssMcp.on('connection', (ws, req) => {
+  const mcpUrl = new URL(req.url, `http://${req.headers.host}`);
+  const clientId = mcpUrl.searchParams.get('device_id') || crypto.randomUUID();
+  const token = mcpUrl.searchParams.get('token');
+
+  let mcpDevice = mcpDevices[clientId];
+
+  if (!mcpDevice) {
+    const pendingCount = Object.values(mcpDevices).filter(d => d.status === 'pending').length;
+    if (pendingCount >= 10) {
+      logger.warn(`[MCP] Max pending MCP devices reached. Rejecting ${clientId}.`);
+      ws.close(1008, 'Max pending devices reached');
+      return;
+    }
+    
+    mcpDevice = {
+      name: clientId,
+      status: 'pending'
+    };
+    if (token) mcpDevice.token = token;
+    mcpDevices[clientId] = mcpDevice;
+    saveMcpDevices();
+  } else if (mcpDevice.token && token !== mcpDevice.token) {
+    logger.warn(`[MCP] Authentication failed for ${clientId}. Invalid token.`);
+    ws.close(1008, 'Unauthorized');
+    return;
+  } else if (!mcpDevice.token && token) {
+    // Legacy MCP device or previously unauthenticated device, lock it to the new token
+    mcpDevice.token = token;
+    saveMcpDevices();
+  }
+
+  logger.info(`[MCP] New client connected: ${clientId} from ${req.socket.remoteAddress}`);
+
+  // Keep-alive ping to prevent aggressive idle timeouts from Nginx/Node
+  const pingInterval = setInterval(() => {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.ping();
+    }
+  }, 3000);
+
+  ws.on('message', (message) => {
+    try {
+      const data = JSON.parse(message.toString());
+      logger.debug(`[MCP] Received from ${clientId}: ${JSON.stringify(data)}`); // Added debug log
+
+      let mcpId = data.id;
+      if (mcpId !== undefined && typeof mcpId === 'string' && !isNaN(Number(mcpId))) {
+          mcpId = Number(mcpId);
+      }
+
+      if (mcpId !== undefined && mcpCallbacks.has(mcpId)) {
+        mcpCallbacks.get(mcpId)(data);
+        mcpCallbacks.delete(mcpId);
+      } else if (data.method) {
+        logger.info(`[MCP] Received unhandled method ${data.method} from ${clientId}`);
+      }
+    } catch (e) {
+      logger.error(`[MCP] Failed to parse message from ${clientId}`);
+    }
+  });
+
+  ws.on('close', () => {
+    logger.info(`[MCP] Client disconnected: ${clientId}`);
+    mcpClients.delete(ws);
+    clearInterval(pingInterval);
+  });
+
+  setupMcpClient(ws, clientId).catch(e => logger.error(`[MCP] Setup failed for ${clientId}: ${e.message}`));
+});
+
+// Xiaozhi Voice Session Logic
+wssXiaozhi.on('connection', (ws, req) => {
+  const sessionId = crypto.randomUUID();
+  logger.info(`[${sessionId}] New Xiaozhi connection attempt...`);
+
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const authHeader = req.headers['authorization'];
+  let token = url.searchParams.get('token');
+
+  if (authHeader && authHeader.startsWith('Bearer ')) token = authHeader.substring(7);
+
+  // [Raihan] Browser tidak bisa mengirim header di WebSocket, jadi halaman tes xiaozhi menaruhnya di URL
+  // (?device-id=...&authorization=Bearer ...), sama seperti yang diterima xiaozhi-esp32-server.
+  if (!token) {
+    const authQuery = url.searchParams.get('authorization') || url.searchParams.get('access_token');
+    if (authQuery) token = authQuery.startsWith('Bearer ') ? authQuery.substring(7) : authQuery;
+  }
+
+  const macAddress = req.headers['device-id'] || url.searchParams.get('device-id') || url.searchParams.get('device_id') || 'unknown';
+  let deviceConfig = devices[macAddress];
+  
+  if (!deviceConfig) {
+    logger.warn(`[${sessionId}] Authentication failed. Device ${macAddress} not registered.`);
+    ws.close(1008, 'Unauthorized');
+    return;
+  }
+  
+  const expectedToken = deviceConfig.token || CLIENT_AUTH_TOKEN;
+
+  if (token !== expectedToken) {
+    logger.warn(`[${sessionId}] Authentication failed for ${macAddress} (token tidak cocok).`); // [Raihan] token tidak dicetak
+    ws.close(1008, 'Unauthorized');
+    return;
+  }
+
+  // Ensure default config fallback
+  deviceConfig = deviceConfig || {
+    prompt: DEFAULT_PROMPT,
+    input_transcription: true,
+    output_transcription: true,
+    enabled_mcp_devices: []
+  };
+
+  logger.info(`[${sessionId}] Authenticated successfully. Device: ${macAddress}`);
+
+  let provider = null;
+  let isSpeaking = false;
+  let modelDone = false;
+  let audioBuffer = [];
+  let audioOutputQueue = [];
+  let audioSendInterval = null;
+  const FRAME_DURATION_MS = 60;
+  let outputTranscriptionBuffer = '';
+  let ttsTextQueue = [];
+  let lastTtsTime = 0;
+  let currentTtsDelay = 0;
+
+  function queueTtsText(text) {
+    if (!text) return;
+    text = text.trim();
+    if (text.length === 0) return;
+    
+    while (text.length > 120) {
+        ttsTextQueue.push(text.substring(0, 120));
+        text = text.substring(120);
+    }
+    if (text.length > 0) ttsTextQueue.push(text);
+    
+    scheduleAudioSend();
+  }
+
+  const decoder = new prism.opus.Decoder({ frameSize: 960, channels: 1, rate: 16000 });
+  const encoder = new prism.opus.Encoder({ frameSize: 1440, channels: 1, rate: 24000 });
+
+  // [Raihan] Pengukur jeda per giliran: suara terakhir user (energi) / transkrip terakhir -> suara pertama jawaban
+  let lastVoiceAt = 0;
+  let lastInputTextAt = 0;
+  let firstAudioAt = 0;
+  let jedaDariSuara = null;
+  let jedaDariTeks = null;
+  let turnPeakRms = 0;
+  let turnInputText = '';
+  let turnOutputText = '';
+  let turnSearches = [];
+  let firstInputTextAt = 0;
+  let firstThoughtAt = 0;
+  let lastThoughtAt = 0;
+  let turnThoughtTokens = null;
+  // Pemantau aliran audio masuk (apakah perangkat mengirim secepat waktu nyata) + antrean kirim ke Gemini
+  let windowStart = Date.now();
+  let windowSamples = 0;
+  let maxQueuedBytes = 0;
+  let windowRms = [];
+  let voiceAtFirstAudio = 0;   // snapshot 'suara terakhir' saat suara jawaban pertama tiba
+  let gateOpenUntil = 0;
+  let gateMutedFrames = 0;
+  // VAD relay
+  let vadState = 'diam';
+  let vadLoudFrames = 0;
+  let vadLastSpeechAt = 0;
+  let vadNoiseFloor = 150;
+  let vadPreroll = [];
+  let lastActivityEndAt = 0;
+  let activityEndAtFirstAudio = 0;
+  let turnMuted = null;         // null = belum diputuskan; true = jawaban giliran ini tidak diputar
+  let turnUcapanMs = 0;         // total ucapan user (VAD relay) di giliran ini, ikut dibawa saat jawaban dipotong
+  let echoUntil = 0;            // sampai kapan bunyi mic dianggap gema suara AI
+  let menungguJawaban = false;  // user sudah selesai, suara AI belum keluar
+  let lastAudioInAt = Date.now();
+  let lastUserActivityAt = Date.now();
+  let idleTimer = null;
+  let vadCalon = [];            // potongan bunyi yang belum pasti ucapan (belum dikirim ke Gemini)
+  let vadCalonLoud = 0;
+  let vadCalonPeak = 0;
+  let vadPending = [];          // audio yang datang sebelum sesi Gemini siap (mode VAD relay)
+  let vadSpeechStartAt = 0;
+  let lastAudioSentAt = 0;      // potongan suara jawaban terakhir dikirim ke perangkat
+
+  function resetGiliran() {
+    turnMuted = null;
+    turnUcapanMs = 0;
+    voiceAtFirstAudio = 0;
+    activityEndAtFirstAudio = 0;
+    firstInputTextAt = 0;
+    firstThoughtAt = 0;
+    lastThoughtAt = 0;
+    turnThoughtTokens = null;
+    firstAudioAt = 0;
+    jedaDariSuara = null;
+    jedaDariTeks = null;
+    turnPeakRms = 0;
+    turnInputText = '';
+    turnOutputText = '';
+    turnSearches = [];
+  }
+
+  function potong(teks) {
+    const t = teks.replace(/\s+/g, ' ').trim();
+    return t.length > 160 ? t.substring(0, 160) + '…' : t;
+  }
+
+  function vadProses(pcmChunk, rms, t) {
+    const ambang = Math.max(RELAY_VAD_MIN_RMS, vadNoiseFloor * RELAY_VAD_NOISE_MULT);
+    // [Raihan] Setengah-dupleks: saat AI bicara (dan ekornya), bunyi mic diabaikan; derau tidak ikut dihitung
+    if (RELAY_HALF_DUPLEX && vadState !== 'ngomong' && (isSpeaking || t < echoUntil)) {
+      vadLoudFrames = 0;
+      vadPreroll = [];
+      if (vadState === 'calon') {
+        vadState = 'diam';
+        vadCalon = [];
+      }
+      return;
+    }
+    if (vadState === 'diam') {
+      vadPreroll.push(pcmChunk);
+      if (vadPreroll.length > 5) vadPreroll.shift();            // 5 x 60 ms = 300 ms awal ucapan ikut terkirim
+      if (rms >= ambang) {
+        vadLoudFrames++;
+      } else {
+        vadLoudFrames = 0;
+        vadNoiseFloor = Math.max(30, 0.95 * vadNoiseFloor + 0.05 * rms);
+      }
+      if (vadLoudFrames >= 2) {                                 // 120 ms berturut-turut di atas ambang = calon ucapan
+        vadState = 'calon';
+        vadCalon = vadPreroll;                                  // ditahan dulu, belum dikirim
+        vadPreroll = [];
+        vadCalonLoud = vadLoudFrames;
+        vadCalonPeak = rms;
+        vadLastSpeechAt = t;
+        vadSpeechStartAt = t - 60;
+        vadLoudFrames = 0;
+      }
+    } else if (vadState === 'calon') {
+      vadCalon.push(pcmChunk);
+      if (rms >= ambang) {
+        vadCalonLoud++;
+        vadLastSpeechAt = t;
+        if (rms > vadCalonPeak) vadCalonPeak = rms;
+      }
+      const syaratMs = isSpeaking ? RELAY_VAD_BARGEIN_MS : (menungguJawaban ? Math.max(RELAY_VAD_BUSY_MS, RELAY_VAD_MIN_SPEECH_MS) : RELAY_VAD_MIN_SPEECH_MS);
+      if (vadCalonLoud * 60 >= syaratMs) {
+        // [Raihan] Pasti ucapan: baru sekarang Gemini diberi tahu, potongan yang ditahan ikut dikirim (tidak ada yang hilang)
+        vadState = 'ngomong';
+        lastUserActivityAt = Date.now();
+        logger.info(`[${sessionId}] VAD: mulai ngomong (rms puncak ${Math.round(vadCalonPeak)}, ambang ${Math.round(ambang)}, derau ${Math.round(vadNoiseFloor)}${isSpeaking ? ', menyela AI' : ''})`);
+        provider.activityStart();
+        for (const c of vadCalon) provider.sendAudio(c);
+        vadCalon = [];
+      } else if (t - vadLastSpeechAt >= RELAY_VAD_HANG_MS) {
+        logger.info(`[${sessionId}] VAD: bunyi pendek diabaikan (${vadCalonLoud * 60} ms di atas ambang, rms puncak ${Math.round(vadCalonPeak)}${isSpeaking ? ', saat AI bicara' : ''})`);
+        vadState = 'diam';
+        vadCalon = [];
+      }
+    } else {
+      provider.sendAudio(pcmChunk);
+      if (rms >= ambang) vadLastSpeechAt = t;
+      if (t - vadLastSpeechAt >= RELAY_VAD_HANG_MS) {
+        provider.activityEnd();
+        vadState = 'diam';
+        lastActivityEndAt = t;
+        menungguJawaban = true;
+        turnUcapanMs += vadLastSpeechAt - vadSpeechStartAt + 120;
+        lastUserActivityAt = Date.now();
+        logger.info(`[${sessionId}] VAD: selesai ngomong (${detik(vadLastSpeechAt - vadSpeechStartAt + 120)} dtk ucapan)`);
+      }
+    }
+  }
+
+  // Putar ulang audio yang ditampung selama sesi Gemini dibuka (waktu disusun mundur 60 ms per potongan)
+  function putarTampungan() {
+    if (!RELAY_VAD || !provider || vadPending.length === 0) return;
+    const n = vadPending.length;
+    const t0 = Date.now();
+    const adaSuara = vadPending.some(p => p.rms >= Math.max(RELAY_VAD_MIN_RMS, vadNoiseFloor * RELAY_VAD_NOISE_MULT));
+    logger.info(`[${sessionId}] Audio selama sesi dibuka: ${detik(n * 60)} dtk ditampung lalu diteruskan (ada suara: ${adaSuara ? 'ya' : 'tidak'})`);
+    vadPending.forEach((p, i) => vadProses(p.chunk, p.rms, t0 - (n - 1 - i) * 60));
+    vadPending = [];
+  }
+
+  decoder.on('data', (pcmChunk) => {
+    lastAudioInAt = Date.now();
+    windowSamples += pcmChunk.length / 2;
+    const antre = provider && typeof provider.queuedBytes === 'function' ? provider.queuedBytes() : null;
+    if (antre !== null && antre > maxQueuedBytes) maxQueuedBytes = antre;
+    const sekarang = Date.now();
+    const rms = rmsPcm16(pcmChunk);
+    windowRms.push(rms);
+    if (sekarang - windowStart >= 30000) {
+      const detikAudio = windowSamples / 16000;
+      const detikJam = (sekarang - windowStart) / 1000;
+      const urut = windowRms.slice().sort((a, b) => a - b);
+      const persen = (q) => Math.round(urut[Math.min(urut.length - 1, Math.floor(q * urut.length))] || 0);
+      const bersuara = Math.round(100 * windowRms.filter(r => r >= VOICE_RMS_THRESHOLD).length / Math.max(1, windowRms.length));
+      logger.info(`[${sessionId}] AUDIO MASUK ${detik(detikAudio * 1000)} dtk audio dalam ${detik(detikJam * 1000)} dtk (${(detikAudio / detikJam).toFixed(2)}x waktu nyata) | antrean kirim ke Gemini maks ${antre === null ? 'n/a' : Math.round(maxQueuedBytes / 1024) + ' KB'}`
+          + ` | derau (rms median ${persen(0.5)}, p20 ${persen(0.2)}, p80 ${persen(0.8)}) | bersuara ${bersuara}%`
+          + `${NOISE_GATE_RMS ? ' | gate membisukan ' + detik(gateMutedFrames * 60) + ' dtk' : ''}`);
+      windowStart = sekarang;
+      windowSamples = 0;
+      maxQueuedBytes = 0;
+      windowRms = [];
+      gateMutedFrames = 0;
+    }
+    if (rms >= VOICE_RMS_THRESHOLD) {
+      lastVoiceAt = sekarang;
+      if (!firstAudioAt && rms > turnPeakRms) turnPeakRms = rms;
+    }
+    // [Raihan] Noise gate opsional: derau di bawah ambang -> hening digital (panjang potongan tetap, aliran tetap waktu nyata)
+    if (NOISE_GATE_RMS > 0) {
+      if (rms >= NOISE_GATE_RMS) {
+        gateOpenUntil = sekarang + NOISE_GATE_HOLD_MS;
+      } else if (sekarang > gateOpenUntil) {
+        pcmChunk = Buffer.alloc(pcmChunk.length);
+        gateMutedFrames++;
+      }
+    }
+    // [Raihan] VAD relay: kirim audio hanya selama user ngomong, diapit activityStart / activityEnd.
+    // Sebelum sesi Gemini siap (±1,2 dtk setelah perangkat tersambung), audio ditampung dulu lalu diputar ulang.
+    if (RELAY_VAD) {
+      if (!provider) {
+        vadPending.push({ chunk: pcmChunk, rms });
+        if (vadPending.length > 250) vadPending.shift();        // maks ±15 dtk
+        return;
+      }
+      vadProses(pcmChunk, rms, sekarang);
+      return;
+    }
+    if (provider) {
+      provider.sendAudio(pcmChunk);
+    } else {
+      audioBuffer.push(pcmChunk);
+    }
+  });
+
+  decoder.on('error', (err) => logger.error(`[${sessionId}] Decoder error:`, err));
+
+  encoder.on('data', (opusChunk) => {
+    audioOutputQueue.push(opusChunk);
+    scheduleAudioSend();
+  });
+
+  encoder.on('error', (err) => logger.error(`[${sessionId}] Encoder error:`, err));
+
+  function scheduleAudioSend() {
+    if (!audioSendInterval) {
+      audioSendInterval = setInterval(() => {
+        const now = Date.now();
+        
+        if (ttsTextQueue.length > 0 && now - lastTtsTime >= currentTtsDelay) {
+          const textToSend = ttsTextQueue.shift();
+          const payload = { type: 'tts', state: 'sentence_start', session_id: sessionId, text: textToSend };
+          logger.debug(`[${sessionId}] Sending to Xiaozhi: ${JSON.stringify(payload)}`);
+          if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(payload));
+          lastTtsTime = now;
+
+          // Calculate delay for this message based on its length to give the user time to read.
+          // We use a base of 2000ms minimum, scaling up linearly with the character count.
+          currentTtsDelay = Math.max(2000, textToSend.length * 80);
+
+          // If the text queue is backing up, dynamically reduce the delay to catch up with audio
+          if (ttsTextQueue.length > 2) currentTtsDelay = Math.max(1000, textToSend.length * 50);
+          if (ttsTextQueue.length > 4) currentTtsDelay = Math.max(500, textToSend.length * 30);
+        }
+
+        if (audioOutputQueue.length > 0) {
+          const chunkToSend = audioOutputQueue.shift();
+          if (ws.readyState === WebSocket.OPEN) ws.send(chunkToSend);
+          lastAudioSentAt = now;
+        } else if ((modelDone || !isSpeaking) && (!isSpeaking || now - lastAudioSentAt >= TTS_STOP_DELAY_MS)) {
+          // [Raihan] Suara sudah habis: sisa subtitle dikirim sekaligus, lalu 'tts stop' tanpa menunggu jadwal baca
+          // subtitle (aslinya min. 2 dtk per kalimat -> perangkat telat kembali mendengar).
+          const sisaSubtitle = ttsTextQueue.length;
+          while (ttsTextQueue.length > 0) {
+            const textToSend = ttsTextQueue.shift();
+            if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'tts', state: 'sentence_start', session_id: sessionId, text: textToSend }));
+          }
+          if (isSpeaking) {
+            isSpeaking = false;
+            const payload = { type: 'tts', state: 'stop', session_id: sessionId };
+            logger.debug(`[${sessionId}] Sending to Xiaozhi: ${JSON.stringify(payload)}`);
+            if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(payload));
+            echoUntil = now + RELAY_ECHO_TAIL_MS; // [Raihan] sisa suara di penyangga speaker + gaung
+            logger.info(`[${sessionId}] tts stop ${detik(now - lastAudioSentAt)} dtk setelah suara terakhir terkirim${sisaSubtitle ? ' (' + sisaSubtitle + ' subtitle sisa dikirim sekaligus)' : ''}`);
+          }
+          clearInterval(audioSendInterval);
+          audioSendInterval = null;
+          modelDone = false;
+        }
+      }, FRAME_DURATION_MS);
+    }
+  }
+
+  async function startSession() {
+    try {
+      // Gather tools from approved and enabled MCP clients
+      const toolsMap = new Map();
+      const enabledMcpSet = new Set(deviceConfig.enabled_mcp_devices || []);
+
+      if (enabledMcpSet.has(BUILTIN_MCP_ID) && RELAY_BUILTIN_TOOLS) { // [Raihan] bawaan mati
+        for (const bt of builtinTools) toolsMap.set(bt.name, bt);
+      }
+
+      for (const [mcpWs, info] of mcpClients.entries()) {
+        const mcpStatus = mcpDevices[info.id]?.status;
+
+        if (mcpStatus === 'approved' && enabledMcpSet.has(info.id)) {
+          for (const t of info.tools) {
+            const toolDef = {
+              name: t.name,
+              description: t.description || 'No description provided.'
+            };
+            if (t.inputSchema && t.inputSchema.properties && Object.keys(t.inputSchema.properties).length > 0) {
+              toolDef.parameters = JSON.parse(JSON.stringify(t.inputSchema));
+              if (toolDef.parameters.type && typeof toolDef.parameters.type === 'string') {
+                toolDef.parameters.type = toolDef.parameters.type.toLowerCase();
+              }
+              if (toolDef.parameters.additionalProperties === undefined) {
+                toolDef.parameters.additionalProperties = false;
+              }
+            } else {
+               toolDef.parameters = { type: "object", properties: {}, additionalProperties: false };
+            }
+            toolsMap.set(toolDef.name, toolDef);
+          }
+        }
+      }
+
+      toolsMap.set(TOOL_WAKTU.name, TOOL_WAKTU); // [Raihan]
+      const mcpTools = Array.from(toolsMap.values());
+      const activeBackend = deviceConfig.llm_backend || LLM_BACKEND;
+      
+      let config = { ...deviceConfig };
+      config.prompt = deviceConfig.prompt;
+      config.input_transcription = deviceConfig.input_transcription;
+      config.output_transcription = deviceConfig.output_transcription;
+
+      let newProvider;
+      const providerConfigDef = providersConfig.find(p => p.id === activeBackend);
+      const isConfigured = providerConfigDef && (!providerConfigDef.envVars || providerConfigDef.envVars.every(envVar => !!process.env[envVar]));
+
+      if (!isConfigured) {
+          logger.error(`[${sessionId}] Provider ${activeBackend} is missing required environment variables.`);
+          if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'error', session_id: sessionId, data: `Server Error: Provider ${activeBackend} is not properly configured on the server.` }));
+          }
+          ws.close(1011, "Provider not configured");
+          return;
+      }
+
+      config.prompt = (deviceConfig.prompt || DEFAULT_PROMPT) + '\n' + ATURAN_TAMBAHAN + waktuSekarang(); // [Raihan]
+
+      if (activeBackend === 'gemini') {
+          config.apiKey = GEMINI_API_KEY;
+          config.apiVersion = GEMINI_API_VERSION;
+          config.googleSearch = GEMINI_GOOGLE_SEARCH;
+          config.thinkingBudget = GEMINI_THINKING_BUDGET;
+          config.vadSilenceMs = GEMINI_VAD_SILENCE_MS;
+          config.vadEndSensitivity = GEMINI_VAD_END_SENSITIVITY;
+          config.manualVad = RELAY_VAD;
+          config.model = deviceConfig.gemini_model || GEMINI_MODEL;
+          config.voice = deviceConfig.gemini_voice || GEMINI_VOICE;
+          newProvider = new GeminiProvider(config);
+      } else if (activeBackend === 'qwen' || activeBackend === 'qwen_realtime' || activeBackend === 'qwen_omni') {
+          config.apiKey = DASHSCOPE_API_KEY;
+          config.model = deviceConfig.qwen_model || QWEN_MODEL;
+          config.voice = deviceConfig.qwen_voice || QWEN_VOICE;
+
+          if (activeBackend === 'qwen_omni') {
+              config.input_transcription = false; // Disable input transcription for Qwen Omni
+          }
+
+          if (activeBackend === 'qwen_realtime' || (activeBackend === 'qwen' && config.model.includes('realtime'))) {
+              newProvider = new QwenRealtimeProvider(config);
+          } else {
+              newProvider = new QwenOmniProvider(config);
+          }
+      } else if (activeBackend === 'llama_liquid_interleaved') {
+          config.url = LIQUID_SERVER_URL;
+          config.model = deviceConfig.llama_model || providerConfigDef.models[0].id;
+          config.voice = deviceConfig.llama_voice || providerConfigDef.voices[0];
+          newProvider = new LlamaLiquidLfm3Provider(config);
+      } else {
+          logger.error(`[${sessionId}] Unknown backend: ${activeBackend}`);
+          if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'error', session_id: sessionId, data: `Server Error: Unknown backend ${activeBackend}` }));
+          }
+          ws.close(1011, "Unknown backend");
+          return;
+      }
+
+      newProvider.on('listen_stop', () => {
+          if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'listen', state: 'stop', session_id: sessionId }));
+          }
+      });
+
+      newProvider.on('connected', () => {
+          logger.info(`[${sessionId}] Connected to ${activeBackend} API`);
+          if (ws.readyState === WebSocket.OPEN) {
+              const payload = { type: 'listen', state: 'start', session_id: sessionId };
+              ws.send(JSON.stringify(payload));
+          }
+          
+          provider = newProvider;
+          lastUserActivityAt = Date.now();
+          if (RELAY_IDLE_CLOSE_S > 0 && !idleTimer) {
+              idleTimer = setInterval(() => {
+                  // [Raihan] Audio berhenti di tengah ucapan (perangkat restart/putus): reset VAD supaya sesi bisa ditutup
+                  if (vadState !== 'diam' && Date.now() - lastAudioInAt > 5000) {
+                      if (vadState === 'ngomong' && provider) provider.activityEnd();
+                      vadState = 'diam';
+                      vadCalon = [];
+                      logger.info(`[${sessionId}] VAD direset: audio dari perangkat berhenti di tengah ucapan`);
+                  }
+                  if (isSpeaking || vadState !== 'diam') { lastUserActivityAt = Date.now(); return; }
+                  if (Date.now() - lastUserActivityAt >= RELAY_IDLE_CLOSE_S * 1000 && ws.readyState === WebSocket.OPEN) {
+                      logger.info(`[${sessionId}] Sesi ditutup: ${RELAY_IDLE_CLOSE_S} dtk tanpa ucapan (perangkat kembali siaga)`);
+                      ws.close(1000, 'Diam terlalu lama');
+                  }
+              }, 5000);
+          }
+          
+          process.nextTick(() => {
+              if (provider && audioBuffer.length > 0) {
+                  audioBuffer.forEach(chunk => provider.sendAudio(chunk));
+                  audioBuffer.length = 0;
+              }
+              putarTampungan(); // [Raihan]
+          });
+      });
+
+      // [Raihan] Putuskan sekali per giliran: kalau transkrip user cuma bunyi, jawaban tidak diputar.
+      function putuskanBisu() {
+          if (turnMuted !== null) return turnMuted;
+          if (!RELAY_MUTE_NOISE || turnInputText.trim() === '') return false;   // belum ada transkrip: jangan bisukan
+          turnMuted = cumaBunyi(turnInputText) && turnUcapanMs <= RELAY_MUTE_MAX_MS;
+          if (turnMuted) {
+              outputTranscriptionBuffer = '';
+              if (!isSpeaking) ttsTextQueue = [];   // subtitle yang sempat antre ikut dibuang
+          }
+          return turnMuted;
+      }
+
+      newProvider.on('audio_output', (audioBuf) => {
+          if (!firstAudioAt) {
+              firstAudioAt = Date.now();
+              voiceAtFirstAudio = lastVoiceAt;
+              activityEndAtFirstAudio = lastActivityEndAt;
+              jedaDariSuara = lastVoiceAt ? firstAudioAt - lastVoiceAt : null;
+              jedaDariTeks = lastInputTextAt ? firstAudioAt - lastInputTextAt : null;
+              if (turnMuted === null && !putuskanBisu()) turnMuted = false;
+              menungguJawaban = false;
+          }
+          if (turnMuted) return;
+          if (!isSpeaking) {
+              isSpeaking = true;
+              ws.send(JSON.stringify({ type: 'tts', state: 'start', session_id: sessionId }));
+          }
+          encoder.write(audioBuf);
+      });
+
+      newProvider.on('thought', () => {
+          const t = Date.now();
+          if (!firstThoughtAt) firstThoughtAt = t;
+          lastThoughtAt = t;
+      });
+
+      newProvider.on('usage', (usage) => {
+          if (usage && usage.thoughtsTokenCount !== undefined) {
+              turnThoughtTokens = (turnThoughtTokens || 0) + usage.thoughtsTokenCount;
+          }
+      });
+
+      newProvider.on('go_away', (timeLeft) => {
+          logger.info(`[${sessionId}] Gemini: sambungan akan ditutup (sisa ${timeLeft || '?'}; batas sambungan Live ±10 menit)`);
+      });
+
+      newProvider.on('search_queries', (queries) => {
+          turnSearches.push(...queries);
+          logger.info(`[${sessionId}] Google Search: ${queries.join(' | ')}`); // [Raihan]
+      });
+
+      newProvider.on('input_transcription', (text) => {
+          turnInputText += text;
+          lastUserActivityAt = Date.now(); // [Raihan] juga berlaku kalau VAD relay mati
+          if (!firstAudioAt) {
+              lastInputTextAt = Date.now();
+              if (!firstInputTextAt) firstInputTextAt = lastInputTextAt;
+          }
+          ws.send(JSON.stringify({ type: 'stt', session_id: sessionId, text }));
+      });
+
+      newProvider.on('output_transcription', (text) => {
+          turnOutputText += text;
+          if (putuskanBisu()) return;
+          outputTranscriptionBuffer += text;
+          let match;
+          while ((match = outputTranscriptionBuffer.match(/^[\s\S]*?(?:[。！？!?]+|\.(?=\s)|\n+)/))) { // [Raihan] titik di angka/alamat web tidak memotong
+              const textToSend = match[0];
+              outputTranscriptionBuffer = outputTranscriptionBuffer.substring(textToSend.length);
+              queueTtsText(textToSend);
+          }
+          if (outputTranscriptionBuffer.length >= 120) {
+              queueTtsText(outputTranscriptionBuffer);
+              outputTranscriptionBuffer = '';
+          }
+      });
+
+      newProvider.on('turn_complete', () => {
+          menungguJawaban = false;
+          if (turnMuted) {
+              logger.info(`[${sessionId}] GILIRAN DIBISUKAN: dengar "${potong(turnInputText)}" (cuma bunyi) -> jawaban tidak diputar: "${potong(turnOutputText)}"`);
+              outputTranscriptionBuffer = '';
+              resetGiliran();
+              return;
+          }
+          if (firstAudioAt) {
+              const durasi = Date.now() - firstAudioAt;
+              logger.info(`[${sessionId}] GILIRAN jeda ${jedaDariSuara !== null ? detik(jedaDariSuara) : '?'} dtk (suara terakhir -> suara pertama)`
+                  + ` | dari transkrip ${jedaDariTeks !== null ? detik(jedaDariTeks) : '?'} dtk`
+                  + ` | Google: ${turnSearches.length > 0 ? 'ya (' + turnSearches.length + ')' : 'tidak'}`
+                  + ` | jawaban ${detik(durasi)} dtk | rms puncak ${Math.round(turnPeakRms)}`
+                  + `${RELAY_VAD && activityEndAtFirstAudio ? ' | dari akhir ucapan (VAD relay) ' + detik(firstAudioAt - activityEndAtFirstAudio) + ' dtk' : ''}`);
+              const acuan = voiceAtFirstAudio;
+              const rel = (t) => (t && acuan ? (t >= acuan ? '+' : '-') + detik(Math.abs(t - acuan)) : '?');
+              logger.info(`[${sessionId}]   rincian (dihitung dari suara terakhir user): transkrip pertama ${rel(firstInputTextAt)}, transkrip terakhir ${rel(lastInputTextAt)}, `
+                  + `mikir ${firstThoughtAt ? rel(firstThoughtAt) + ' s/d ' + rel(lastThoughtAt) : 'tidak terlihat'}`
+                  + `${turnThoughtTokens !== null ? ' (' + turnThoughtTokens + ' token)' : ''}, suara pertama ${rel(firstAudioAt)}`);
+              logger.info(`[${sessionId}]   dengar: "${potong(turnInputText)}"`);
+              logger.info(`[${sessionId}]   jawab : "${potong(turnOutputText)}"`);
+          }
+          resetGiliran();
+          if (outputTranscriptionBuffer.length > 0 && deviceConfig.output_transcription) {
+              queueTtsText(outputTranscriptionBuffer);
+              outputTranscriptionBuffer = '';
+          }
+          modelDone = true;
+      });
+
+      newProvider.on('interrupted', () => {
+          menungguJawaban = false;
+          logger.info(`[${sessionId}] Jawaban dipotong (user ngomong lagi).`); // [Raihan]
+          // Yang didengar sebelum dipotong tetap dihitung: jawaban berikutnya biasanya menjawab gabungan keduanya
+          const simpanDengar = turnInputText;
+          const simpanUcapan = turnUcapanMs;
+          resetGiliran();
+          turnInputText = simpanDengar;
+          turnUcapanMs = simpanUcapan;
+          if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'abort', session_id: sessionId, reason: 'interrupted' }));
+              if (isSpeaking) {
+                  ws.send(JSON.stringify({ type: 'tts', state: 'stop', session_id: sessionId }));
+              }
+          }
+          isSpeaking = false;
+          modelDone = false;
+          audioOutputQueue = [];
+          ttsTextQueue = [];
+      });
+
+      newProvider.on('tool_call', (callId, name, args) => {
+          logger.info(`[${sessionId}] Provider requested tool call: ${name}`);
+
+          if (name === TOOL_WAKTU.name) { // [Raihan]
+              const teks = jamSekarangTeks();
+              logger.info(`[${sessionId}]   waktu_sekarang -> ${teks}`);
+              if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ waktu: teks, zona: TZ_NAME }));
+              return;
+          }
+
+          if (name === 'server.get_pending_devices') {
+              const pendingDevices = [];
+              for (const [mac, data] of Object.entries(devices)) {
+                  if (data.status === 'pending') pendingDevices.push({ id: mac, type: 'xiaozhi', name: data.name || mac });
+              }
+              for (const [id, data] of Object.entries(mcpDevices)) {
+                  if (data.status === 'pending') pendingDevices.push({ id, type: 'mcp', name: data.name || id });
+              }
+              if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ pending_devices: pendingDevices }));
+              return;
+          }
+
+          if (name === 'server.approve_device') {
+              if (args.type === 'xiaozhi' && devices[args.id]) {
+                  devices[args.id].status = 'approved';
+                  saveDevices();
+                  if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ success: true, note: `Xiaozhi device ${args.id} approved.` }));
+              } else if (args.type === 'mcp' && mcpDevices[args.id]) {
+                  mcpDevices[args.id].status = 'approved';
+                  saveMcpDevices();
+
+                  // Trigger tool discovery for the newly approved MCP device if it's currently connected
+                  for (const [ws, info] of mcpClients.entries()) {
+                      if (info.id === args.id) {
+                          sendMcpRequest(ws, 'tools/list', {}).then(res => {
+                              if (res.result && res.result.tools) info.tools = res.result.tools;
+                          }).catch(() => {});
+                      }
+                  }
+
+                  if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ success: true, note: `MCP device ${args.id} approved.` }));
+              } else {
+                  if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ error: `Device ${args.id} of type ${args.type} not found or not pending.` }));
+              }
+              return;
+          }
+
+          if (name === 'server.update_config') {
+              let updated = false;
+              const toolDef = builtinTools.find(t => t.name === 'server.update_config');
+              
+              const validate = (param, value) => {
+                  const allowed = toolDef.parameters.properties[param]?.enum;
+                  if (allowed && !allowed.includes(value)) {
+                      return `Invalid value for ${param}: ${value}. Allowed: ${allowed.join(', ')}`;
+                  }
+                  return null;
+              };
+
+              let error;
+              if (args.llm_backend && (error = validate('llm_backend', args.llm_backend))) return provider?.sendToolResponse(callId, name, JSON.stringify({ error }));
+              if (args.gemini_model && (error = validate('gemini_model', args.gemini_model))) return provider?.sendToolResponse(callId, name, JSON.stringify({ error }));
+              if (args.qwen_model && (error = validate('qwen_model', args.qwen_model))) return provider?.sendToolResponse(callId, name, JSON.stringify({ error }));
+              if (args.gemini_voice && (error = validate('gemini_voice', args.gemini_voice))) return provider?.sendToolResponse(callId, name, JSON.stringify({ error }));
+              if (args.qwen_voice && (error = validate('qwen_voice', args.qwen_voice))) return provider?.sendToolResponse(callId, name, JSON.stringify({ error }));
+              if (args.llama_model && (error = validate('llama_model', args.llama_model))) return provider?.sendToolResponse(callId, name, JSON.stringify({ error }));
+              if (args.llama_voice && (error = validate('llama_voice', args.llama_voice))) return provider?.sendToolResponse(callId, name, JSON.stringify({ error }));
+
+              if (args.llm_backend && args.llm_backend !== devices[macAddress].llm_backend) {
+                  devices[macAddress].llm_backend = args.llm_backend;
+                  delete devices[macAddress].gemini_model;
+                  delete devices[macAddress].qwen_model;
+                  delete devices[macAddress].gemini_voice;
+                  delete devices[macAddress].qwen_voice;
+                  delete devices[macAddress].llama_model;
+                  delete devices[macAddress].llama_voice;
+                  updated = true;
+              }
+              
+              if (args.gemini_model) { devices[macAddress].gemini_model = args.gemini_model; updated = true; }
+              if (args.qwen_model) { devices[macAddress].qwen_model = args.qwen_model; updated = true; }
+              if (args.gemini_voice) { devices[macAddress].gemini_voice = args.gemini_voice; updated = true; }
+              if (args.qwen_voice) { devices[macAddress].qwen_voice = args.qwen_voice; updated = true; }
+              if (args.llama_model) { devices[macAddress].llama_model = args.llama_model; updated = true; }
+              if (args.llama_voice) { devices[macAddress].llama_voice = args.llama_voice; updated = true; }
+              if (args.prompt) { devices[macAddress].prompt = args.prompt; updated = true; }
+
+              if (updated) {
+                  saveDevices();
+                  if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ success: true, note: "Configuration updated successfully. The changes will take effect the next time a session is started." }));
+              } else {
+                  if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ note: "No changes provided." }));
+              }
+              return;
+          }
+
+          let targetWs = null;
+          for (const [mcpWs, info] of mcpClients.entries()) {              const mcpStatus = mcpDevices[info.id]?.status;
+              if (mcpStatus === 'approved' && enabledMcpSet.has(info.id)) {
+                  if (info.tools.find(t => t.name === name)) {
+                      targetWs = mcpWs;
+                      break;
+                  }
+              }
+          }
+
+          if (targetWs) {
+              sendMcpRequest(targetWs, 'tools/call', { name, arguments: args })
+                  .then(mcpRes => {
+                      if (!provider) return;
+                      const resultText = mcpRes.result?.content?.[0]?.text || JSON.stringify(mcpRes.result || { success: true });
+                      logger.info(`[${sessionId}] Tool call ${name} succeeded.`);
+                      provider.sendToolResponse(callId, name, resultText);
+                  })
+                  .catch(e => {
+                      if (!provider) return;
+                      logger.error(`[${sessionId}] Tool call failed: ${e.message}`);
+                      provider.sendToolResponse(callId, name, JSON.stringify({ error: e.message }));
+                  });
+          } else {
+              logger.warn(`[${sessionId}] Tool ${name} requested but no valid MCP client has it.`);
+              if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ error: "Tool not available." }));
+          }
+      });
+
+      newProvider.on('error', (err) => {
+          logger.error(`[${sessionId}] Provider error: ${err && err.message ? err.message : err}`);
+          ws.send(JSON.stringify({ type: 'error', session_id: sessionId, data: err.message }));
+      });
+
+      newProvider.on('close', (info) => {
+          logger.info(`[${sessionId}] Provider session closed${info ? ` (kode ${info.code}${info.reason ? ', ' + info.reason : ''})` : ''}`);
+          provider = null;
+          vadState = 'diam';
+          vadPreroll = [];
+          vadCalon = [];
+          // [Raihan] Sesi Gemini putus sementara perangkat masih tersambung: tutup juga sambungan perangkat,
+          // supaya perangkat tahu dan menyambung ulang (bukan diam tanpa jawaban).
+          if (ws.readyState === WebSocket.OPEN) {
+              ws.close(1011, 'Sesi Gemini tertutup');
+          }
+      });
+
+      logger.info(`[${sessionId}] Starting ${activeBackend} session with ${mcpTools.length} tools${activeBackend === 'gemini' && GEMINI_GOOGLE_SEARCH ? ' + Google Search' : ''}${RELAY_MUTE_NOISE ? ', bisukan bunyi' : ''}${RELAY_BUILTIN_TOOLS ? ', tool bawaan relay' : ''} (model ${config.model}, suara ${config.voice}; thinking ${GEMINI_THINKING_BUDGET || 'bawaan'}, ${RELAY_VAD ? `VAD relay (ambang min ${RELAY_VAD_MIN_RMS} / derau x${RELAY_VAD_NOISE_MULT}, ucapan min ${RELAY_VAD_MIN_SPEECH_MS} ms, saat menunggu ${RELAY_VAD_BUSY_MS} ms, tahan ${RELAY_VAD_HANG_MS} ms, ${RELAY_HALF_DUPLEX ? 'setengah-dupleks ekor ' + RELAY_ECHO_TAIL_MS + ' ms' : 'menyela ' + RELAY_VAD_BARGEIN_MS + ' ms'})` : `hening ${GEMINI_VAD_SILENCE_MS ? GEMINI_VAD_SILENCE_MS + ' ms' : 'bawaan'}, kepekaan ${GEMINI_VAD_END_SENSITIVITY || 'bawaan'}`}).`);
+      await newProvider.connect(mcpTools);
+      
+    } catch (err) {
+      logger.error(`[${sessionId}] Failed to connect:`, err);
+      ws.close();
+    }
+  }
+
+  ws.on('message', (message, isBinary) => {
+    if (isBinary) {
+      decoder.write(message);
+    } else {
+      try {
+        const data = JSON.parse(message.toString());
+        logger.debug(`[${sessionId}] Received from Xiaozhi: ${JSON.stringify(data)}`);
+
+        // Handle MCP JSON-RPC responses (can be top-level or wrapped in a Xiaozhi message)
+        const possibleMcpData = data.payload || data;
+        let mcpId = possibleMcpData.id;
+        if (mcpId !== undefined && typeof mcpId === 'string' && !isNaN(Number(mcpId))) {
+            mcpId = Number(mcpId);
+        }
+
+        if (mcpId !== undefined && mcpCallbacks.has(mcpId)) {
+          logger.debug(`[${sessionId}] Found matching MCP callback for ID ${mcpId}`);
+          mcpCallbacks.get(mcpId)(possibleMcpData);
+          mcpCallbacks.delete(mcpId);
+          return;
+        }
+
+        if (data.type === 'hello') {
+          const payload = {
+            type: 'hello',
+            transport: 'websocket',
+            session_id: sessionId,
+            audio_params: { format: 'opus', sample_rate: 24000, channels: 1, frame_duration: 60 }
+          };
+          logger.debug(`[${sessionId}] Sending to Xiaozhi: ${JSON.stringify(payload)}`);
+          ws.send(JSON.stringify(payload));
+
+          if (data.features && data.features.mcp) {
+            logger.info(`[${sessionId}] MCP features detected. Waiting for tools...`);
+
+            const mcpWaitPromise = new Promise((resolve) => {
+              const setupPromise = new Promise((innerResolve) => {
+                setTimeout(() => {
+                  logger.info(`[${sessionId}] Initializing MCP for device ${macAddress}`);
+                  setupMcpClient(ws, macAddress, true).catch(e => logger.error(`[MCP] Setup failed for ${macAddress}: ${e.message}`)).finally(innerResolve);
+                }, 1000);
+              });
+
+              const activeBackend = deviceConfig.llm_backend || LLM_BACKEND;
+              const qwenModel = deviceConfig.qwen_model || QWEN_MODEL;
+              if (activeBackend === 'qwen_realtime' || (activeBackend === 'qwen' && qwenModel.includes('realtime'))) {
+                // Skip tool wait timeout if we're using qwen realtime since it doesn't support them right now
+                logger.info(`[${sessionId}] Skipping tool discovery wait for Qwen Realtime backend.`);
+                resolve();
+              } else {
+                const timeoutPromise = new Promise((innerResolve) => {
+                  setTimeout(() => {
+                    logger.warn(`[${sessionId}] MCP tool discovery timed out after 5s`);
+                    innerResolve();
+                  }, 5000);
+                });
+  
+                Promise.race([setupPromise, timeoutPromise]).finally(resolve);
+              }
+            });
+
+            mcpWaitPromise.finally(() => {
+              if (!provider) {
+                logger.info(`[${sessionId}] Proceeding to start LLM session.`);
+                const activeBackend = deviceConfig.llm_backend || LLM_BACKEND;
+                startSession();
+              }
+            });
+          } else {
+            if (!provider) {
+              const activeBackend = deviceConfig.llm_backend || LLM_BACKEND;
+              startSession();
+            }
+          }
+        } else if (data.type === 'listen' && data.state === 'start' && !provider) {
+          // You can also start gemini session strictly when client sends listen: start
+        } else if (data.type === 'abort') {
+          logger.info(`[${sessionId}] Received abort from device. Clearing queues.`);
+          echoUntil = Date.now() + 300; // [Raihan] speaker berhenti bicara (mis. wake word saat menjawab)
+          if (provider && typeof provider.interrupt === 'function') {
+            provider.interrupt();
+          }
+          if (isSpeaking) {
+            isSpeaking = false;
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'tts', state: 'stop', session_id: sessionId }));
+            }
+          }
+          modelDone = false;
+          audioOutputQueue = [];
+          ttsTextQueue = [];
+        }
+      } catch (e) {}
+    }
+  });
+
+  ws.on('close', () => {
+    logger.info(`[${sessionId}] Client disconnected`);
+    if (idleTimer) { clearInterval(idleTimer); idleTimer = null; }
+    mcpClients.delete(ws);
+    decoder.destroy();
+    encoder.destroy();
+    if (audioSendInterval) clearInterval(audioSendInterval);
+    if (provider) {
+      try {
+        provider.close();
+      } catch (e) {
+        logger.error(`[${sessionId}] Error closing provider: ${e.message}`);
+      }
+      provider = null;
+    }
+  });
+
+  // startGeminiSession(); // Removed immediate start
+});
+
+server.listen(PORT, HOST, () => {
+  logger.info(`Parrot Server listening on ${HOST}:${PORT}`);
+  logger.info(`Web UI: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/`);
+  logger.info(`MCP Endpoint: ws://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/mcp`);
+});

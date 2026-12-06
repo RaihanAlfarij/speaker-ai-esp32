@@ -4,6 +4,61 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-06 (malam, lanjutan 2) — Speaker asli ngobrol lewat relay Gemini Live (langkah 9)
+
+**Pindah server tanpa flash:** restart → BOOT sekali → AP `Xiaozhi-XXXX` → `192.168.4.1` → tab Advanced → Custom OTA URL `http://192.168.18.79:3000/xiaozhi/ota/` (speaker tetap di WiFi rumah) → kode aktivasi di OLED → approve di dashboard relay → tersambung. Jalan pulang: kosongkan kolom itu → Save → restart.
+
+**Uji pertama (19.54):** "Halo" & jam ✓, tapi jawaban berkali-kali batal sebelum sempat bunyi. Bunyi pendek 0,2–0,4 dtk yang keras (rms 1.500–2.600, Raihan diam) datang saat Gemini menyiapkan jawaban → relay menganggap user ngomong lagi; transkrip gabungannya cuma bunyi (うん / "Ну, ну, ну") → dibisukan. Derau ruang ber-AC lewat mic speaker rms ±350 (earphone ±90). Sempat disimpulkan "mic speaker tetap mengirim saat bicara (gema)" — **keliru**, lihat bawah.
+
+**Perbaikan relay:** syarat 400 ms saat menunggu jawaban (utama), pengali derau 2,5, reset VAD kalau audio berhenti di tengah ucapan, setengah-dupleks + ekor 800 ms (jaring pengaman).
+
+**Uji kedua (20.06):** 7 giliran dijawab utuh — sapaan, jam 20.06 tepat, harga Antam & skor bola lewat Google (jawaban emas 14,6 dtk tanpa terpotong), obrolan makan malam; 1 `<noise>` dibisukan; 30 dtk diam tanpa giliran palsu. Jeda dari akhir ucapan 2,6–4,6 dtk. Kata Raihan: "cukup mantap".
+
+**Fakta firmware (koreksi):** audio masuk = lama jendela − lama AI bicara (42,8 − 22,0 = 20,8 dtk) → firmware **tidak mengirim mic selama speaker bicara**, aktif lagi begitu `tts stop`. Menyela hanya lewat wake word.
+
+**Belum dites:** menyela pakai "Hi, Jason", jawaban panjang, volume lewat MCP speaker (centang di Config). Pantau ambang yang sempat naik ke 2.032 (derau 813). Speaker kemungkinan restart sendiri ±19.54.30 — belum dikonfirmasi.
+
+**File diubah:** `server/relay/app.js` (setengah-dupleks, syarat saat menunggu, pengali derau, reset VAD + komentar dikoreksi), `server/relay/README.md`, `server/docker-compose.yml` (`RELAY_HALF_DUPLEX`, `RELAY_ECHO_TAIL_MS`, `RELAY_VAD_BUSY_MS`, `RELAY_VAD_NOISE_MULT`), `docs/catatan/teknis.md` (+ Project), devlog ini. Belum di-commit.
+
+**Bahan konten:** speaker asli pertama kali ngobrol lewat Gemini Live + Google Search; plot twist "kepotong" ternyata bukan gema. Blur MAC speaker di dashboard/log.
+
+---
+
+## 2026-12-06 (malam, lanjutan) — Relay disiapkan untuk speaker asli (putaran E–H2)
+
+**Perbaikan & hasil (halaman tes + earphone):**
+- **E:** audio saat sesi dibuka ditampung lalu diteruskan (+ bug lama "tersambung" sebelum sesi siap); `tts stop` 0,3 dtk setelah suara habis, ekor tidak terpotong ✓; ambang VAD 600.
+- **F:** syarat ≥ 300 ms membuang "Ya"/"Ngga" (120–180 ms) tapi meloloskan batuk (400–600 ms). Gemini menandai batuk `<noise>` tapi tetap menjawab.
+- **G:** syarat ucapan 120 ms + jawaban **dibisukan** kalau transkrip cuma bunyi dan ucapan ≤ 1,2 dtk; tool bawaan relay dimatikan → batuk dibisukan ✓, "Halo." ✓. Putus sendiri ±11 menit = batas sambungan Gemini Live ±10 menit → relay menutup sesi setelah 120 dtk diam.
+- **H/H2:** jam di persona basi (19.23 vs 19.25) → tool lokal `waktu_sekarang` ✓ 19.30 tepat; tutup sesi diam ✓.
+- Persiapan speaker: `/activate` 202 selama belum di-approve; alamat WebSocket `auto`.
+
+**Ditemukan untuk tahap 3:** firmware punya kolom **Custom OTA URL** di halaman setelan WiFi (tab Advanced) → pindah server **tanpa build/flash**; jalan pulang = kosongkan kolom itu. Rencana: OTA `http://192.168.18.79:3000/xiaozhi/ota/` lewat WiFi rumah. Menunggu persetujuan Raihan.
+
+**File diubah:** `server/relay/app.js`, `server/relay/providers/gemini.js`, `server/relay/README.md`, `server/docker-compose.yml` (setelan `RELAY_*`, `TTS_STOP_DELAY_MS`, WebSocket `auto`), `docs/catatan/teknis.md` (+ Project), devlog ini. Belum di-commit.
+
+**Catatan persona (nanti):** mengarang ingatan, menjanjikan fitur musik/Bluetooth, angka emas beda-beda antar sumber.
+
+---
+
+## 2026-12-06 (malam) — Relay Gemini Live jalan + biang jeda ketemu (VAD)
+
+**Tahap 1 (riset):** protokol WebSocket xiaozhi dibaca dari `firmware/xiaozhi-esp32/docs/websocket.md`; kode *Xiaozhi Universal Relay* (5ch4um1/xiaozhi-server-nodejs, MIT, commit `e60ce48`) ditelaah langsung. Keputusan Raihan: pakai relay ini (salin + tambal), key boleh juga di `relay.env` di mini PC.
+
+**Tahap 2 (relay jalan):** `server/relay/` + service `relay` (port 3000) di compose, `relay.env` dibuat `buat_relay_env.py` (key tidak tampil, password diketik tersembunyi). Tambalan: Google Search, API `v1beta`, timezone 420 menit (firmware baca menit; aslinya 28800 = maju 20 hari), persona Indonesia + tanggal WIB, Achird, log aman, password tanpa bawaan, CORS untuk halaman tes, data perangkat di volume, sesi Gemini ditutup saat perangkat putus, subtitle tidak terpotong di titik angka. Tes halaman tes (`D:\digital-human`, OTA `:3000`): pending → approve dashboard → tersambung; Google Search + tool MCP jalan bareng; jawaban emas Rp2.540.000 & "naik Rp15.000 pada 5 Des" benar.
+
+**Jeda jawab (4 putaran, jeda = suara terakhir user → suara jawaban pertama):** A bawaan 5,6→26,8 dtk makin lama · B thinking 0: 2,3–44,6 acak, audio masuk 1,00x & antrean 0 KB (jaringan bersih), earphone tidak mengubah · C VAD Gemini 500 ms + HIGH: 5,3–43,2 acak · **D VAD relay** (relay kirim `activityStart/End`, VAD Gemini mati, ambang 350, tahan 700 ms): **1,7–2,5 dtk** tanpa Google, **3,3–3,8 dtk** dengan Google. Biang jeda = deteksi selesai-ngomong otomatis Gemini. Pertanyaan panjang tidak terpotong.
+
+**Temuan lain:** tanpa earphone suara AI bocor ke mic laptop → AI menjawab dirinya sendiri; salah dengar "Antam/antem/khatam", "Jepang → Jakarta"; suara kecil memicu giliran ("うん"). Wake word "Hi, Jason" dideteksi di ESP32 → tidak menambah jeda server.
+
+**File dibuat:** `server/relay/` (23 file: salinan relay + `README.md`, `buat_relay_env.py`). **Diubah:** `server/docker-compose.yml`, `server/README.md`, `CLAUDE.md` (aturan key: `relay.env`), `docs/catatan/teknis.md` (+ salinan Project), devlog ini. Di mini PC: `~/xiaozhi-server/relay/`, `relay.env`, volume `relay-data`. Belum di-commit.
+
+**Berikutnya:** 3 perbaikan relay sebelum speaker (tampung audio saat sesi dibuka, `tts stop` tidak menunggu subtitle, ambang VAD 600) → **tahap 3 = langkah 9** (speaker ke relay; ingatkan jalan pulang dulu).
+
+**Bahan konten:** cerita "dari 43 detik jadi 2 detik" — 4 putaran ukur, tersangka gugur satu per satu (thinking, jaringan, derau, gema), penyebab = VAD. Rekaman layar sesi ini belum diinventaris.
+
+---
+
 ## 2026-12-06 — Arah otak: tes Gemini Live (saran penonton EP 08)
 
 **Pemicu:** EP 08 tayang (TikTok 749 views per 14.55). Penonton kasih saran: Silent Project (Gemini + `google_search`, Gemini Live langsung di ESP32), itsobliv.ian (SearXNG lokal). Raihan memilih **kemandirian server**: laporan HP Artharium **ditunda**, coba **Gemini Live**.

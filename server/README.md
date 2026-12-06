@@ -16,13 +16,15 @@ plugin jalan; harga resmi Antam menunggu laporan HP Artharium ([ADR 0011](../doc
 | `config/config.example.yaml` | Override config **tanpa key** → di mini PC jadi `data/.config.yaml`, key diisi di sana |
 | `plugins/get_gold_price.py` | Plugin harga emas (di-mount ke `plugins_func/functions/`) |
 | `harga-emas/` | Layanan harga emas pribadi (Python + Playwright, SQLite) — lihat README di dalamnya |
+| `relay/` | **Relay Gemini Live** (6 Des): jembatan speaker xiaozhi ↔ Gemini Live + Google Search, port 3000, dashboard — lihat [README](relay/README.md) |
+| `tes-live/` | Skrip uji Gemini Live dari mini PC (latensi, Google Search, pilihan suara) |
 
-Hanya ada di mini PC (tidak pernah ke repo): `data/.config.yaml` (API key), `harga-emas.env` (`LAPOR_TOKEN`),
+Hanya ada di mini PC (tidak pernah ke repo): `data/.config.yaml` (API key), `harga-emas.env` (`LAPOR_TOKEN`), `relay.env` (key Gemini + password dashboard relay),
 `harga-emas-data/` (database).
 
 ## Menjalankan / memperbarui
 Salin file yang berubah dengan `scp` dari laptop, lalu di mini PC: `cd ~/xiaozhi-server` → `docker compose up -d --build`.
-Log: `docker logs -f xiaozhi-esp32-server`, `docker logs harga-emas`.
+Log: `docker logs -f xiaozhi-esp32-server`, `docker logs harga-emas`, `docker logs -f xiaozhi-relay`.
 
 | Bagian | Pilihan |
 |---|---|

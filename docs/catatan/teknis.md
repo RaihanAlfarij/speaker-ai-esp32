@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 6 Des 2026
+**Status per:** 6 Des 2026 (malam)
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -60,6 +60,7 @@ Ide tambahan (28 Nov): **kamera** sebagai "mata" — ESP32-CAM terpisah dulu (2 
                               ├ Galeri24: dibaca server                Galeri24 (harga emas)
                               └ Logam Mulia: dilaporkan HP Artharium   Musik / MQTT / HA (nanti)
 ```
+Sejak 6 Des malam speaker dilayani **relay Gemini Live** (`server/relay/`, port 3000): satu model langsung dengar & ngomong + Google Search, menggantikan rantai STT → LLM → TTS. Server xiaozhi lama tetap jalan di sampingnya (catatan 8c & langkah 9).
 
 ---
 
@@ -145,7 +146,8 @@ Opsi yang **belum** diubah, untuk nanti:
 - Kontrol: wake word **"Hi, Jason"** · Touch 1 = push-to-talk · Touch 2 tap = Vol+, **tahan = volume maksimal**.
 
 ### ⚠️ JALAN PULANG
-Backup firmware versi xiaozhi.me: **`D:\esp-backup\xiaozhime-v2.6.0-hijason.bin`** (9.437.184 byte, ditarik dengan `read-flash 0 0x900000`). Pulihkan: `write-flash 0x0 <file>`.
+**Sejak 6 Des speaker diarahkan ke relay lewat kolom *Custom OTA URL*** (firmware tidak diubah). Jalan pulang utama: restart speaker → tekan **BOOT sekali** saat masih "menyambung" → sambung ke AP **`Xiaozhi-XXXX`** → buka **`http://192.168.4.1`** → tab *Advanced* → **kosongkan Custom OTA URL** → Save → restart (kembali ke xiaozhi.me; perangkat masih terdaftar di sana).
+Cadangan terakhir — backup firmware versi xiaozhi.me: **`D:\esp-backup\xiaozhime-v2.6.0-hijason.bin`** (9.437.184 byte, ditarik dengan `read-flash 0 0x900000`). Pulihkan: `write-flash 0x0 <file>`.
 
 ### Koreksi atas catatan lama (1 Des 2026)
 - `wn9_hijason_tts2` **ada** di source — ikut komponen ESP-SR (muncul setelah `set-target`/`reconfigure`), bukan eksklusif builder xiaozhi.me. Terbukti di `scripts/build.py --list-wake-words`. Wake word **tidak hilang** saat build sendiri.
@@ -190,7 +192,7 @@ Sudah dicek: RAM dibersihkan (alkohol 99%), CMOS > 3 V, kapasitor dekat jack DC 
 | SSH | `ssh ai-server@10.42.0.1` dari PowerShell laptop (cadangan: `ssh ai-server@192.168.18.79` via LAN) |
 | Suspend | dimatikan total: `systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target` |
 | Docker | Docker Engine via `get.docker.com`, user di grup `docker`, `hello-world` lolos |
-| Container (5 Des) | `xiaozhi-esp32-server` (8000 WebSocket, 8003 OTA) + `harga-emas` (8090), folder `~/xiaozhi-server/`, `restart: always` |
+| Container | `xiaozhi-esp32-server` (8000 WebSocket, 8003 OTA) + `harga-emas` (8090) sejak 5 Des; **`xiaozhi-relay`** (3000: dashboard + OTA + WebSocket, relay Gemini Live) sejak 6 Des. Folder `~/xiaozhi-server/`, `restart: always` |
 | Dari HP di WiFi rumah | `http://192.168.18.79:8090` bisa (tidak ada AP isolation); dari data seluler tidak (Tahap 2) |
 
 Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hotspot mini PC.
@@ -206,56 +208,84 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 | 5 | Ambil API key Groq (`console.groq.com`) + Google AI Studio (`aistudio.google.com`) | ✅ 4 Des |
 | 6 | Jalankan xiaozhi-esp32-server: `~/xiaozhi-server`, `docker-compose.yml`, `data/.config.yaml` (GroqASR + GeminiLLM + EdgeTTS id-ID + persona), `docker compose up -d`, `docker logs -f` | ✅ 4–5 Des (v0.9.7) |
 | 7 | Tes server tanpa speaker: buka alamat OTA di browser + halaman tes repo pakai mic laptop | ✅ 5 Des (payoff EP 08 terekam) |
-| 8 | **Plugin info terkini** (baru 3 Des): harga emas Antam 1 gram hari ini dulu (patokan), lalu berita. Tes lewat halaman tes; angka harus sama dengan situs resmi Logam Mulia hari itu. Kode plugin di `server/plugins/` | ⏳ **di sini.** Sisi server selesai & plugin terbukti lewat halaman tes 5 Des (`harga-emas` v0.2.0 + `get_gold_price`). Harga resmi **terbukti 6 Des lewat Gemini Live + Google Search** (catatan 8b); laporan HP Artharium ([ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)) **ditunda** |
-| 9 | Arahkan speaker ke server sendiri: **ingatkan jalan pulang dulu**, ganti alamat OTA firmware, build, `idf.py -p COM5 flash monitor`. Speaker disambung ke hotspot `ai-server`. **Rekaman "before" (konten) diambil sebelum langkah ini** | ⬜ |
-| 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⬜ |
+| 8 | **Plugin info terkini** (baru 3 Des): harga emas Antam 1 gram hari ini dulu (patokan), lalu berita. Tes lewat halaman tes; angka harus sama dengan situs resmi Logam Mulia hari itu. Kode plugin di `server/plugins/` | ⏳ Sisi server selesai & plugin terbukti lewat halaman tes 5 Des (`harga-emas` v0.2.0 + `get_gold_price`). Harga resmi **terbukti 6 Des lewat Gemini Live + Google Search** (catatan 8b); laporan HP Artharium ([ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)) **ditunda**. Relay Gemini Live jalan & jeda jawab beres di halaman tes (catatan 8c); harga emas lewat speaker ✓ 6 Des |
+| 9 | Arahkan speaker ke server sendiri: **ingatkan jalan pulang dulu**, ganti alamat OTA firmware, build, `idf.py -p COM5 flash monitor`. Speaker disambung ke hotspot `ai-server`. **Rekaman "before" (konten) diambil sebelum langkah ini**. Tujuan sejak 6 Des: **relay** `http://10.42.0.1:3000/xiaozhi/ota/` (perangkat di-approve di dashboard) | ✅ 6 Des malam ("tahap 3"): lewat kolom *Custom OTA URL* **tanpa build/flash**, speaker tetap di WiFi rumah → `http://192.168.18.79:3000/xiaozhi/ota/` → approve → uji kedua mulus (catatan langkah 9) |
+| 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⏳ **di sini.** Harga emas & jam lewat speaker ✓ 6 Des; sisa tes langkah 9, perbandingan dengan rekaman before, persona belum |
 | 11 | Catat `docs/devlog.md` + perbarui catatan | ⬜ |
 
 ### Catatan teknis langkah 5–9 (diperbarui 5 Des)
 
 **Langkah 5 — API key (4 Des)**
 - Key Groq + Google AI Studio hanya di `~/xiaozhi-server/data/.config.yaml` di mini PC. Key Google ada di project AI Studio **`speaker-ai-server`** (dikoreksi Raihan 5 Des; sebelumnya tercatat salah sebagai `brankas-mini-lm`); kuota free tier dihitung **per project** (kalau Artharium nanti memakai Gemini di project yang sama, kuotanya berbagi). Tier gratis Gemini: isi percakapan boleh dipakai Google untuk meningkatkan produk.
-- Rate limit free tier (`aistudio.google.com/rate-limit`, dibaca 5 Des): `gemini-3.8-flash` (Flash terbaru) 5 RPM / **20 RPD**; 3.6 Flash, 3 Flash, Gemini 4 Hydrogen juga 20 RPD; **`gemini-3.5-flash-lite` 15 RPM / 500 RPD ← dipakai**; Gemma 4 14,4 rb RPD tapi cuma 16 rb TPM; `gemini-2.0-flash` (default repo) **0/0 = mati**; model Pro tidak gratis. Groq Whisper gratis 20 RPM / 2.000 RPD.
+- Rate limit free tier (`aistudio.google.com/rate-limit`, 5 Des): Flash 3.x/4 **20 RPD**; **`gemini-3.5-flash-lite` 15 RPM / 500 RPD ← dipakai server lama**; `gemini-2.0-flash` mati; Pro tidak gratis. Groq Whisper 20 RPM / 2.000 RPD.
 
 **Langkah 6 — server jalan (4–5 Des)**
 - xiaozhi-esp32-server **v0.9.7**, mode server-only. Image dikunci `ghcr.io/xinnan-tech/xiaozhi-esp32-server:server_0.9.7` (3,46 GB; aslinya lewat mirror `ghcr.nju.edu.cn` dan tag `server_latest`).
-- File di repo → `~/xiaozhi-server/` di mini PC (lewat `scp`): `server/docker-compose.yml`, `server/Dockerfile`, `server/.dockerignore`, `server/plugins/`, `server/harga-emas/`. Config contoh tanpa key `server/config/config.example.yaml` → di mini PC `data/.config.yaml` (key diisi lewat `nano`; perubahan berikutnya lewat `sed` yang tidak menyentuh key; cek key tanpa menampilkannya: `grep api_key … | awk '{print length($2)}'`).
+- File di repo → `~/xiaozhi-server/` lewat `scp`. Config contoh tanpa key `server/config/config.example.yaml` → `data/.config.yaml` di mini PC (key lewat `nano`, ubahan lain lewat `sed`; cek key tanpa menampilkan: `grep api_key … | awk '{print length($2)}'`).
 - `.config.yaml` digabung **per kunci** ke `config.yaml` bawaan image (list diganti utuh). Model SenseVoice lokal **tidak diperlukan** (ASR lewat Groq) → mount `model.pt` dibuang.
-- Override penting: `server.timezone_offset: +7`; `server.websocket: ws://10.42.0.1:8000/xiaozhi/v1/`; **`TTS.EdgeTTS.language: Bahasa Indonesia`** (bahasa jawaban LLM diambil dari kunci ini, bawaan "中文"); `voice: id-ID-ArdiNeural`; persona tanpa nama (nama Dexter baru EP 10; ditanya nama → "masih rahasia"); `Intent.function_call.functions: [play_music, get_gold_price]` (bawaan weather & news bersumber China, web_search butuh key metaso → dibuang); `system_error_response` Bahasa Indonesia (bawaan "主人，小智现在有点忙…").
+- Override penting: `timezone_offset: +7`; websocket `ws://10.42.0.1:8000/xiaozhi/v1/`; **`TTS.EdgeTTS.language: Bahasa Indonesia`** (bahasa jawaban LLM ikut kunci ini, bawaan "中文"); `id-ID-ArdiNeural`; persona tanpa nama (ditanya → "masih rahasia"); functions `[play_music, get_gold_price]`; `system_error_response` Bahasa Indonesia.
 - **LLM lewat endpoint kompatibel OpenAI**: `GeminiLLM` di-override `type: openai` + `base_url: https://generativelanguage.googleapis.com/v1beta/openai/`. `type: gemini` bawaan (SDK `google-generativeai` 0.8.5) error *"Unknown field for Schema: minimum"* begitu ada tool berbatas angka (MCP volume 0–100 dari halaman tes; speaker asli juga mengirimnya).
 - **Edge TTS 403**: Microsoft mewajibkan token Sec-MS-GEC v2 sejak Okt 2026, image memaku `edge_tts==7.2.8` → `server/Dockerfile` (base 0.9.7 + edge-tts ≥ 7.3.1, terpasang **7.4.2**). Selalu jalankan `docker compose up -d --build`.
 - Kendala nyata saat pull: DNS `server misbehaving` (kabel LAN mini PC belum dicolok) dan `connection timed out` lewat IPv6 (lolos di percobaan ulang).
-- Log server berbahasa Mandarin; alamat `172.18.0.2` di log = alamat internal Docker (alamat asli `10.42.0.1`). Jam log = UTC (`TZ=UTC` dibiarkan supaya `timezone_offset` tidak dobel). Log diam = server menunggu koneksi.
-- Masih bawaan Mandarin: sapaan saat konek (`请您说出指令吧`, `在的呢，请随时吩咐我` — gagal diucapkan suara id-ID → diam) dan **balasan wake word dari cache** (`播放唤醒词回复: 我在这里哦！`, dipicu wake word bawaan halaman tes "嘿，你好呀"; audionya diputar dari cache). Bereskan (`wakeup_words`, `enable_wakeup_words_response_cache`, teks sapaan) sebelum langkah 9. Peringatan `data/.mcp_server_settings.json` tidak ada = aman (MCP server tidak dipakai).
+- Log server berbahasa Mandarin, jam UTC; `172.18.0.2` = alamat internal Docker. Log diam = menunggu koneksi.
+- Masih bawaan Mandarin di server lama: sapaan saat konek (gagal diucapkan suara id-ID → diam) dan balasan wake word dari cache (`我在这里哦！`) → bereskan (`wakeup_words`, `enable_wakeup_words_response_cache`, teks sapaan) kalau server lama dipakai lagi. Peringatan `data/.mcp_server_settings.json` tidak ada = aman.
 
 **Langkah 7 — tes lewat laptop (5 Des)**
 - OTA `http://10.42.0.1:8003/xiaozhi/ota/` → *"OTA接口运行正常，向设备发送的websocket地址是：ws://10.42.0.1:8000/xiaozhi/v1/"* ✓.
-- Halaman tes lama sudah diganti modul **`main/digital-human`** (dari ZIP repo, ditaruh di `D:\xiaozhi-test\digital-human`), disajikan `python -m http.server 8006` → `http://127.0.0.1:8006/index.html` (mic hanya diizinkan di localhost). Kolom OTA di ⚙ → tombol 拨号. Halaman otomatis menyalakan kamera + mic mode auto; avatar bawaan anime perempuan; UI Mandarin (diterjemahkan Chrome: 拨号 = "putar", 设置 = "mendirikan").
+- Halaman tes = modul **`main/digital-human`** (dari ZIP repo) di **`D:\digital-human`**, disajikan `python -m http.server 8006` → `http://127.0.0.1:8006/index.html` (mic hanya diizinkan di localhost). Kolom OTA di ⚙ → tombol 拨号. Kamera + mic mode auto menyala sendiri; UI Mandarin.
 - Rantai lengkap jalan: *"Halo, kamu bisa denger aku nggak?"* → *"Bisa banget, aku denger kok. Ada yang bisa kubantu, Raihan?"*; pertanyaan emas → *"…aku belum punya akses ke data harga emas hari ini…"* (sebelum plugin).
-- **Jeda jawab ±8–12 dtk** (server resmi ±0,65 dtk) + jeda antarkalimat 4–6 dtk → PR utama langkah 10. Petunjuk dari tes 8e: LLM memutuskan memanggil tool dalam **±1 dtk**, tapi suara pertama baru keluar **±10 dtk** sesudahnya → hambatan utama kemungkinan **Edge TTS**, bukan Gemini (dicek di langkah 10: ukur TTS sendiri, bandingkan suara lain/TTS lain).
+- **Jeda jawab ±8–12 dtk** (server resmi ±0,65 dtk). Tes 8e: LLM memanggil tool dalam ±1 dtk tapi suara pertama ±10 dtk sesudahnya → hambatan utama kemungkinan **Edge TTS**. Rantai ini kemudian digantikan Gemini Live (8b–8c).
 - STT: "Halo, kamu…" sempat didengar **"Halo, komentar."** dan dipecah VAD jadi dua ucapan.
 
 **Langkah 8 — harga emas (5 Des; sisi server selesai)** → [ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)
 - `logammulia.com` menolak server (**Akamai 403 Access Denied**: alamat lama maupun `/harga-emas`, `curl` maupun Chromium headless ber-UA jujur). Antam tidak punya API developer. Tidak ditembus. → **HP (Artharium) melapor, server jadi pusat data**, database di mini PC.
 - Galeri24 terbaca server (0,5 dtk) dan jadi cadangan berlabel. 5 Des: Antam 1 g di Galeri24 **Rp2.579.000** vs harga dasar Logam Mulia **Rp2.540.000** (07.18 WIB) → tidak bisa jadi patokan.
-- Layanan **`harga-emas` v0.2.0** (`server/harga-emas/`, README di sana): Python + Playwright/Chromium, SQLite `~/xiaozhi-server/harga-emas-data/harga.db`, port **8090**. `GET /` halaman · `/harga?merek=&gram=` · `/harga/semua` · `/status` · `/ambil` · **`POST /lapor`** (token `LAPOR_TOKEN` di `~/xiaozhi-server/harga-emas.env`, chmod 600, tidak pernah ke repo/chat). Jadwal Galeri24: 06–10 WIB tiap 10 mnt sampai dapat harga hari ini, 10–18 berkala. Situs yang menolak tidak dicoba ulang otomatis 12 jam. 17 tes tanpa jaringan (`python3 -m unittest tes.tes_dasar`).
+- Layanan **`harga-emas` v0.2.0** (`server/harga-emas/`, detail di README-nya): Python + Playwright, SQLite `~/xiaozhi-server/harga-emas-data/harga.db`, port **8090**; `/harga?merek=&gram=`, `/harga/semua`, `/status`, `/ambil`, **`POST /lapor`** (token `LAPOR_TOKEN` di `~/xiaozhi-server/harga-emas.env`, chmod 600, tidak pernah ke repo/chat). Galeri24 dibaca terjadwal 06–18 WIB; situs yang menolak tidak dicoba ulang 12 jam.
 - Plugin **`server/plugins/get_gold_price.py`** (di-mount ke `plugins_func/functions/`): memanggil `http://harga-emas:8090/harga`, mengirim kalimat siap ucap lewat `Action.RESPONSE` (tanpa LLM kedua; angka tidak bisa dikarang; dibaca "dua juta lima ratus…").
 - Perbaikan atas Artharium: berat "1,000 gr" terbaca 1000 g (bukan 1 g); baris tabel dicocokkan dengan spasi apa pun (tab/baris baru).
-- **Tes 8e ✅ (5 Des 17.16 WIB, halaman tes, laptop di-mute):** "Harga emas Antam satu gram hari ini berapa?" → Gemini memanggil `get_gold_price {'gram': 1, 'merek': 'antam'}` dalam ±1 dtk → jawaban cadangan: *"Harga resmi Antam hari ini belum masuk, jadi ini harga Antam di Galeri24. Emas Antam satu gram hari ini dua juta lima ratus tujuh puluh sembilan ribu rupiah. Buyback-nya…"*. Tool call Gemini 3.x lewat endpoint OpenAI aman (jalur `Action.RESPONSE`, tanpa LLM kedua).
+- **Tes 8e ✅ (5 Des, halaman tes):** "Harga emas Antam satu gram hari ini berapa?" → `get_gold_price {'gram': 1, 'merek': 'antam'}` dalam ±1 dtk → jawaban cadangan Galeri24 (Rp2.579.000) lewat `Action.RESPONSE`, tanpa LLM kedua.
 - Menunggu: Artharium `POST /lapor` (brief `docs/sessions/Brief Artharium - lapor harga ke server Speaker AI.md`).
 
 **Langkah 8b — uji Gemini Live (6 Des; arah baru)**
 - Pemicu: komentar penonton EP 08 — Silent Project (Gemini + `google_search` "1 baris"; Gemini Live langsung di ESP32) dan itsobliv.ian (SearXNG lokal). Raihan ingin **kemandirian server**, jadi laporan HP Artharium **ditunda**.
-- Riset 6 Des: `gemini-2.5-flash` dimatikan 1 Des (dialihkan ke 3.8 Flash / 3.5 Flash-Lite). Halaman rate limit project `speaker-ai-server`: **Search grounding** Gemini 3 ke atas = 0, Gemini 2 / 2.5 / Default = **1.500/hari**; Map grounding semua 0; **Live API** (3.8 Live, 4 Live, 3 Flash Live, 2.5 Flash Native Audio Dialog) RPM & RPD **tanpa batas**, TPM 65K (2.5: 1M); 2.5 Flash Lite teks cuma 20 RPD. Search di 3.x/4 Live berbayar: 5.000/bulan gratis setelah billing, lalu $14/1.000.
+- Riset 6 Des (project `speaker-ai-server`): `gemini-2.5-flash` dimatikan 1 Des. **Search grounding** Gemini 3 ke atas = 0, Gemini 2/2.5 = **1.500/hari**; **Live API** RPM & RPD tanpa batas (TPM 65K; 2.5: 1M). Search di 3.x/4 Live berbayar: 5.000/bulan gratis setelah billing, lalu $14/1.000.
 - Tes terpisah `server/tes-live/` (Docker sekali pakai `python:3.12-slim-bookworm`, key dibaca dari `data/.config.yaml` read-only, tidak dicetak): `cek_live.py`, `tes_live.py`, `tes_suara.py`.
 - **google-genai 3.x bawaannya API v1 → Live (WebSocket) HTTP 404.** Wajib `http_options={"api_version": "v1beta"}` (v1alpha juga jalan). Setelah itu 2.5 native audio dan 3.8 Live sama-sama tersambung.
-- Hasil `gemini-2.5-flash-native-audio-preview-12-2025` + `google_search` (pertanyaan dikirim sebagai teks): "Halo…" → suara pertama **1,9 dtk**, tidak mencari; "Harga emas Antam satu gram hari ini berapa?" → suara pertama **2,6 dtk**, Google "harga emas Antam 1 gram hari ini", jawab ***Rp2.540.000* dari logammulia.com** = situs Logam Mulia (diperbarui Minggu 6 Des 07.22 WIB). Rantai lama ±8–12 dtk. Catatan: perubahan harga 6 Des Rp0, jadi belum bukti Google membaca update pagi; uji ulang di hari harga berubah. Model ini dijadwalkan berhenti 31 Mar 2027.
+- Hasil `gemini-2.5-flash-native-audio-preview-12-2025` + `google_search` (pertanyaan teks): "Halo…" → suara pertama **1,9 dtk**; harga Antam → **2,6 dtk**, Google "harga emas Antam 1 gram hari ini", jawab ***Rp2.540.000* dari logammulia.com** = situs Logam Mulia (rantai lama ±8–12 dtk). Harga 6 Des tidak berubah → uji ulang di hari harga berubah. Model ini berhenti 31 Mar 2027.
 - Suara: bawaan model ternyata cewek; dites Charon, Orus, Puck, Achird → **Achird** (cowok, ramah) dipilih Raihan.
-- Berikutnya: sambungkan Live ke speaker **tanpa mengubah firmware** = relay berprotokol xiaozhi di mini PC (cek *Xiaozhi Universal Relay* Node.js atau tulis sendiri); plugin emas & SearXNG jadi function Live. Langkah 9 (speaker pindah server) baru setelah itu — ingat jalan pulang.
+- Lanjutannya: relay berprotokol xiaozhi di mini PC (8c) → speaker tersambung tanpa mengubah firmware (langkah 9).
 
-**Langkah 9 (belum)**
-- Jalan pulang: `D:\esp-backup\xiaozhime-v2.6.0-hijason.bin` → `write-flash 0x0 <file>`.
+**Langkah 8c — relay Gemini Live (6 Des malam)** → kode & tambalan: [`server/relay/README.md`](../../server/relay/README.md)
+- Relay = **salinan [5ch4um1/xiaozhi-server-nodejs](https://github.com/5ch4um1/xiaozhi-server-nodejs)** ("Xiaozhi Universal Relay", MIT, commit `e60ce48`, saran penonton) di `server/relay/`, service `relay` di `server/docker-compose.yml` (container `xiaozhi-relay`, port **3000**, volume `relay-data` untuk daftar perangkat). Berbicara protokol xiaozhi ke speaker dan Gemini Live ke Google → **firmware tidak perlu diubah**, cukup alamat OTA. Server xiaozhi lama tetap jalan di sampingnya.
+- Rahasia: `~/xiaozhi-server/relay.env` (key Gemini disalin dari `.config.yaml` tanpa tampil + password dashboard diketik tersembunyi + token acak), dibuat `relay/buat_relay_env.py` lewat Docker sekali pakai, izin 600. Key AI Studio sekarang **53 karakter** (bukan format lama 39).
+- Dashboard `http://10.42.0.1:3000/` (login password dashboard): perangkat baru muncul **pending** → Approve → baru dapat alamat WebSocket + token sendiri. Atur model/suara/persona per perangkat.
+- Tambalan utama (tanda `[Raihan]`, tabel lengkap di README relay): Google Search di samping tool MCP; API `v1beta`; **`timezone_offset` satuan menit** (aslinya 28800 = maju 20 hari → 420 = WIB); persona Bahasa Indonesia; Achird + 30 suara; log tanpa token; tanpa password bawaan; CORS untuk halaman tes; sesi Gemini ikut ditutup saat perangkat putus; subtitle tidak terpotong di titik angka.
+- **Tes halaman tes** (`D:\digital-human`, OTA diganti `:3000`): pending → approve → tersambung; Google Search + 3 tool MCP halaman tes jalan bareng. "Naik Rp15.000 pada 5 Des" benar (4 Des Rp2.525.000 → Rp2.540.000); harga hari ini Rp2.540.000 (kompas.com / kontan.co.id).
+- **Uji jeda** (relay mencatat per giliran `GILIRAN`/`rincian`, tiap 30 dtk `AUDIO MASUK`; jeda = suara terakhir user → suara jawaban pertama):
+
+| Putaran | Setelan | Jeda |
+|---|---|---|
+| A | bawaan | 5,6 / 12,9 / 18,8 / 26,8 dtk (makin lama) |
+| B | thinking 0 (mic laptop & earphone) | 2,3–44,6 dtk acak. Audio masuk **1,00x waktu nyata**, antrean ke Gemini **0 KB** → jaringan & relay bersih |
+| C | + VAD Gemini hening 500 ms, kepekaan HIGH (derau earphone rms ±90) | 5,3–43,2 dtk acak |
+| **D** | **VAD relay** (`RELAY_VAD=on`: relay kirim `activityStart`/`activityEnd`, VAD Gemini dimatikan; ambang min 350, tahan 700 ms) | **1,7–2,5 dtk** tanpa Google, **3,3–3,8 dtk** dengan Google (+0,7 dtk tunggu hening). Pertanyaan panjang tidak terpotong |
+
+- **Kesimpulan:** biang jeda = **deteksi selesai-ngomong otomatis Gemini** (transkrip user baru muncul 0–43 dtk setelah suara terakhir; sesudahnya suara jawaban menyusul 1–2 dtk). Thinking, jaringan, derau, gema bukan penyebab. Setelan di `environment:` relay → ubah compose + `docker compose up -d relay`, tanpa build.
+- Temuan lain: tanpa earphone suara AI bocor ke mic laptop → AI menjawab dirinya sendiri; salah dengar "Antam" → "antem/khatam"; suara kecil memicu giliran ("うん", rms 879).
+- **Putaran E–H2 (halaman tes + earphone)**, rincian di README relay: audio saat sesi dibuka ditampung; `tts stop` 0,3 dtk setelah suara habis; ambang VAD 600. **Panjang bunyi tidak membedakan kata dari batuk** → syarat ucapan 120 ms + **jawaban dibisukan kalau transkrip cuma bunyi** (`<noise>`, huruf non-Latin, hmm) dan ucapan ≤ 1,2 dtk; tool bawaan relay dimatikan. Sambungan Live putus sendiri ±10 menit (pesan 1008 menyesatkan) → sesi ditutup setelah **120 dtk tanpa ucapan**. Jam di persona basi → **tool lokal `waktu_sekarang`**. `/activate` 202 selama belum disetujui; WebSocket `auto`. Jeda dari akhir ucapan **2–5 dtk** (dengan Google/tool 4–7).
+- Catatan persona (nanti): mengarang ingatan, menjanjikan fitur yang belum ada (musik/Bluetooth), angka emas beda antar sumber.
+
+**Langkah 9 — speaker ke relay (6 Des malam, "tahap 3")**
+- **Tanpa build/flash:** firmware punya halaman setelan WiFi (komponen `78__esp-wifi-connect`, `show_ota_config = true` di `main/boards/common/wifi_board.cc`) dengan kolom **Custom OTA URL** di tab *Advanced*, disimpan di NVS `wifi/ota_url`; kosong = `CONFIG_OTA_URL` bawaan (`https://api.tenclass.net/xiaozhi/ota/`). Masuk: restart speaker, tekan **BOOT sekali** saat masih "menyambung" (`kDeviceStateStarting`) → AP **`Xiaozhi-XXXX`** → buka **`http://192.168.4.1`**.
+- Isi: **`http://192.168.18.79:3000/xiaozhi/ota/`** — speaker tetap di WiFi rumah (IP mini PC dikunci DHCP reservation), tidak perlu hotspot.
+- Lalu: kode aktivasi di OLED → Approve di dashboard (Xiaozhi Devices + MCP Devices, centang MCP speaker di Config) → tes suara.
+- **Jalan pulang utama:** kosongkan kolom Custom OTA URL → Save → restart (speaker masih terdaftar di xiaozhi.me). **Cadangan:** `D:\esp-backup\xiaozhime-v2.6.0-hijason.bin` → `write-flash 0x0 <file>` (menimpa seluruh flash termasuk WiFi).
 - **WPA3:** kalau speaker gagal konek ke hotspot, turunkan hotspot ke WPA2.
+- **Uji pertama (19.54):** tersambung & approve jalan, tapi jawaban berkali-kali **batal sebelum bunyi**: bunyi pendek 0,2–0,4 dtk keras (rms 1.500–2.600, Raihan diam) saat jawaban disiapkan → dianggap user ngomong lagi; transkripnya cuma bunyi → dibisukan. Derau ruang ber-AC lewat mic speaker rms ±350 (earphone ±90).
+- **Perbaikan:** syarat **400 ms** saat menunggu jawaban (utama), pengali derau 2,5, reset VAD kalau audio berhenti, setengah-dupleks + ekor 800 ms (pengaman). Rincian di README relay.
+- **Uji kedua (20.06):** 7 giliran dijawab utuh (jam tepat, Antam & skor bola lewat Google, obrolan), 1 `<noise>` dibisukan, 30 dtk diam tanpa giliran palsu; jeda dari akhir ucapan **2,6–4,6 dtk**.
+- **Fakta firmware:** mic **tidak dikirim selama speaker bicara** (audio masuk 20,8 dtk = jendela 42,8 − AI bicara 22,0) → menyela hanya lewat wake word. Sempat disimpulkan sebaliknya — keliru.
+- **Belum dites:** menyela pakai "Hi, Jason", jawaban panjang, volume lewat MCP speaker (centang di Config). Pantau ambang yang sempat 2.032 (derau 813) dan kemungkinan speaker restart sendiri ±19.54.30 (cek log serial kalau terulang).
 
 **Lain-lain**
 - **Baseline "before" untuk langkah 10 (direkam 3 Des, server resmi):** 6 kalimat tetap + log `content/Footage/EP #7/log.xiaozhi.20261203191037.txt`; tabel lengkap di `content/episodes/ep-07.md`. Hasil: maksud tertangkap **6/6** (salah dengar kata di 4/6: "kantam", "KSP32", "masih", "Pak"), `>>`→`<<` median **±0,65 dtk**, server resmi menyapa "Hai Raihan" dan tahu proyek speakernya (ada memori pengguna) → persona/memori server sendiri perlu setara. **"Tutup mic" sekarang menutup sesi** (`listening -> idle`) — beda dari uji 18 Nov.
@@ -283,6 +313,12 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - google-genai 3.x bawaannya API **v1**; Live (WebSocket) cuma dilayani di v1beta / v1alpha → **HTTP 404** kalau versi tidak diset.
 - **DHCP reservation** ≈ mengunci slave ID Modbus ke nomor seri perangkat: router selalu memberi IP yang sama ke MAC tertentu. Pilih IP yang sedang dipakai → tidak ada yang putus.
 - Di mini PC fanless, casing = satu-satunya pendingin.
+- **VAD** (voice activity detection) = penentu kapan orang mulai/selesai ngomong ≈ squelch di radio HT / debounce tombol: terlalu peka = motong, terlalu malas = nunggu lama. VAD otomatis Gemini Live tidak andal untuk audio kita (jeda acak 5–43 dtk); VAD sederhana di relay (energi suara + tahan 0,7 dtk) bikin stabil 2–4 dtk.
+- **Ukur dulu, baru ganti setelan:** thinking & setelan VAD Gemini ternyata bukan penyebab; pengukur `AUDIO MASUK` (1,00x, antrean 0 KB) langsung menghapus tersangka jaringan.
+- `timezone_offset` di jawaban OTA xiaozhi bersatuan **menit** (420 = WIB), bukan detik.
+- **Panjang bunyi tidak membedakan kata dari batuk** ("Ya" 120 ms, batuk 500 ms). Yang membedakan = isi: transkrip Gemini sendiri (`<noise>`, huruf non-Latin) dipakai sebagai saringan ≈ cek CRC setelah frame diterima, bukan menebak dari panjang frame.
+- **Sambungan Gemini Live umurnya ±10 menit**; diputus dengan pesan 1008 yang menyesatkan (seolah masalah key). Sesi panjang perlu *session resumption*.
+- Info yang berubah (jam) jangan ditanam di prompt awal sesi — sediakan tool yang membaca nilai saat ditanya (≈ baca RTC tiap kali, bukan nilai saat boot).
 
 ---
 
@@ -318,6 +354,9 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - **IP mini PC dikunci `192.168.18.79`** lewat DHCP reservation di router (sempat mau dilewati, akhirnya dipasang) — 5 Des 2026.
 - **Harga emas: HP melapor, server rumah jadi pusat data, database di mini PC**; Galeri24 cadangan berlabel; situs yang menolak tidak ditembus — 5 Des 2026, [ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md).
 - **Arah otak baru (uji coba): Gemini Live** — satu model yang langsung dengar & ngomong + Google Search, menggantikan rantai Groq → Gemini → Edge TTS; suara **Achird**; laporan HP Artharium ditunda (Raihan ingin kemandirian server) — 6 Des 2026. Final setelah tersambung ke speaker.
+- **Relay: Xiaozhi Universal Relay** (salinan + tambalan di `server/relay/`, MIT), jalan berdampingan dengan server xiaozhi di port 3000; key Gemini boleh juga di `~/xiaozhi-server/relay.env` (izin 600, dibuat skrip tanpa menampilkan isi) — 6 Des 2026.
+- **Deteksi selesai-ngomong di relay** (`RELAY_VAD=on`), bukan VAD otomatis Gemini; thinking dimatikan (`GEMINI_THINKING_BUDGET=0`) — 6 Des 2026 (hasil uji 8c).
+- **Speaker pindah ke relay lewat kolom *Custom OTA URL*** (tanpa build/flash, WiFi rumah, alamat `192.168.18.79:3000`); jalan pulang = kosongkan kolom itu — 6 Des 2026 (langkah 9).
 
 ## 8. Belum diputuskan
 
@@ -328,8 +367,8 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Wake word custom "Dexter" (kerjaan teknis tersendiri)
 - Tahap 2 server: VPS vs Cloudflare Tunnel
 - Sumber berita untuk plugin (harga emas sudah: ADR 0011)
-- **Google Search grounding** (Gemini mencari sendiri untuk pertanyaan acak: berita, skor, film) — **ditunda, plugin dulu karena gratis** (Raihan, 5 Des). Dicek 5 Des: tidak bisa lewat endpoint kompatibel OpenAI yang dipakai sekarang (perlu jalur Gemini asli = tulis provider sendiri); free tier Gemini 3 kemungkinan 0, tier berbayar 5.000 prompt/bulan gratis lalu $14/1.000 pencarian. Harga emas tetap lewat plugin (sumber pasti, angka tidak diubah model, ada riwayat). **Update 6 Des:** lewat Gemini Live 2.5 native audio, search gratis 1.500/hari terbukti jalan (8b).
-- Model Live final: 2.5 native audio (search gratis, berhenti 31 Mar 2027) vs 3.8 / 4 Live (search berbayar setelah billing) · relay: Xiaozhi Universal Relay vs tulis sendiri · SearXNG lokal sebagai cadangan search
+- **Google Search grounding**: ditunda 5 Des (tidak bisa lewat endpoint kompatibel OpenAI; Gemini 3 free tier 0, berbayar $14/1.000 setelah 5.000/bulan). **Update 6 Des:** lewat Gemini Live 2.5 native audio gratis 1.500/hari, terbukti di relay & speaker.
+- Model Live final: 2.5 native audio (search gratis, berhenti 31 Mar 2027) vs 3.8 / 4 Live (search berbayar setelah billing) · ~~relay: Xiaozhi Universal Relay vs tulis sendiri~~ (dipilih Universal Relay, 6 Des) · SearXNG lokal sebagai cadangan search
 - "Colek" HP tiap pagi lewat FCM (Artharium sudah pakai FCM via Supabase) — opsional
 
 ## 9. Menunggu / to-do kecil
@@ -339,7 +378,11 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Kalau ada modul tidak jalan: sketch tes Arduino per modul (I2C scan/OLED, sinus 1 kHz MAX98357, level meter INMP441, animasi WS2812).
 - Mini PC #1: pasta thermal + Memtest86+.
 - ~~Artharium: `POST /lapor` + baca `/harga/semua`~~ — **ditunda 6 Des** (arah Gemini Live; brief tetap di `docs/sessions/`).
-- **Relay Gemini Live ↔ protokol xiaozhi** di mini PC (langkah berikut setelah 8b).
+- ~~**Relay Gemini Live ↔ protokol xiaozhi** di mini PC~~ — jalan 6 Des (8c).
+- ~~Sebelum langkah 9: 3 perbaikan relay~~ — selesai putaran E–H2 (8c).
+- Sisa tes langkah 9 di speaker: menyela pakai wake word, jawaban panjang, volume lewat MCP speaker (centang di Config dashboard).
+- Relay nanti: *session resumption* untuk obrolan > 10 menit; persona (jangan mengarang ingatan / menjanjikan fitur yang belum ada); patokan harga Antam yang konsisten (layanan `harga-emas` sebagai tool?).
+- `git push` commit lokal (main ahead) dari VS Code; hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206`.
 - Sapaan & wake word bawaan server masih Mandarin (lihat langkah 6) — bereskan sebelum langkah 9.
 - `12 updates` di mini PC: jalankan `apt upgrade` di terminal mini PC langsung, bukan lewat SSH hotspot.
 
@@ -353,8 +396,10 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | Free tier Gemini ketat (20 RPD Flash, 500 RPD Flash-Lite) | Flash-Lite; LLM bisa diganti (format OpenAI) |
 | Situs harga emas menolak bot / ganti struktur | Tidak ditembus; HP sebagai pembaca resmi; cadangan Galeri24; pengurai dites ulang |
 | IP LAN mini PC berubah (router di-reset pabrik / ganti router) | DHCP reservation (5 Des). Kalau hilang: pasang lagi, atau cek IP lewat SSH hotspot `10.42.0.1` → `hostname -I` lalu ganti alamat di pengaturan Artharium. Sebelum rekam payoff EP 09, buka `http://192.168.18.79:8090` dari HP dulu |
-| Tanpa AEC hardware | Terima di MVP; upgrade codec/mic array nanti |
+| Tanpa AEC hardware | Terima di MVP (firmware tidak kirim mic saat bicara; relay setengah-dupleks → menyela lewat wake word); upgrade codec/mic array nanti |
 | Model Live 2.5 native audio berhenti 31 Mar 2027 / free tier berubah (2.5 Flash sudah dimatikan 1 Des) | Pindah ke 3.8 / 4 Live (search berbayar) atau SearXNG lokal; script tes di `server/tes-live/` |
+| VAD otomatis Gemini tidak andal (jeda acak 5–43 dtk, uji 8c) | VAD di relay (`RELAY_VAD=on`); ambang & waktu tahan diatur lewat compose |
+| Tool bawaan relay bisa menyetujui perangkat / mengganti persona lewat suara | Hanya di LAN rumah; dashboard pakai password; pantau tab perangkat |
 | Server resmi xiaozhi.me bukan untuk komersial | Fase 2 server sendiri |
 | Jual perangkat nirkabel di Indonesia | Sertifikasi Komdigi sebelum produksi |
 
@@ -364,9 +409,9 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 
 - Laptop Windows (Git Bash/MINGW64 + PowerShell). Repo **`D:\VScode\Speaker-AI-Esp32`** (pindah 22 Nov dari path berspasi), GitHub **`RaihanAlfarij/speaker-ai-esp32`** (branch main, MIT).
 - Port speaker: **COM5** (CH343).
-- Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Halaman tes: `D:\xiaozhi-test\digital-human`.
+- Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Relay: `relay.env` (rahasia) + volume Docker `relay-data` juga hanya di mini PC. Halaman tes: `D:\digital-human`.
 - Backup firmware: `D:\esp-backup\`.
-- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
+- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
 
@@ -382,4 +427,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 2 Des | Mini PC #1 tumbang (kernel panic) → mini PC #2; Ubuntu 26.04 + SSH via hotspot + Docker selesai. Dijeda di langkah 5 (API key) |
 | 3 Des | Briefing: tujuan server dikoreksi (kemandirian & info terkini, bukan salah tangkap); peta server jadi 11 langkah (+ plugin harga emas/berita); konten jadi 1 progress 1 EP (ADR 0009–0010). Malamnya: rekaman "before" + log baseline di server resmi |
 | 4–5 Des | **Server sendiri jalan**: API key, xiaozhi-esp32-server v0.9.7 di Docker (fix Edge TTS 403 + LLM via endpoint OpenAI), tes laptop berhasil (payoff EP 08). Langkah 8: Logam Mulia menolak server (Akamai 403) → layanan `harga-emas` + plugin, harga resmi lewat laporan HP Artharium (ADR 0011). Malamnya: DHCP reservation mini PC di router |
-| 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda |
+| 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda. Malam: **relay Gemini Live** jalan di mini PC (port 3000) lewat halaman tes; jeda acak 5–43 dtk ditelusuri 4 putaran → VAD Gemini; VAD di relay → **1,7–3,8 dtk**; lanjut putaran E–H2: saring bunyi lewat transkrip, tool jam, tutup sesi diam 120 dtk (batas sambungan Live ±10 mnt) → **speaker asli tersambung ke relay** lewat *Custom OTA URL* (tanpa flash); uji pertama jawaban batal oleh bunyi pendek → syarat 400 ms saat menunggu jawaban → uji kedua mulus |

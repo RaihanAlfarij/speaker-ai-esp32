@@ -85,6 +85,12 @@ const RELAY_ECHO_TAIL_MS = Number(process.env.RELAY_ECHO_TAIL_MS || 800);
 // derau sesaat tidak membatalkan jawaban yang sedang disiapkan Gemini. Ini biang "kepotong" di uji speaker pertama
 // (6 Des): bunyi 0,2-0,4 dtk rms +-2.000 saat Raihan diam membatalkan jawaban sebelum sempat bunyi.
 const RELAY_VAD_BUSY_MS = Number(process.env.RELAY_VAD_BUSY_MS || 400);
+// [Raihan] 8 Des malam: setelah user selesai ngomong, bunyi/ucapan baru TIDAK memotong jawaban yang sedang disiapkan
+// (Raihan: "kalau gue diem dan kalimat belum selesai itu salah gue, Dexter tetap nyaut"). Uji 8 Des 22.55: dua bunyi
+// 0,6 & 0,4 dtk saat Dexter googling memotong jawaban dua kali; sisa gilirannya cuma "<noise>" -> jawaban dibisukan.
+// on = RELAY_VAD_BUSY_MS diabaikan. Pengaman: kunci lepas sendiri kalau jawaban belum datang setelah ..._MAKS_MS.
+const RELAY_KUNCI_MIKIR = !['off', 'false', '0'].includes((process.env.RELAY_KUNCI_MIKIR || 'on').trim().toLowerCase());
+const RELAY_KUNCI_MIKIR_MAKS_MS = Number(process.env.RELAY_KUNCI_MIKIR_MAKS_MS || 15000);
 // Ambang nyata = maks(ambang min, derau x pengali). Mic speaker di ruangan ber-AC: derau rms ±350-450.
 const RELAY_VAD_NOISE_MULT = Number(process.env.RELAY_VAD_NOISE_MULT || 2.5);
 // Bisukan jawaban kalau yang didengar Gemini cuma bunyi ("<noise>", huruf non-Latin seperti うん/아, atau gumaman hmm/eh).
@@ -107,6 +113,22 @@ const RELAY_END_WAIT_MS = Number(process.env.RELAY_END_WAIT_MS || 6000);
 const RELAY_END_GAP_MS = Number(process.env.RELAY_END_GAP_MS || 500);
 const RELAY_END_FORCE_MS = Number(process.env.RELAY_END_FORCE_MS || 500);
 const RELAY_BUILTIN_TOOLS = ['on', 'true', '1'].includes((process.env.RELAY_BUILTIN_TOOLS || '').trim().toLowerCase());
+
+// [Raihan] Muka OLED Dexter (8 Des 2026): relay mengirim pesan xiaozhi {type:'llm', emotion} ke perangkat.
+//  thinking = mikir (user selesai ngomong s/d suara jawaban keluar, termasuk saat googling)
+//  neutral  = mata bulat, happy = mata senyum (kata ceria di subtitle yang sedang diucapkan, atau pamitan)
+//  Firmware tidak punya keadaan "mikir"; tanpa pesan ini muka mikir & senyum tidak pernah muncul.
+const RELAY_MUKA = !['off', 'false', '0'].includes((process.env.RELAY_MUKA || 'on').trim().toLowerCase());
+// Kata/ungkapan ceria, pisahkan koma. Tawa (haha, hehe, wkwk) selalu dihitung.
+const RELAY_SENYUM_KATA = (process.env.RELAY_SENYUM_KATA
+  || 'mantap,mantul,sip,siap,sama-sama,asik,asyik,keren,seru,yeay,hore,dadah,sampai jumpa,sampai nanti,bye')
+  .split(',').map(k => k.trim().toLowerCase()).filter(Boolean);
+const POLA_SENYUM = new RegExp('(^|[^\\p{L}])('
+  + [...RELAY_SENYUM_KATA.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), '(?:ha){2,}h?', '(?:he){2,}h?', 'w+k+(?:w+k+)+'].join('|')
+  + ')(?=$|[^\\p{L}])', 'iu');
+function adaKataCeria(teks) {
+  return POLA_SENYUM.test(String(teks || ''));
+}
 
 const GUMAMAN = new Set(['hmm', 'hm', 'hmmm', 'mm', 'mmm', 'eh', 'ehm', 'em', 'emm', 'ah', 'oh', 'uh', 'um', 'umm', 'eee',
   'うん', 'うーん', 'ん', 'えー', 'あー', '음', '어', '아']); // [Raihan] gumaman yang ditranskrip Gemini dengan huruf Jepang/Korea
@@ -877,6 +899,14 @@ wssXiaozhi.on('connection', (ws, req) => {
   let akhiriTimer = null;
   let lastModelAudioAt = 0;     // potongan suara jawaban terakhir diterima dari Gemini (yang diputar)
   let modelMenjawab = false;     // [Raihan] Gemini sedang menyusun jawaban (user selesai ngomong -> turn_complete/interrupted)
+  let adaPotongan = false;       // [Raihan] jawaban sempat dipotong ucapan baru: jawaban berikutnya (atas gabungan ucapan) tidak dibisukan
+  let mukaGiliran = null;        // [Raihan] emosi muka OLED terakhir yang dikirim relay: 'thinking' | 'neutral' | 'happy'
+  function kirimMuka(emosi, alasan) {
+    if (!RELAY_MUKA || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify({ type: 'llm', session_id: sessionId, emotion: emosi }));
+    mukaGiliran = emosi;
+    logger.info(`[${sessionId}] Muka OLED: ${emosi} (${alasan})`);
+  }
   // [Raihan] Firmware (SEND_WAKE_WORD_DATA=y) mengirim rekaman wake word SEBELUM pesan listen/detect. Rekaman itu tidak
   // diteruskan ke Gemini: sering salah transkrip (huruf Thai), dikirim sekaligus sehingga VAD memecahnya, dan balasan
   // sapaan "Hi Jason" makan 3,8-6,2 dtk (uji 8 Des). Dilepas saat pesan listen pertama, atau setelah 3 dtk.
@@ -971,17 +1001,19 @@ wssXiaozhi.on('connection', (ws, req) => {
         vadLastSpeechAt = t;
         if (rms > vadCalonPeak) vadCalonPeak = rms;
       }
-      const syaratMs = isSpeaking ? RELAY_VAD_BARGEIN_MS : (menungguJawaban ? Math.max(RELAY_VAD_BUSY_MS, RELAY_VAD_MIN_SPEECH_MS) : RELAY_VAD_MIN_SPEECH_MS);
+      const kunciMikir = RELAY_KUNCI_MIKIR && menungguJawaban && t - lastActivityEndAt < RELAY_KUNCI_MIKIR_MAKS_MS; // [Raihan]
+      const syaratMs = isSpeaking ? RELAY_VAD_BARGEIN_MS : (kunciMikir ? Infinity : (menungguJawaban ? Math.max(RELAY_VAD_BUSY_MS, RELAY_VAD_MIN_SPEECH_MS) : RELAY_VAD_MIN_SPEECH_MS));
       if (vadCalonLoud * 60 >= syaratMs) {
         // [Raihan] Pasti ucapan: baru sekarang Gemini diberi tahu, potongan yang ditahan ikut dikirim (tidak ada yang hilang)
         vadState = 'ngomong';
         lastUserActivityAt = Date.now();
         logger.info(`[${sessionId}] VAD: mulai ngomong (rms puncak ${Math.round(vadCalonPeak)}, ambang ${Math.round(ambang)}, derau ${Math.round(vadNoiseFloor)}${isSpeaking ? ', menyela AI' : ''})`);
         provider.activityStart();
+        if (mukaGiliran === 'thinking') kirimMuka('neutral', 'user ngomong lagi'); // [Raihan]
         for (const c of vadCalon) provider.sendAudio(c);
         vadCalon = [];
       } else if (t - vadLastSpeechAt >= RELAY_VAD_HANG_MS) {
-        logger.info(`[${sessionId}] VAD: bunyi pendek diabaikan (${vadCalonLoud * 60} ms di atas ambang, rms puncak ${Math.round(vadCalonPeak)}${isSpeaking ? ', saat AI bicara' : ''})`);
+        logger.info(`[${sessionId}] VAD: ${kunciMikir ? 'bunyi saat Dexter mikir diabaikan' : 'bunyi pendek diabaikan'} (${vadCalonLoud * 60} ms di atas ambang, rms puncak ${Math.round(vadCalonPeak)}${isSpeaking ? ', saat AI bicara' : ''})`);
         vadState = 'diam';
         vadCalon = [];
       }
@@ -998,6 +1030,7 @@ wssXiaozhi.on('connection', (ws, req) => {
         turnUcapanMs += vadLastSpeechAt - vadSpeechStartAt + 120;
         lastUserActivityAt = Date.now();
         logger.info(`[${sessionId}] VAD: selesai ngomong (${detik(vadLastSpeechAt - vadSpeechStartAt + 120)} dtk ucapan)`);
+        kirimMuka('thinking', 'selesai ngomong'); // [Raihan]
       }
     }
   }
@@ -1087,6 +1120,7 @@ wssXiaozhi.on('connection', (ws, req) => {
           logger.debug(`[${sessionId}] Sending to Xiaozhi: ${JSON.stringify(payload)}`);
           if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(payload));
           lastTtsTime = now;
+          if (mukaGiliran !== 'happy' && adaKataCeria(textToSend)) kirimMuka('happy', 'kata ceria'); // [Raihan]
 
           // Calculate delay for this message based on its length to give the user time to read.
           // We use a base of 2000ms minimum, scaling up linearly with the character count.
@@ -1268,6 +1302,7 @@ wssXiaozhi.on('connection', (ws, req) => {
       // [Raihan] Putuskan sekali per giliran: kalau transkrip user cuma bunyi, jawaban tidak diputar.
       function putuskanBisu() {
           if (turnMuted !== null) return turnMuted;
+          if (adaPotongan) { turnMuted = false; return false; }   // [Raihan] Gemini menjawab gabungan ucapan sebelum dipotong
           if (!RELAY_MUTE_NOISE || turnInputText.trim() === '') return false;   // belum ada transkrip: jangan bisukan
           turnMuted = cumaBunyi(turnInputText) && turnUcapanMs <= RELAY_MUTE_MAX_MS;
           if (turnMuted) {
@@ -1307,6 +1342,7 @@ wssXiaozhi.on('connection', (ws, req) => {
           if (!isSpeaking) {
               isSpeaking = true;
               ws.send(JSON.stringify({ type: 'tts', state: 'start', session_id: sessionId }));
+              if (mukaGiliran === 'thinking') kirimMuka('neutral', 'mulai ngomong'); // [Raihan]
           }
           encoder.write(audioBuf);
       });
@@ -1360,12 +1396,14 @@ wssXiaozhi.on('connection', (ws, req) => {
       });
 
       newProvider.on('turn_complete', () => {
+          if (firstAudioAt) adaPotongan = false; // [Raihan] giliran yang dibatalkan (tanpa suara) tidak mereset penanda
           menungguJawaban = false;
           modelMenjawab = false;  // [Raihan]
           if (buangJawaban) logger.info(`[${sessionId}] Sisa jawaban yang dibatalkan perangkat selesai dibuang`);
           buangJawaban = false;   // [Raihan]
           if (turnMuted) {
               logger.info(`[${sessionId}] GILIRAN DIBISUKAN: dengar "${potong(turnInputText)}" (cuma bunyi) -> jawaban tidak diputar: "${potong(turnOutputText)}"`);
+              if (mukaGiliran === 'thinking') kirimMuka('neutral', 'giliran dibisukan'); // [Raihan]
               outputTranscriptionBuffer = '';
               resetGiliran();
               return;
@@ -1398,6 +1436,7 @@ wssXiaozhi.on('connection', (ws, req) => {
           modelMenjawab = false;  // [Raihan]
           buangJawaban = false;   // [Raihan]
           logger.info(`[${sessionId}] Jawaban dipotong (user ngomong lagi).`); // [Raihan]
+          adaPotongan = true; // [Raihan]
           // Yang didengar sebelum dipotong tetap dihitung: jawaban berikutnya biasanya menjawab gabungan keduanya
           const simpanDengar = turnInputText;
           const simpanUcapan = turnUcapanMs;
@@ -1435,6 +1474,7 @@ wssXiaozhi.on('connection', (ws, req) => {
                   if (akhiriSudahPamit) akhiriKunci = true;
               }
               logger.info(`[${sessionId}]   akhiri_percakapan -> ${akhiriSudahPamit ? 'sudah pamit, tutup setelah suaranya habis' : 'tunggu pamitan, lalu tutup'}`);
+              if (mukaGiliran !== 'happy') kirimMuka('happy', 'pamitan'); // [Raihan]
               if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ ok: true, catatan: akhiriSudahPamit ? 'Mic segera ditutup. Kamu sudah pamit, jangan bicara lagi.' : 'Mic ditutup setelah kamu pamit. Ucapkan satu salam penutup singkat sekarang.' }));
               jadwalkanAkhiri();
               return;

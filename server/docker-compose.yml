@@ -77,11 +77,14 @@ services:
       - RELAY_HALF_DUPLEX=on          # jaring pengaman: saat AI bicara + ekor, bunyi mic diabaikan (firmware sendiri tidak kirim mic saat bicara; menyela via wake word)
       - RELAY_ECHO_TAIL_MS=800        # sisa suara di penyangga speaker + gaung setelah tts stop
       - RELAY_VAD_BUSY_MS=400         # saat menunggu jawaban, bunyi < ini tidak membatalkan jawaban (perbaikan utama uji speaker 6 Des)
+      - RELAY_KUNCI_MIKIR=on          # setelah user selesai ngomong, bunyi/ucapan baru tidak memotong jawaban yang disiapkan (8 Des malam; on = RELAY_VAD_BUSY_MS diabaikan)
       - RELAY_VAD_NOISE_MULT=2.5      # ambang = maks(min, derau x ini); derau speaker di ruang ber-AC +-350
       - RELAY_MUTE_NOISE=on           # transkrip cuma bunyi (<noise>, うん, hmm) -> jawaban tidak diputar
       - RELAY_MUTE_MAX_MS=1200        # ... tapi hanya kalau ucapannya pendek (batuk); ucapan panjang tetap diputar
       - RELAY_IDLE_CLOSE_S=60         # diam 1 menit -> sambungan ditutup, speaker siaga (Gemini Live maks +-10 menit/sambungan)
       - RELAY_BUILTIN_TOOLS=off       # tool bawaan relay lewat suara (sempat terpanggil oleh batuk)
+      - RELAY_MUKA=on                 # muka OLED Dexter: kirim mikir/netral/senyum ke perangkat (8 Des; off = muka mikir & senyum tidak muncul)
+      # - RELAY_SENYUM_KATA=mantap,sip,siap,sama-sama   # kata ceria -> mata senyum (tawa haha/hehe/wkwk selalu dihitung); kosong = daftar bawaan di app.js
       - TTS_STOP_DELAY_MS=300         # jeda suara terakhir -> tts stop (perangkat kembali mendengar)
     ports:
       - "3000:3000"       # dashboard + OTA + WebSocket relay: http://10.42.0.1:3000/

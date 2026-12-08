@@ -4,6 +4,33 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-08 (malam) — Ide pengisi "BREAD-board" disimpan
+
+Ide Raihan untuk setelah seri Speaker AI kelar: semua breadboard sudah terisi prototipe → payoff roti tawar dipasangi komponen dan nyala. Dinilai masuk (etalase proyek sendiri + payoff fisik kebaca 1 detik), dengan masukan soal 5 dtk pertama, kata "breadboard" di layar, sambungan kabel langsung di roti. Dicatat di `konten.md` 3.4.
+
+**File diubah:** `docs/catatan/konten.md` (+ Project), devlog ini.
+
+---
+
+## 2026-12-08 (malam) — Langkah 10b: muka OLED Dexter + relay kirim emosi muka + kunci mikir
+
+Desain didiskusikan dulu satu per satu, baru kode (keputusan Raihan): kanvas penuh 128×64; **diam** = jam besar Inter Regular (garis 3 px) yang **gulir turun** tiap ganti menit + mata tidur, layar redup, geser 2 px/menit; **dengerin** = mata bulat kedip acak; **mikir/googling** = mata melirik + titik berjalan; **ngomong** = mata mantul, **senyum** kalau ada kata ceria / pamitan; WiFi & baterai cuma saat bermasalah; subtitle tidak tampil.
+
+- **Firmware (build ketiga):** `DexterDisplay` (turunan `OledDisplay`) + `font_jam_dexter.c` (bitmap Inter 20×24, 1 bpp, OFL) di folder board; `compact_wifi_board.cc` 2 baris. Cek kompilasi g++ di VM laptop sebelum build (nol error). App +6 KB, sisa 38%. Fakta penting: port LVGL monokrom **hitam = piksel nyala** dan mengirim layar penuh 1 KB tiap refresh.
+- **Cadangan:** `D:\esp-backup\xiaozhi-app-8des-ting.bin` (app build kedua) — jalan pulang `write-flash 0x20000`.
+- **Rekaman:** 3 shot layar lama (before) → flash → muka baru (after), lalu take mikir → senyum → pamitan 2 angle.
+- **Relay:** emosi `thinking` / `neutral` / `happy` ke perangkat (`RELAY_MUKA`, `RELAY_SENYUM_KATA`). Googling tidak bisa dideteksi duluan (kata kunci Google datang ±10 dtk setelah jawaban mulai) → satu muka dengan mikir.
+- **Uji 22.52:** emosi keluar pas ("mantap", "seru" → senyum, pamitan senyum). Tapi bunyi 0,6 & 0,4 dtk saat Dexter googling memotong jawaban 2×, sisa giliran `<noise>` → jawaban sutradara Doomsday dibisukan. → **Kunci mikir** (`RELAY_KUNCI_MIKIR`): setelah user selesai ngomong, bunyi baru diabaikan sampai jawaban keluar; jawaban setelah potongan tidak dibisukan. **Uji 23.07:** bunyi saat mikir diabaikan, tidak ada yang terpotong.
+- Temuan: Dexter **ngarang ingatan** ("rencana liburan", "film sci-fi"); "Hi, Jason" tidak bisa nyela saat mikir (`WAKE_WORD_DETECTION_IN_LISTENING` mati); touch 1 saat mikir menutup obrolan.
+
+Log: `content/Footage/EP #10/Log relay/` (2252, 2307). Catatan lengkap: `teknis.md` langkah 10b.
+
+**File baru:** `firmware/xiaozhi-esp32/main/boards/bread-compact-wifi/dexter_display.h`, `dexter_display.cc`, `font_jam_dexter.c`; log relay 2252 & 2307 (lokal, di-ignore git); `D:\esp-backup\xiaozhi-app-8des-ting.bin`. **File diubah:** `compact_wifi_board.cc` (fork), `server/relay/app.js` + `README.md`, `server/docker-compose.yml`, `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. **Belum di-commit** (fork maupun repo utama).
+
+**Berikutnya:** persona (larang ngarang ingatan/aksi, baris "kurang jelas → minta ulang"), lalu tes 6 kalimat dibanding rekaman before. Nanti: muka sedih/kesel, mata mantul ikut suara asli.
+
+---
+
 ## 2026-12-08 (sore) — Langkah 10: Dexter di speaker (Orus, gue/lu, tutup mic, ting)
 
 Arah EP 10–12 didiskusikan ulang dengan Raihan (belum diputuskan, belum didokumentasikan). Sisi teknis EP 10 dikerjakan, satu langkah per uji di speaker asli (log relay dikirim Raihan tiap uji):

@@ -106,6 +106,7 @@ Wake word harus dekat mic · speaker terlalu kecil, belum bisa tuning, belum ste
 - Base **xiaozhi-esp32**, board profile `bread-compact-wifi`, OLED SH1106 128×64. Versi source 2.6.0.
 - Fork **`RaihanAlfarij/xiaozhi-esp32`** dipasang sebagai submodule `firmware/xiaozhi-esp32` (branch kerja `speaker-ai`, remote `upstream` → `78/xiaozhi-esp32`).
 - **Fondasi (a) "bisa build firmware sendiri" SELESAI 1 Des 2026.** Firmware di speaker sekarang hasil build sendiri, perilaku identik dengan versi xiaozhi.me: OLED bersih, UI Bahasa Indonesia, wake word "Hi, Jason", bisa ngobrol. Jeda jawab ±1–1,5 dtk.
+- **Build kedua 8 Des:** sama dengan 1 Des + `CONFIG_SEND_WAKE_WORD_DATA=n` (bunyi "ting" saat siap dengar), lewat `sdkconfig_append` di `main/boards/bread-compact-wifi/config.json` (fork, branch `speaker-ai`). `scripts/build.py` menanyakan varian → pilih **1 `bread-compact-wifi`** (sama dengan 1 Des; jenis OLED tetap diatur `display_model`). Flash `idf.py -p COM5 flash monitor` — NVS (WiFi + Custom OTA URL) aman.
 
 ### Toolchain (laptop Windows Raihan)
 - **ESP-IDF v6.1.1** di `C:\esp\v6.1.1\esp-idf`, tools di `C:\Espressif\tools`, venv `C:\Espressif\tools\python\v6.1.1\venv`. Dipasang lewat **EIM** (cara resmi sejak v6.0). Source butuh ≥ 6.0.1; IDF 5.x tidak didukung. Versi extension VS Code (v2.3.x) **bukan** versi ESP-IDF.
@@ -132,12 +133,13 @@ python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word wn9_
 | `CONFIG_USE_AFE_WAKE_WORD` | y |
 | `CONFIG_SPIRAM` + `CONFIG_SPIRAM_MODE_OCT` | y |
 | `CONFIG_ESPTOOLPY_FLASHSIZE` | 16MB |
+| `CONFIG_SEND_WAKE_WORD_DATA` | **n** (8 Des, lewat `config.json` board) → bunyi "ting", rekaman wake word tidak dikirim |
 
 App 2,46 MB dari partisi 0x3f0000 → sisa 39%.
 
 Opsi yang **belum** diubah, untuk nanti:
 - `WAKE_WORD_DETECTION_IN_LISTENING` (default n) — kalau y, percakapan bisa disela (barge-in).
-- `SEND_WAKE_WORD_DATA` (default y) — kirim potongan audio wake word ke server.
+- ~~`SEND_WAKE_WORD_DATA`~~ — diubah ke n 8 Des (langkah 10).
 
 ### Flash & log
 - **Utama:** `idf.py -p COM5 flash monitor` — tulis per-partisi, **NVS tidak tertimpa** (kredensial WiFi aman).
@@ -210,7 +212,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 | 7 | Tes server tanpa speaker: buka alamat OTA di browser + halaman tes repo pakai mic laptop | ✅ 5 Des (payoff EP 08 terekam) |
 | 8 | **Plugin info terkini** (baru 3 Des): harga emas Antam 1 gram hari ini dulu (patokan), lalu berita. Tes lewat halaman tes; angka harus sama dengan situs resmi Logam Mulia hari itu. Kode plugin di `server/plugins/` | ⏳ Sisi server selesai & plugin terbukti lewat halaman tes 5 Des (`harga-emas` v0.2.0 + `get_gold_price`). Harga resmi **terbukti 6 Des lewat Gemini Live + Google Search** (catatan 8b); laporan HP Artharium ([ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)) **ditunda**. Relay Gemini Live jalan & jeda jawab beres di halaman tes (catatan 8c); harga emas lewat speaker ✓ 6 Des |
 | 9 | Arahkan speaker ke server sendiri: **ingatkan jalan pulang dulu**, ganti alamat OTA firmware, build, `idf.py -p COM5 flash monitor`. Speaker disambung ke hotspot `ai-server`. **Rekaman "before" (konten) diambil sebelum langkah ini**. Tujuan sejak 6 Des: **relay** `http://10.42.0.1:3000/xiaozhi/ota/` (perangkat di-approve di dashboard) | ✅ 6 Des malam ("tahap 3"): lewat kolom *Custom OTA URL* **tanpa build/flash**, speaker tetap di WiFi rumah → `http://192.168.18.79:3000/xiaozhi/ota/` → approve → uji kedua mulus (catatan langkah 9) |
-| 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⏳ **di sini.** Harga emas & jam lewat speaker ✓ 6 Des; sisa tes langkah 9, perbandingan dengan rekaman before, persona belum |
+| 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⏳ **di sini.** Harga emas & jam lewat speaker ✓ 6 Des. **8 Des sore:** suara Orus + persona Dexter gue/lu, tidur sendiri 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus, rekaman wake word tidak diteruskan, aturan bisu dipersempit, bunyi "ting" siap dengar (build firmware kedua) — catatan langkah 10. Sisa: **muka OLED**, perbandingan 6 kalimat before, persona (jangan pura-pura bisa) |
 | 11 | Catat `docs/devlog.md` + perbarui catatan | ⬜ |
 
 ### Catatan teknis langkah 5–9 (diperbarui 5 Des)
@@ -287,6 +289,17 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - **Fakta firmware:** mic **tidak dikirim selama speaker bicara** (audio masuk 20,8 dtk = jendela 42,8 − AI bicara 22,0) → menyela hanya lewat wake word. Sempat disimpulkan sebaliknya — keliru.
 - **Belum dites:** menyela pakai "Hi, Jason", jawaban panjang, volume lewat MCP speaker (centang di Config). Pantau ambang yang sempat 2.032 (derau 813) dan kemungkinan speaker restart sendiri ±19.54.30 (cek log serial kalau terulang).
 
+**Langkah 10 — uji & tuning di speaker (8 Des sore)** → rincian tambalan relay: [`server/relay/README.md`](../../server/relay/README.md)
+- **Suara Orus** (menggantikan Achird): dipilih dari audisi 16 suara cowok bawaan Gemini Live — sampel `content/Footage/EP #10/Pengisi Suara Speaker/` (skrip `server/tes-live/sampel_suara.py`, kalimat gue/lu sama, volume disamakan); Achird & Orus dicoba langsung di speaker, Orus "lebih enteng, cocok buat gue/lu". Dipasang di Voice Override perangkat (dashboard) + `GEMINI_VOICE=Orus` di compose.
+- **Persona perangkat** (dashboard → Config → System Prompt): nama **Dexter**, gaya **gue/lu**, "kalau ditanya nama, jawab Dexter" (persona lama aku/kamu + "nama masih rahasia" disalin dulu ke Notepad). Konsisten gue/lu, juga saat diminta pindah ke bahasa Inggris. Sebelum rekaman wake word dibuang, dipanggil "Hi Jason" dia nyeletuk sendiri *"Waduh, salah nama nih, gue Dexter!"*.
+- **Tidur sendiri:** `RELAY_IDLE_CLOSE_S=60` (dari 120) ✓.
+- **Tutup mic lewat ucapan:** tool lokal relay `akhiri_percakapan` + aturan di persona. Uji 1: pamit dua kali (balasan tool menyuruh pamit lagi), jeda ±2 dtk, dan perangkat baru melepas sambungan ±5,6 dtk setelah ditutup → diperbaiki: satu pamitan saja, tutup 0,8 dtk setelah suara terakhir, diputus paksa kalau 0,5 dtk belum dilepas (firmware langsung idle saat sambungan putus — `websocket_protocol.cc`), pamitan tidak ikut dibisukan ✓.
+- **Nyela pakai wake word:** abort dari perangkat dulu diteruskan ke Gemini sebagai `turnComplete` kosong → `1007 invalid argument` → sesi mati, speaker putus ±10 dtk (2× kejadian). Sekarang sisa jawaban dibuang di relay, sesi jalan terus ✓. Touch 1 (tahan) juga menghentikan bicara (bawaan firmware). **Menyela pakai suara ("oke cukup") tidak bisa**: firmware tidak mengirim mic saat bicara, dan tanpa jalur referensi output speaker tidak ada AEC (`USE_DEVICE_AEC` hanya untuk board ber-codec) → masuk daftar komponen proper.
+- **Rekaman wake word** dulu ikut diteruskan ke Gemini → salah transkrip (huruf Thai), dipecah VAD jadi 2 ucapan (jawaban terpotong sendiri), sapaan makan 3,8–6,2 dtk. Relay membuang audio sebelum pesan `listen` pertama; lalu firmware **`CONFIG_SEND_WAKE_WORD_DATA=n`** → firmware memutar bunyi **"ting"** saat siap dengar, mic baru aktif setelah bunyinya selesai ✓. Dexter tidak menyapa lagi saat dipanggil (keputusan Raihan).
+- **Aturan bisu dipersempit:** transkrip input Gemini **terpisah** dari pemahaman modelnya — ucapan pendek ("makasih", "iya iya") sering ditranskrip `"."`, `<noise>`, atau huruf Jepang/Thai padahal modelnya mengerti (jawabannya cocok: "Sama-sama!", tool tutup mic dipanggil). Transkrip berhuruf asing tidak lagi dibisukan; `<noise>`/kosong/gumaman (termasuk うん) masih. Opsi `RELAY_MUTE_NOISE=off` (bisu mati total) dibahas, **belum dipakai** (pilihan Raihan).
+- Masih terlihat: jeda 2–7 dtk dari akhir ucapan; Dexter **mengarang aksi** ("gue cek WiFi… lancar jaya" tanpa tool); `Unknown message type: abort` di log serial (relay mengirim `abort` yang tidak dikenal firmware — tidak berbahaya); subtitle pamitan kadang terpotong (`<< lagi!`) karena teksnya keburu dibuang aturan bisu sebelum pengecualian tool tutup mic.
+- Log relay uji 8 Des: `content/Footage/EP #10/Log relay/`.
+
 **Lain-lain**
 - **Baseline "before" untuk langkah 10 (direkam 3 Des, server resmi):** 6 kalimat tetap + log `content/Footage/EP #7/log.xiaozhi.20261203191037.txt`; tabel lengkap di `content/episodes/ep-07.md`. Hasil: maksud tertangkap **6/6** (salah dengar kata di 4/6: "kantam", "KSP32", "masih", "Pak"), `>>`→`<<` median **±0,65 dtk**, server resmi menyapa "Hai Raihan" dan tahu proyek speakernya (ada memori pengguna) → persona/memori server sendiri perlu setara. **"Tutup mic" sekarang menutup sesi** (`listening -> idle`) — beda dari uji 18 Nov.
 - Log monitor dengan timestamp: `idf.py -p COM5 monitor --timestamps`, simpan ke file **Ctrl+T lalu Ctrl+L** (file `log.xiaozhi.*.txt` muncul di folder firmware — pindahkan keluar submodule).
@@ -318,6 +331,10 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - `timezone_offset` di jawaban OTA xiaozhi bersatuan **menit** (420 = WIB), bukan detik.
 - **Panjang bunyi tidak membedakan kata dari batuk** ("Ya" 120 ms, batuk 500 ms). Yang membedakan = isi: transkrip Gemini sendiri (`<noise>`, huruf non-Latin) dipakai sebagai saringan ≈ cek CRC setelah frame diterima, bukan menebak dari panjang frame.
 - **Sambungan Gemini Live umurnya ±10 menit**; diputus dengan pesan 1008 yang menyesatkan (seolah masalah key). Sesi panjang perlu *session resumption*.
+- **Transkrip ≠ yang dipahami model.** Gemini Live punya penulis transkrip input terpisah yang lemah di ucapan pendek ("makasih" → ".", "iya iya" → いいよ) padahal modelnya mengerti. Jangan memutuskan "ini cuma bunyi" dari transkrip saja (≈ menilai isi frame dari LED aktivitas).
+- Gemini Live menolak `turnComplete` kosong saat sedang menjawab/googling → `1007 invalid argument` → sesi ditutup (bukan masalah key).
+- Menutup WebSocket dengan sopan butuh balasan perangkat (firmware butuh ±5,6 dtk); kalau perlu cepat, putus paksa — firmware langsung idle begitu sambungan putus.
+- Menyela pakai suara butuh **AEC dengan jalur referensi** dari output speaker; tanpa itu mic mendengar suara speaker sendiri (≈ ukur arus tanpa titik referensi ground).
 - Info yang berubah (jam) jangan ditanam di prompt awal sesi — sediakan tool yang membaca nilai saat ditanya (≈ baca RTC tiap kali, bukan nilai saat boot).
 
 ---
@@ -357,13 +374,15 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - **Relay: Xiaozhi Universal Relay** (salinan + tambalan di `server/relay/`, MIT), jalan berdampingan dengan server xiaozhi di port 3000; key Gemini boleh juga di `~/xiaozhi-server/relay.env` (izin 600, dibuat skrip tanpa menampilkan isi) — 6 Des 2026.
 - **Deteksi selesai-ngomong di relay** (`RELAY_VAD=on`), bukan VAD otomatis Gemini; thinking dimatikan (`GEMINI_THINKING_BUDGET=0`) — 6 Des 2026 (hasil uji 8c).
 - **Speaker pindah ke relay lewat kolom *Custom OTA URL*** (tanpa build/flash, WiFi rumah, alamat `192.168.18.79:3000`); jalan pulang = kosongkan kolom itu — 6 Des 2026 (langkah 9).
+- **Suara Dexter: Orus** (menggantikan Achird; audisi 16 suara cowok) · persona **Dexter, gue/lu** — 8 Des 2026.
+- **Perilaku sesi:** tidur sendiri setelah 60 dtk diam; tutup mic lewat ucapan (`akhiri_percakapan`); rekaman wake word tidak dikirim ke server → firmware bunyi "ting", Dexter tidak menyapa saat dipanggil; transkrip berhuruf asing tidak dibisukan — 8 Des 2026 (langkah 10).
 
 ## 8. Belum diputuskan
 
 - 1 mic vs 2 mic / ES7210
 - 1S2P vs 1S4P; driver final (speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator)
 - LLM final: `gemini-3.5-flash-lite` (500 RPD) vs `gemini-3.8-flash` (20 RPD); mode "thinking". Jeda 8–12 dtk kemungkinan di TTS (tes 8e) — TTS tetap Edge atau ganti
-- Persona Dexter (prompt)
+- Persona Dexter (prompt): nama Dexter + gaya gue/lu sudah (8 Des); sisa: jangan mengarang aksi/ingatan, jangan menjanjikan fitur yang belum ada
 - Wake word custom "Dexter" (kerjaan teknis tersendiri)
 - Tahap 2 server: VPS vs Cloudflare Tunnel
 - Sumber berita untuk plugin (harga emas sudah: ADR 0011)
@@ -380,7 +399,11 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - ~~Artharium: `POST /lapor` + baca `/harga/semua`~~ — **ditunda 6 Des** (arah Gemini Live; brief tetap di `docs/sessions/`).
 - ~~**Relay Gemini Live ↔ protokol xiaozhi** di mini PC~~ — jalan 6 Des (8c).
 - ~~Sebelum langkah 9: 3 perbaikan relay~~ — selesai putaran E–H2 (8c).
-- Sisa tes langkah 9 di speaker: menyela pakai wake word, jawaban panjang, volume lewat MCP speaker (centang di Config dashboard).
+- ~~Sisa tes langkah 9: menyela pakai wake word, jawaban panjang~~ ✓ 8 Des. Sisa: volume lewat MCP speaker (centang di Config dashboard).
+- **Muka OLED Dexter** (firmware, LVGL) — langkah EP 10 berikutnya. Rekam muka OLED lama dulu (before).
+- Relay kecil: hapus kiriman `abort` ke perangkat (firmware tidak kenal); subtitle pamitan jangan ikut dibuang aturan bisu.
+- Persona: larang mengarang aksi ("cek WiFi") & ingatan.
+- Jeda jawab 2–7 dtk dari akhir ucapan (digarap setelah fitur EP 10 lengkap).
 - Relay nanti: *session resumption* untuk obrolan > 10 menit; persona (jangan mengarang ingatan / menjanjikan fitur yang belum ada); patokan harga Antam yang konsisten (layanan `harga-emas` sebagai tool?).
 - Hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206` (sisa commit lama; `git push` sudah beres — `main` = `origin/main` per 8 Des).
 - Sapaan & wake word bawaan **server xiaozhi lama** masih Mandarin (lihat langkah 6) — hanya perlu dibereskan kalau server lama dipakai lagi (speaker sekarang lewat relay).
@@ -411,7 +434,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Port speaker: **COM5** (CH343).
 - Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Relay: `relay.env` (rahasia) + volume Docker `relay-data` juga hanya di mini PC. Halaman tes: `D:\digital-human`.
 - Backup firmware: `D:\esp-backup\`.
-- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
+- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/` + sampel suara `sampel_suara.py`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
 
@@ -428,3 +451,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 3 Des | Briefing: tujuan server dikoreksi (kemandirian & info terkini, bukan salah tangkap); peta server jadi 11 langkah (+ plugin harga emas/berita); konten jadi 1 progress 1 EP (ADR 0009–0010). Malamnya: rekaman "before" + log baseline di server resmi |
 | 4–5 Des | **Server sendiri jalan**: API key, xiaozhi-esp32-server v0.9.7 di Docker (fix Edge TTS 403 + LLM via endpoint OpenAI), tes laptop berhasil (payoff EP 08). Langkah 8: Logam Mulia menolak server (Akamai 403) → layanan `harga-emas` + plugin, harga resmi lewat laporan HP Artharium (ADR 0011). Malamnya: DHCP reservation mini PC di router |
 | 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda. Malam: **relay Gemini Live** jalan di mini PC (port 3000) lewat halaman tes; jeda acak 5–43 dtk ditelusuri 4 putaran → VAD Gemini; VAD di relay → **1,7–3,8 dtk**; lanjut putaran E–H2: saring bunyi lewat transkrip, tool jam, tutup sesi diam 120 dtk (batas sambungan Live ±10 mnt) → **speaker asli tersambung ke relay** lewat *Custom OTA URL* (tanpa flash); uji pertama jawaban batal oleh bunyi pendek → syarat 400 ms saat menunggu jawaban → uji kedua mulus |
+| 8 Des | EP 09 tayang (7 Des). Langkah 10 di speaker: suara **Orus** (audisi 16 suara), persona **Dexter gue/lu**, tidur 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus (fix 1007), rekaman wake word dibuang, aturan bisu dipersempit; **build firmware kedua** (`SEND_WAKE_WORD_DATA=n` → bunyi "ting") |

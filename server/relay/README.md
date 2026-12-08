@@ -22,6 +22,10 @@ Groq Whisper → Gemini teks → Edge TTS (±8–12 dtk) dengan satu sambungan (
 | `app.js` | CORS untuk `/xiaozhi/ota`; `device-id` & `authorization` boleh lewat URL | Supaya halaman tes xiaozhi di browser laptop bisa dipakai |
 | `app.js`, `Dockerfile` | `devices.json` & `mcp_devices.json` di `/app/data` (volume `relay-data`) | Data perangkat awet saat container dibangun ulang |
 | `buat_relay_env.py` (baru) | Bikin `relay.env` tanpa menampilkan rahasia | Aturan key repo |
+| `app.js` | **Rekaman wake word tidak diteruskan ke Gemini**: audio sebelum pesan `listen` pertama (dan setelah `abort` karena wake word) dibuang, dilepas otomatis setelah 3 dtk | Firmware (`SEND_WAKE_WORD_DATA=y`) mengirim rekaman "Hi, Jason" sekaligus sebelum `listen detect` → salah transkrip (huruf Thai), dipecah VAD jadi 2 ucapan (jawaban terpotong sendiri), sapaan makan 3,8–6,2 dtk. 8 Des |
+| `app.js` | Aturan bisu dipersempit: transkrip berhuruf asing (Jepang/Thai) **tidak** lagi dianggap bunyi; gumaman Jepang/Korea (うん, 음, …) tetap | Ucapan pendek Raihan sering salah tebak bahasa ("iya iya" → いいよ) lalu jawabannya dibisukan → Dexter diam. 8 Des |
+| `app.js` | **Abort dari perangkat** (wake word / tombol saat Dexter bicara) tidak lagi diteruskan ke Gemini sebagai `turnComplete` kosong; sisa jawaban dibuang di relay (suara + subtitle), ucapan user berikutnya memotong jawaban Gemini lewat `activityStart` | Gemini menolak `turnComplete` kosong saat sedang menjawab/googling (`1007 invalid argument`) → sesi mati, speaker putus ±10 dtk (uji 8 Des, 2×). 8 Des |
+| `app.js` | Tool lokal **`akhiri_percakapan`** + aturan di persona: user jelas mengakhiri obrolan ("udah", "tutup mic", "dadah") → pamitan diputar sampai habis (satu kali saja; pamitan kedua dibuang, pamitan tidak ikut dibisukan) → sambungan ditutup, speaker siaga (log `Sesi ditutup: user mengakhiri obrolan`) | Setara server resmi ("Udah, tutup mic" menutup sesi, rekaman before 3 Des). Uji pertama 8 Des: pamit dua kali + jeda ±2 dtk + perangkat lambat melepas → diperbaiki |
 
 ## Jalan di mini PC
 Service `relay` ada di [`../docker-compose.yml`](../docker-compose.yml), berdampingan dengan server xiaozhi:
@@ -61,6 +65,10 @@ Kosong = bawaan model. Diubah di `environment:` service `relay` pada `../docker-
 | `RELAY_MUTE_NOISE` | bawaan `on` | Kalau transkrip user cuma bunyi (`<noise>`, huruf non-Latin seperti うん/아, atau gumaman hmm/eh), jawaban Gemini tidak diputar (log `GILIRAN DIBISUKAN`) |
 | `RELAY_MUTE_MAX_MS` | bawaan `1200` | Pembisuan hanya kalau total ucapan giliran itu ≤ ini (batuk ±0,5 dtk); ucapan panjang yang salah ditranskrip tetap diputar |
 | `RELAY_IDLE_CLOSE_S` | bawaan `120` | Tutup sambungan perangkat setelah sekian detik tanpa ucapan → speaker kembali siaga (0 = tidak pernah) |
+| `RELAY_END_QUIET_MS` | bawaan `800` | `akhiri_percakapan`: sambungan ditutup sekian ms setelah potongan pamitan terakhir terkirim (ekor suara di penyangga speaker ikut habis) |
+| `RELAY_END_WAIT_MS` | bawaan `6000` | `akhiri_percakapan` dipanggil sebelum pamit: tunggu pamitan maksimal sekian ms, lalu tutup |
+| `RELAY_END_GAP_MS` | bawaan `500` | Suara yang datang setelah jeda sekian ms dari pamitan = pamitan kedua → dibuang (kalau sudah pamit sebelum tool dipanggil, semua suara sesudah tool langsung dibuang) |
+| `RELAY_END_FORCE_MS` | bawaan `500` | Perangkat belum melepas sambungan sekian ms setelah ditutup → diputus paksa (uji 8 Des: perangkat butuh ±5,6 dtk) |
 | `RELAY_BUILTIN_TOOLS` | bawaan mati | `on` = tool bawaan relay (`server.get_pending_devices`, `approve_device`, `update_config`) ikut diberikan ke Gemini |
 | `TTS_STOP_DELAY_MS` | bawaan `300` | Jeda dari potongan suara terakhir sampai `tts stop` (ekor suara tidak terpotong) |
 | `NOISE_GATE_RMS` | kosong / mis. `400` | Derau di bawah ambang diganti hening digital sebelum ke Gemini (setelah tertahan `NOISE_GATE_HOLD_MS`, bawaan 600) |

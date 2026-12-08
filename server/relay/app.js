@@ -97,13 +97,24 @@ const RELAY_MUTE_MAX_MS = Number(process.env.RELAY_MUTE_MAX_MS || 1200);
 // Tutup sambungan perangkat kalau tidak ada ucapan selama ini (detik) -> speaker kembali siaga, wake word membuka sesi baru.
 // Sambungan Gemini Live sendiri dibatasi ±10 menit (putaran G: putus 11 mnt dengan pesan 1008 yang menyesatkan).
 const RELAY_IDLE_CLOSE_S = Number(process.env.RELAY_IDLE_CLOSE_S || 120);
+// [Raihan] akhiri_percakapan (8 Des 2026):
+//  QUIET: sambungan ditutup sekian ms setelah potongan pamitan terakhir terkirim (ekor suara di penyangga speaker ikut habis)
+//  WAIT : kalau tool dipanggil sebelum pamit, tunggu pamitan maksimal sekian ms
+//  GAP  : suara baru yang datang setelah jeda sekian ms dari pamitan = pamitan kedua -> dibuang
+//  FORCE: kalau perangkat belum melepas sambungan sekian ms setelah ditutup, diputus paksa (OLED langsung siaga)
+const RELAY_END_QUIET_MS = Number(process.env.RELAY_END_QUIET_MS || 800);
+const RELAY_END_WAIT_MS = Number(process.env.RELAY_END_WAIT_MS || 6000);
+const RELAY_END_GAP_MS = Number(process.env.RELAY_END_GAP_MS || 500);
+const RELAY_END_FORCE_MS = Number(process.env.RELAY_END_FORCE_MS || 500);
 const RELAY_BUILTIN_TOOLS = ['on', 'true', '1'].includes((process.env.RELAY_BUILTIN_TOOLS || '').trim().toLowerCase());
 
-const GUMAMAN = new Set(['hmm', 'hm', 'hmmm', 'mm', 'mmm', 'eh', 'ehm', 'em', 'emm', 'ah', 'oh', 'uh', 'um', 'umm', 'eee']);
+const GUMAMAN = new Set(['hmm', 'hm', 'hmmm', 'mm', 'mmm', 'eh', 'ehm', 'em', 'emm', 'ah', 'oh', 'uh', 'um', 'umm', 'eee',
+  'うん', 'うーん', 'ん', 'えー', 'あー', '음', '어', '아']); // [Raihan] gumaman yang ditranskrip Gemini dengan huruf Jepang/Korea
 function cumaBunyi(teks) {
   const t = String(teks || '').replace(/<noise>/gi, ' ').replace(/[\s.,!?;:'"…\-—()。、！？]+/g, ' ').trim();
   if (!t) return true;
-  if (!/[A-Za-z0-9\u00C0-\u024F]/.test(t)) return true;          // tidak ada huruf Latin/angka sama sekali
+  // [Raihan] 8 Des: transkrip berhuruf asing (Jepang/Thai) TIDAK lagi dianggap bunyi. Uji speaker: itu ucapan Raihan yang
+  // salah tebak bahasa ("iya iya" -> いいよ, tanya jam -> うん), jawabannya ikut dibisukan -> Dexter diam.
   return t.toLowerCase().split(/\s+/).every(k => GUMAMAN.has(k));
 }
 const RELAY_VAD_HANG_MS = Number(process.env.RELAY_VAD_HANG_MS || 700);   // hening selama ini = dianggap selesai ngomong
@@ -136,7 +147,8 @@ const ATURAN_TAMBAHAN = [
   'Aturan percakapan suara:',
   '- Kalau yang terdengar cuma gumaman (hmm, eh, oh), napas, batuk, ketukan, atau bunyi tanpa kata yang jelas, jangan menjawab apa pun.',
   '- Kalau ucapannya kurang jelas tapi terdengar seperti pertanyaan, minta diulang dengan singkat.',
-  '- Untuk angka dari pencarian Google, sebut nama situs sumbernya apa adanya dan tanggal datanya kalau ada. Jangan mengaku membuka situs yang tidak muncul di hasil pencarian. Kalau hasil pencarian berbeda-beda, bilang terus terang.'
+  '- Untuk angka dari pencarian Google, sebut nama situs sumbernya apa adanya dan tanggal datanya kalau ada. Jangan mengaku membuka situs yang tidak muncul di hasil pencarian. Kalau hasil pencarian berbeda-beda, bilang terus terang.',
+  '- Kalau user jelas mengakhiri obrolan (misalnya "udah", "tutup mic", "makasih, udah dulu", "dadah"), ucapkan salam penutup yang singkat lalu panggil tool akhiri_percakapan. Kalau ragu, atau kata "udah" cuma bagian dari pertanyaan, jangan panggil.'
 ].join('\n');
 
 // Model Live tidak tahu tanggal hari ini; ditempel ke persona tiap sesi dimulai.
@@ -159,6 +171,13 @@ function jamSekarangTeks() {
 const TOOL_WAKTU = {
   name: 'waktu_sekarang',
   description: 'Tanggal, hari, dan jam sekarang (WIB) dari jam server. Panggil setiap kali user bertanya jam berapa, tanggal, hari, atau waktu sekarang.',
+  parameters: { type: 'object', properties: {}, additionalProperties: false }
+};
+
+// [Raihan] Tool lokal relay: user mengakhiri obrolan -> pamitan selesai diputar -> sambungan ditutup, speaker siaga (8 Des 2026)
+const TOOL_AKHIRI = {
+  name: 'akhiri_percakapan',
+  description: 'Tutup mic dan akhiri sesi ngobrol (speaker kembali siaga). Panggil HANYA kalau user jelas mengakhiri obrolan, misalnya "udah", "tutup mic", "makasih, udah dulu", "dadah". Ucapkan salam penutup singkat. Jangan panggil kalau ragu.',
   parameters: { type: 'object', properties: {}, additionalProperties: false }
 };
 
@@ -850,6 +869,46 @@ wssXiaozhi.on('connection', (ws, req) => {
   let vadPending = [];          // audio yang datang sebelum sesi Gemini siap (mode VAD relay)
   let vadSpeechStartAt = 0;
   let lastAudioSentAt = 0;      // potongan suara jawaban terakhir dikirim ke perangkat
+  let akhiriSejak = 0;          // [Raihan] kapan akhiri_percakapan dipanggil (0 = tidak)
+  let akhiriSudahPamit = false; // suara jawaban giliran ini sudah diputar sebelum tool dipanggil
+  let akhiriPamitMulai = false; // pamitan mulai diputar setelah tool dipanggil
+  let akhiriKunci = false;      // pamitan selesai: suara baru (pamitan kedua) dibuang
+  let akhiriBuangDicatat = false;
+  let akhiriTimer = null;
+  let lastModelAudioAt = 0;     // potongan suara jawaban terakhir diterima dari Gemini (yang diputar)
+  let modelMenjawab = false;     // [Raihan] Gemini sedang menyusun jawaban (user selesai ngomong -> turn_complete/interrupted)
+  // [Raihan] Firmware (SEND_WAKE_WORD_DATA=y) mengirim rekaman wake word SEBELUM pesan listen/detect. Rekaman itu tidak
+  // diteruskan ke Gemini: sering salah transkrip (huruf Thai), dikirim sekaligus sehingga VAD memecahnya, dan balasan
+  // sapaan "Hi Jason" makan 3,8-6,2 dtk (uji 8 Des). Dilepas saat pesan listen pertama, atau setelah 3 dtk.
+  let buangWakeWord = true;
+  let buangWakeWordSejak = Date.now();
+  let wakeDibuang = 0;
+  let buangJawaban = false;      // [Raihan] perangkat minta berhenti (abort): sisa jawaban giliran ini tidak diputar
+
+  // [Raihan] Tutup sambungan setelah pamitan habis diputar. Kalau tool dipanggil sebelum pamit, tunggu pamitannya
+  // (maks RELAY_END_WAIT_MS). Sambungan diputus paksa kalau perangkat lambat melepas (aslinya ±5 dtk).
+  function jadwalkanAkhiri() {
+    if (akhiriTimer) return;
+    akhiriTimer = setInterval(() => {
+      if (ws.readyState !== WebSocket.OPEN) { clearInterval(akhiriTimer); akhiriTimer = null; return; }
+      if (isSpeaking || audioOutputQueue.length > 0) return;
+      const now = Date.now();
+      const adaPamit = akhiriSudahPamit || akhiriPamitMulai;
+      if (adaPamit && now - lastAudioSentAt < RELAY_END_QUIET_MS) return;
+      if (!adaPamit && now - akhiriSejak < RELAY_END_WAIT_MS) return;
+      clearInterval(akhiriTimer);
+      akhiriTimer = null;
+      akhiriKunci = true;
+      logger.info(`[${sessionId}] Sesi ditutup: user mengakhiri obrolan (akhiri_percakapan), ${((now - akhiriSejak) / 1000).toFixed(1)} dtk setelah tool dipanggil${adaPamit ? '' : ' (tanpa pamitan)'}`);
+      ws.close(1000, 'Diakhiri user');
+      setTimeout(() => {
+        if (ws.readyState !== WebSocket.CLOSED) {
+          logger.info(`[${sessionId}] Perangkat belum melepas sambungan setelah ${RELAY_END_FORCE_MS} ms -> diputus paksa`);
+          ws.terminate();
+        }
+      }, RELAY_END_FORCE_MS);
+    }, 100);
+  }
 
   function resetGiliran() {
     turnMuted = null;
@@ -934,6 +993,8 @@ wssXiaozhi.on('connection', (ws, req) => {
         vadState = 'diam';
         lastActivityEndAt = t;
         menungguJawaban = true;
+        modelMenjawab = true;   // [Raihan]
+        buangJawaban = false;   // [Raihan] jawaban berikutnya untuk ucapan baru ini
         turnUcapanMs += vadLastSpeechAt - vadSpeechStartAt + 120;
         lastUserActivityAt = Date.now();
         logger.info(`[${sessionId}] VAD: selesai ngomong (${detik(vadLastSpeechAt - vadSpeechStartAt + 120)} dtk ucapan)`);
@@ -1040,7 +1101,7 @@ wssXiaozhi.on('connection', (ws, req) => {
           const chunkToSend = audioOutputQueue.shift();
           if (ws.readyState === WebSocket.OPEN) ws.send(chunkToSend);
           lastAudioSentAt = now;
-        } else if ((modelDone || !isSpeaking) && (!isSpeaking || now - lastAudioSentAt >= TTS_STOP_DELAY_MS)) {
+        } else if ((modelDone || !isSpeaking || akhiriKunci) && (!isSpeaking || now - lastAudioSentAt >= TTS_STOP_DELAY_MS)) {
           // [Raihan] Suara sudah habis: sisa subtitle dikirim sekaligus, lalu 'tts stop' tanpa menunggu jadwal baca
           // subtitle (aslinya min. 2 dtk per kalimat -> perangkat telat kembali mendengar).
           const sisaSubtitle = ttsTextQueue.length;
@@ -1100,6 +1161,7 @@ wssXiaozhi.on('connection', (ws, req) => {
       }
 
       toolsMap.set(TOOL_WAKTU.name, TOOL_WAKTU); // [Raihan]
+      toolsMap.set(TOOL_AKHIRI.name, TOOL_AKHIRI); // [Raihan] 8 Des 2026
       const mcpTools = Array.from(toolsMap.values());
       const activeBackend = deviceConfig.llm_backend || LLM_BACKEND;
       
@@ -1225,7 +1287,23 @@ wssXiaozhi.on('connection', (ws, req) => {
               if (turnMuted === null && !putuskanBisu()) turnMuted = false;
               menungguJawaban = false;
           }
+          if (buangJawaban) return; // [Raihan] perangkat sudah minta berhenti (abort)
+          if (turnMuted && akhiriSejak && !akhiriSudahPamit) { // [Raihan] tool akhiri dipanggil = ucapan user bermakna
+              turnMuted = false;
+              logger.info(`[${sessionId}] Pamitan tetap diputar walau transkrip user cuma bunyi (akhiri_percakapan dipanggil)`);
+          }
           if (turnMuted) return;
+          if (akhiriSejak) { // [Raihan] satu pamitan saja
+              const t = Date.now();
+              if (!akhiriKunci && akhiriPamitMulai && t - lastModelAudioAt > RELAY_END_GAP_MS) akhiriKunci = true;
+              if (akhiriKunci) {
+                  if (!akhiriBuangDicatat) logger.info(`[${sessionId}] Pamitan kedua dibuang (akhiri_percakapan)`);
+                  akhiriBuangDicatat = true;
+                  return;
+              }
+              if (!akhiriSudahPamit) akhiriPamitMulai = true;
+          }
+          lastModelAudioAt = Date.now();
           if (!isSpeaking) {
               isSpeaking = true;
               ws.send(JSON.stringify({ type: 'tts', state: 'start', session_id: sessionId }));
@@ -1266,6 +1344,7 @@ wssXiaozhi.on('connection', (ws, req) => {
 
       newProvider.on('output_transcription', (text) => {
           turnOutputText += text;
+          if (buangJawaban) return; // [Raihan]
           if (putuskanBisu()) return;
           outputTranscriptionBuffer += text;
           let match;
@@ -1282,6 +1361,9 @@ wssXiaozhi.on('connection', (ws, req) => {
 
       newProvider.on('turn_complete', () => {
           menungguJawaban = false;
+          modelMenjawab = false;  // [Raihan]
+          if (buangJawaban) logger.info(`[${sessionId}] Sisa jawaban yang dibatalkan perangkat selesai dibuang`);
+          buangJawaban = false;   // [Raihan]
           if (turnMuted) {
               logger.info(`[${sessionId}] GILIRAN DIBISUKAN: dengar "${potong(turnInputText)}" (cuma bunyi) -> jawaban tidak diputar: "${potong(turnOutputText)}"`);
               outputTranscriptionBuffer = '';
@@ -1313,6 +1395,8 @@ wssXiaozhi.on('connection', (ws, req) => {
 
       newProvider.on('interrupted', () => {
           menungguJawaban = false;
+          modelMenjawab = false;  // [Raihan]
+          buangJawaban = false;   // [Raihan]
           logger.info(`[${sessionId}] Jawaban dipotong (user ngomong lagi).`); // [Raihan]
           // Yang didengar sebelum dipotong tetap dihitung: jawaban berikutnya biasanya menjawab gabungan keduanya
           const simpanDengar = turnInputText;
@@ -1339,6 +1423,20 @@ wssXiaozhi.on('connection', (ws, req) => {
               const teks = jamSekarangTeks();
               logger.info(`[${sessionId}]   waktu_sekarang -> ${teks}`);
               if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ waktu: teks, zona: TZ_NAME }));
+              return;
+          }
+
+          if (name === TOOL_AKHIRI.name) { // [Raihan] 8 Des 2026
+              if (!akhiriSejak) {
+                  akhiriSejak = Date.now();
+                  akhiriSudahPamit = firstAudioAt > 0 && turnMuted === false;
+                  // Tool bersifat blocking: suara yang datang setelah tool dipanggil = jawaban baru atas hasil tool.
+                  // Kalau sudah pamit, jawaban baru itu pamitan kedua -> dibuang.
+                  if (akhiriSudahPamit) akhiriKunci = true;
+              }
+              logger.info(`[${sessionId}]   akhiri_percakapan -> ${akhiriSudahPamit ? 'sudah pamit, tutup setelah suaranya habis' : 'tunggu pamitan, lalu tutup'}`);
+              if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ ok: true, catatan: akhiriSudahPamit ? 'Mic segera ditutup. Kamu sudah pamit, jangan bicara lagi.' : 'Mic ditutup setelah kamu pamit. Ucapkan satu salam penutup singkat sekarang.' }));
+              jadwalkanAkhiri();
               return;
           }
 
@@ -1486,6 +1584,11 @@ wssXiaozhi.on('connection', (ws, req) => {
 
   ws.on('message', (message, isBinary) => {
     if (isBinary) {
+      if (buangWakeWord) { // [Raihan]
+        if (Date.now() - buangWakeWordSejak < 3000) { wakeDibuang++; return; }
+        buangWakeWord = false;
+        logger.info(`[${sessionId}] Tidak ada pesan listen dalam 3 dtk: audio kembali diteruskan (${wakeDibuang} paket dibuang)`);
+      }
       decoder.write(message);
     } else {
       try {
@@ -1504,6 +1607,12 @@ wssXiaozhi.on('connection', (ws, req) => {
           mcpCallbacks.get(mcpId)(possibleMcpData);
           mcpCallbacks.delete(mcpId);
           return;
+        }
+
+        if (data.type === 'listen' && buangWakeWord) { // [Raihan]
+          buangWakeWord = false;
+          logger.info(`[${sessionId}] listen ${data.state || ''}${data.text ? ' "' + data.text + '"' : ''}: ${wakeDibuang} paket audio sebelumnya (rekaman wake word) tidak diteruskan ke Gemini`);
+          wakeDibuang = 0;
         }
 
         if (data.type === 'hello') {
@@ -1561,10 +1670,19 @@ wssXiaozhi.on('connection', (ws, req) => {
         } else if (data.type === 'listen' && data.state === 'start' && !provider) {
           // You can also start gemini session strictly when client sends listen: start
         } else if (data.type === 'abort') {
-          logger.info(`[${sessionId}] Received abort from device. Clearing queues.`);
+          logger.info(`[${sessionId}] Received abort from device${data.reason ? ' (' + data.reason + ')' : ''}. Clearing queues.`);
+          if (data.reason === 'wake_word_detected') { // [Raihan] rekaman wake word menyusul sebelum listen/detect
+            buangWakeWord = true;
+            buangWakeWordSejak = Date.now();
+            wakeDibuang = 0;
+          }
           echoUntil = Date.now() + 300; // [Raihan] speaker berhenti bicara (mis. wake word saat menjawab)
-          if (provider && typeof provider.interrupt === 'function') {
-            provider.interrupt();
+          // [Raihan] Aslinya provider.interrupt() = kirim turnComplete kosong. Gemini Live menolaknya saat sedang
+          // menjawab/googling (1007 invalid argument) -> sesi mati, speaker putus (uji 8 Des, wake word saat Dexter bicara).
+          // Sekarang: sisa jawaban dibuang di relay; ucapan user berikutnya (activityStart) memotong jawaban Gemini.
+          if (modelMenjawab || isSpeaking) {
+            buangJawaban = true;
+            logger.info(`[${sessionId}]   sisa jawaban dibuang di relay (sesi Gemini tetap jalan)`);
           }
           if (isSpeaking) {
             isSpeaking = false;
@@ -1583,6 +1701,7 @@ wssXiaozhi.on('connection', (ws, req) => {
   ws.on('close', () => {
     logger.info(`[${sessionId}] Client disconnected`);
     if (idleTimer) { clearInterval(idleTimer); idleTimer = null; }
+    if (akhiriTimer) { clearInterval(akhiriTimer); akhiriTimer = null; } // [Raihan]
     mcpClients.delete(ws);
     decoder.destroy();
     encoder.destroy();

@@ -4,6 +4,25 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-08 (sore) — Langkah 10: Dexter di speaker (Orus, gue/lu, tutup mic, ting)
+
+Arah EP 10–12 didiskusikan ulang dengan Raihan (belum diputuskan, belum didokumentasikan). Sisi teknis EP 10 dikerjakan, satu langkah per uji di speaker asli (log relay dikirim Raihan tiap uji):
+
+- **Suara Orus** — audisi 16 suara cowok Gemini Live (`server/tes-live/sampel_suara.py`, hasil di `content/Footage/EP #10/Pengisi Suara Speaker/`); Orus dipilih ("lebih enteng, cocok buat gue/lu"). Persona perangkat di dashboard: nama **Dexter**, gaya **gue/lu** — konsisten, juga saat pindah ke bahasa Inggris.
+- **Tidur sendiri** 60 dtk (`RELAY_IDLE_CLOSE_S`) ✓.
+- **Tutup mic lewat ucapan** — tool lokal relay `akhiri_percakapan`. Uji 1: pamit dua kali + jeda ±2 dtk + perangkat lambat melepas sambungan (5,6 dtk) → diperbaiki (satu pamitan, tutup 0,8 dtk setelah suara terakhir, putus paksa 0,5 dtk) ✓.
+- **Nyela pakai "Hi, Jason"** dulu bikin sesi mati (`1007 invalid argument`: relay meneruskan abort sebagai `turnComplete` kosong) → sisa jawaban dibuang di relay ✓. Nyela pakai suara biasa tidak bisa tanpa AEC (perlu komponen baru).
+- **Rekaman wake word** tidak diteruskan lagi ke Gemini (salah transkrip huruf Thai, bikin jawaban terpotong sendiri, sapaan 3,8–6,2 dtk); **build firmware kedua** `CONFIG_SEND_WAKE_WORD_DATA=n` → bunyi **"ting"** saat siap dengar ✓ (varian 1 `bread-compact-wifi`).
+- **Aturan bisu dipersempit** — transkrip input Gemini terpisah dari pemahaman modelnya; ucapan pendek Raihan sering ditranskrip huruf Jepang/`.` padahal dimengerti. Huruf asing tidak lagi dibisukan.
+
+Log uji: `content/Footage/EP #10/Log relay/`. Catatan lengkap: `teknis.md` langkah 10.
+
+**File diubah:** `server/relay/app.js` + `README.md`, `server/docker-compose.yml` (Orus, 60 dtk), `firmware/xiaozhi-esp32` (submodule: `main/boards/bread-compact-wifi/config.json`), `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. **File baru:** `server/tes-live/sampel_suara.py`. Lokal (di-ignore git): `content/Footage/EP #10/`.
+
+**Berikutnya:** rekam muka OLED lama (before) → desain & firmware **muka OLED Dexter**. Rapikan kecil: kiriman `abort` ke perangkat, subtitle pamitan terpotong, persona jangan mengarang aksi.
+
+---
+
 ## 2026-12-08 (siang) — Analisis reel 135 rb @ikbalwiguna
 
 Video referensi `content/Footage/Referensi/Konten Ikbal.mp4` (18,4 dtk, 1080×1920, −13,4 LUFS, tanpa VO) dibedah per frame + spektrum audio. Isinya reel meme "TOP 5 PROJECT ELEKTRONIKA YANG BISA KAMU BUAT SENDIRI DIRUMAH": hook nyolder 4,8 dtk → LED Blink → Tesla Flying Car → NASA Voyager → Iron Dome → B-2 Spirit (±1,85 dtk per item, pas ketukan) → outro logo IG 4 dtk.

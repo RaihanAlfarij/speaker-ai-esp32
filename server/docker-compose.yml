@@ -57,7 +57,7 @@ services:
       - TZ=Asia/Jakarta
       - LLM_BACKEND=gemini
       - GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
-      - GEMINI_VOICE=Achird
+      - GEMINI_VOICE=Orus             # dipilih Raihan 8 Des (audisi 16 suara cowok; sebelumnya Achird)
       - GEMINI_GOOGLE_SEARCH=true
       - GEMINI_API_VERSION=v1beta
       - WEBSOCKET_URL_FOR_ALLOWED_DEVICE=auto   # ikut alamat OTA perangkat: WiFi rumah 192.168.18.79 atau hotspot 10.42.0.1
@@ -80,7 +80,7 @@ services:
       - RELAY_VAD_NOISE_MULT=2.5      # ambang = maks(min, derau x ini); derau speaker di ruang ber-AC +-350
       - RELAY_MUTE_NOISE=on           # transkrip cuma bunyi (<noise>, うん, hmm) -> jawaban tidak diputar
       - RELAY_MUTE_MAX_MS=1200        # ... tapi hanya kalau ucapannya pendek (batuk); ucapan panjang tetap diputar
-      - RELAY_IDLE_CLOSE_S=120        # diam 2 menit -> sambungan ditutup, speaker siaga (Gemini Live maks +-10 menit/sambungan)
+      - RELAY_IDLE_CLOSE_S=60         # diam 1 menit -> sambungan ditutup, speaker siaga (Gemini Live maks +-10 menit/sambungan)
       - RELAY_BUILTIN_TOOLS=off       # tool bawaan relay lewat suara (sempat terpanggil oleh batuk)
       - TTS_STOP_DELAY_MS=300         # jeda suara terakhir -> tts stop (perangkat kembali mendengar)
     ports:

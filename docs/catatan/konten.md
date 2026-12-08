@@ -115,6 +115,7 @@
 - Audio trending bawaan IG; edit langsung di aplikasi IG atau **Edits** (aplikasi edit gratis dari Instagram, ekspor tanpa watermark). Tidak lewat Claude Code.
 - **Dexter harus kelihatan** di frame.
 - Ide "episode diagram" & carousel tetap **tidak** masuk jalur pengisi (butuh kerja desain).
+- **Ide simpanan "TOP 5 SMART ASISTEN SPEAKER"** (8 Des; keluar kalau Raihan lagi buntu; format meme ala reel 135 rb @ikbalwiguna, bagian 6): hook kerja serius ±5 dtk (mis. `content/Footage/EP #9/Rekam Raihan lagi setup.mp4`) → #5–#2 foto produk di **latar putih penuh** (bukan kotak hitam), ±1,8 dtk per item pas ketukan → **#1 Dexter** = video asli breadboard + OLED muka 😎 di cutting mat (`content/Footage/EP #6/Expresi jason Keren.mp4` dtk ±4–9) → selesai tanpa outro supaya langsung muter lagi. Daftar awal Raihan: Google Nest Mini Gen 1, Gen 2, Alexa, Siri, "Dexter". Catatan Claude: Gen 1 namanya **Google Home Mini** dan bentuknya hampir kembar dengan Gen 2 (saran: ganti satu dengan Nest Hub / Echo Show supaya makin mewah ke #2); label pakai nama speaker — Amazon Echo (Alexa), Apple HomePod (Siri); foto resmi milik Google/Amazon/Apple → foto sendiri kalau punya barangnya. **Belum diputuskan:** nama Dexter dibuka di post ini atau ditahan (kalau keluar setelah EP 10, beres sendiri). Caption: "Urutan versi lu gimana? 👇". Ide tandingan Claude (aplikasi asisten AI di HP, #1 "otaknya Gemini juga sih") dinilai Raihan kurang nendang.
 
 ### 3.5 Daftar shot & aturan rekam minimum
 - Sebelum sesi kerja yang mau dijadikan EP, Claude bikin **daftar shot maksimal 5** (apa, dari mana, berapa detik) — jawaban untuk masalah "kelewat merekam".
@@ -256,6 +257,7 @@ Hasil ukur ffmpeg terhadap EP 01–05 vs akun referensi:
 - **@YASTRA.BUILDS:** hook kutipan keraguan diri, angle tampak atas meja.
 - **@ELONIC.ENGINEERING:** narasi parodi dokumenter alam bikin kerja biasa jadi lucu (cocok dengan gaya humor).
 - **@ubaymughni** (referensi awal): 50 dtk, 1,5 dtk/shot, hook "Day N".
+- **@ikbalwiguna** (humanoid #MembangunLazarus yang juga bisa ngobrol, 593 follower per 8 Des — posisi paling mirip Raihan; dianalisis 8 Des): reel seri-nya 2,1–2,2 rb views (setara EP 07–09). Outlier **135 rb** = reel meme 18 dtk tanpa VO (`content/Footage/Referensi/Konten Ikbal.mp4`): 4,8 dtk dia nyolder serius + teks kuning *"TOP 5 PROJECT ELEKTRONIKA YANG BISA KAMU BUAT SENDIRI DIRUMAH"*, musik naik → drop pas *5. LED Blink*, lalu tiap ±1,85 dtk pas ketukan: Tesla Flying Car → NASA Voyager → Iron Dome → B-2 Spirit, outro logo IG 4 dtk; gambar stok, kemungkinan template. Dugaan kenapa jalan: janji umum untuk pemula (bukan niche), #5 masuk akal lalu dibelokkan jadi absurd = alasan komen & kirim ke teman, hitung mundur bikin nunggu #1, pendek → ditonton ulang. Pembanding dari akun yang sama: reel *"TOP 5 rekomendasi hadiah untuk anak teknik"* dengan header sama cuma **713** → yang kerja leluconnya, bukan label "Top 5". **Views viral ≠ follow:** 593 follower total → konversi paling banter 0,44% (EP 07 Raihan 0,83%). Kalau format meme dipakai di jalur pengisi, **Dexter harus jadi punchline/#1**, bukan barang orang lain. Catatan: dia juga pakai cutting mat hijau.
 
 ---
 

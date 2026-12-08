@@ -4,6 +4,20 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-08 (siang) — Analisis reel 135 rb @ikbalwiguna
+
+Video referensi `content/Footage/Referensi/Konten Ikbal.mp4` (18,4 dtk, 1080×1920, −13,4 LUFS, tanpa VO) dibedah per frame + spektrum audio. Isinya reel meme "TOP 5 PROJECT ELEKTRONIKA YANG BISA KAMU BUAT SENDIRI DIRUMAH": hook nyolder 4,8 dtk → LED Blink → Tesla Flying Car → NASA Voyager → Iron Dome → B-2 Spirit (±1,85 dtk per item, pas ketukan) → outro logo IG 4 dtk.
+
+Temuan: reel seri Lazarus-nya 2,1–2,2 rb (setara EP 07–09); reel "Top 5 hadiah anak teknik" dengan header sama cuma 713 → yang bikin 135 rb leluconnya, bukan label "Top 5". Akunnya tetap 593 follower → konversi paling banter 0,44% (EP 07: 0,83%). Ringkasan dicatat di `konten.md` bagian 6.
+
+**File diubah:** `docs/catatan/konten.md` (+ Project), devlog ini.
+
+Lanjutannya: konsep pengisi **"TOP 5 SMART ASISTEN SPEAKER"** (ide Raihan: 4 speaker pintar komersial → #1 Dexter di breadboard) **disimpan** di `konten.md` 3.4, keluar kalau Raihan lagi buntu. Yang belum diputuskan: nama Dexter dibuka di post itu atau ditahan sampai EP 10.
+
+**Berikutnya:** brief EP 10.
+
+---
+
 ## 2026-12-08 — EP 09 tayang, dokumen diselaraskan untuk EP 10
 
 EP 09 **tayang 7 Des 10.00 WIB** (IG). Angka IG per 8 Des 11.32 (layar profil): EP 07 **3.140**, EP 08 **2.336**, EP 09 **1.630** (±25 jam — lebih lambat dari EP 07 yang 2.580 setelah ±10 jam); follower **447** (405 per 22 Nov); 15,5 rb tayangan/30 hari. Follow per post & retensi EP 09 belum dicatat. Cek keselarasan: `konten.md` & `teknis.md` di Project = repo; working tree bersih dan sudah ter-push (`main` = `origin/main`).

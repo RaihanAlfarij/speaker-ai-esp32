@@ -70,7 +70,7 @@ services:
       - GEMINI_VAD_END_SENSITIVITY=HIGH  # HIGH / LOW. Putaran C 6 Des
       - NOISE_GATE_RMS=               # kosong = mati; mis. 400 (derau -> hening digital sebelum ke Gemini)
       - RELAY_VAD=on                  # on = relay yang menentukan selesai ngomong (GEMINI_VAD_* diabaikan). Putaran D 6 Des
-      - RELAY_VAD_MIN_RMS=600         # ambang minimum; ambang nyata = maks(ini, derau x RELAY_VAD_NOISE_MULT). 350 -> 600 (6 Des, suara kecil memicu giliran)
+      - RELAY_VAD_MIN_RMS=450         # ambang minimum; ambang nyata = maks(ini, derau x RELAY_VAD_NOISE_MULT). 350 -> 600 (6 Des, suara kecil memicu giliran) -> 450 (9 Des, suara pelan/jauh tidak terdengar)
       - RELAY_VAD_HANG_MS=700         # hening selama ini = selesai ngomong
       - RELAY_VAD_MIN_SPEECH_MS=120   # 300 bikin "Ya"/"Ngga" terbuang (putaran F); bunyi disaring lewat RELAY_MUTE_NOISE
       - RELAY_VAD_BARGEIN_MS=600      # syarat menyela saat AI sedang bicara
@@ -78,7 +78,11 @@ services:
       - RELAY_ECHO_TAIL_MS=800        # sisa suara di penyangga speaker + gaung setelah tts stop
       - RELAY_VAD_BUSY_MS=400         # saat menunggu jawaban, bunyi < ini tidak membatalkan jawaban (perbaikan utama uji speaker 6 Des)
       - RELAY_KUNCI_MIKIR=on          # setelah user selesai ngomong, bunyi/ucapan baru tidak memotong jawaban yang disiapkan (8 Des malam; on = RELAY_VAD_BUSY_MS diabaikan)
-      - RELAY_VAD_NOISE_MULT=2.5      # ambang = maks(min, derau x ini); derau speaker di ruang ber-AC +-350
+      - RELAY_KUNCI_MIKIR_MIN_MS=500  # kunci hanya kalau ucapan terakhir >= ini (9 Des: sisa bunyi ting 0,2 dtk di awal sesi sempat mengunci)
+      - RELAY_INGATAN=on              # ingatan Dexter: tiap sesi ditutup, transkripnya diringkas jadi catatan -> ditempel ke sesi berikutnya (8 Des malam)
+      - RELAY_INGATAN_MODEL=gemini-3.5-flash-lite   # model teks peringkas, 1 panggilan per sesi (gratis 500/hari)
+      - RELAY_INGATAN_MAKS=40         # jumlah catatan maksimal; yang terlama dibuang
+      - RELAY_VAD_NOISE_MULT=2.0      # ambang = maks(min, derau x ini); derau = persentil 20 saat diam (9 Des), ruang ber-AC +-330. 2.5 -> 2.0 (9 Des)
       - RELAY_MUTE_NOISE=on           # transkrip cuma bunyi (<noise>, うん, hmm) -> jawaban tidak diputar
       - RELAY_MUTE_MAX_MS=1200        # ... tapi hanya kalau ucapannya pendek (batuk); ucapan panjang tetap diputar
       - RELAY_IDLE_CLOSE_S=60         # diam 1 menit -> sambungan ditutup, speaker siaga (Gemini Live maks +-10 menit/sambungan)

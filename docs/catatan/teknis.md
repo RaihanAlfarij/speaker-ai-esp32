@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 8 Des 2026
+**Status per:** 9 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -76,7 +76,8 @@ ESP32-S3-N16R8 devkit · INMP441 (mic I2S) · MAX98357A (amp I2S 3,2 W/4 Ω) · 
 | Mic INMP441 WS / SCK / SD | 4 / 5 / 6 |
 | Amp MAX98357 DIN / BCLK / LRC | 7 / 15 / 16 |
 | OLED SDA / SCL | 41 / 42 |
-| Touch 1 (talk) / Touch 2 (vol) | 47 / 40 |
+| Touch 1 (vol −) / Touch 2 (vol +) — TTP223, **aktif HIGH** | 47 / 40 (sejak 9 Des; dulu touch 1 = push-to-talk, vol − di GPIO 39 tanpa kabel) |
+| Tombol BOOT (mic: klik = mulai/akhiri obrolan) | 0 |
 | WS2812 data | 21 (modifikasi) |
 | Lampu demo IoT | 18 |
 
@@ -108,11 +109,14 @@ Wake word harus dekat mic · speaker terlalu kecil, belum bisa tuning, belum ste
 - **Fondasi (a) "bisa build firmware sendiri" SELESAI 1 Des 2026.** Firmware di speaker sekarang hasil build sendiri, perilaku identik dengan versi xiaozhi.me: OLED bersih, UI Bahasa Indonesia, wake word "Hi, Jason", bisa ngobrol. Jeda jawab ±1–1,5 dtk.
 - **Build kedua 8 Des:** sama dengan 1 Des + `CONFIG_SEND_WAKE_WORD_DATA=n` (bunyi "ting" saat siap dengar), lewat `sdkconfig_append` di `main/boards/bread-compact-wifi/config.json` (fork, branch `speaker-ai`). `scripts/build.py` menanyakan varian → pilih **1 `bread-compact-wifi`** (sama dengan 1 Des; jenis OLED tetap diatur `display_model`). Flash `idf.py -p COM5 flash monitor` — NVS (WiFi + Custom OTA URL) aman.
 - **Build ketiga 8 Des malam — muka OLED Dexter:** kelas `DexterDisplay` (turunan `OledDisplay`) + font jam `font_jam_dexter.c` di `main/boards/bread-compact-wifi/` (fork, branch `speaker-ai`), `compact_wifi_board.cc` diubah 2 baris (`#include "dexter_display.h"`, `new DexterDisplay(...)`). Kode xiaozhi asli tidak disentuh. App 2,54 MB (+6 KB), sisa partisi 38%. Rincian di catatan langkah 10b.
+- **Build keempat 9 Des dini hari — popup volume & tombol:** `DexterDisplay` + popup volume tepi kanan, ikon `font_ikon_dexter.c`; `config.h`: `TOUCH_BUTTON_GPIO` → NC, `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `TOUCH_ACTIVE_HIGH true`; `compact_wifi_board.cc`: tombol volume tekan/tahan. Flash ulang cukup `idf.py -p COM5 flash monitor` (build ulang file yang berubah otomatis; `build.py` tidak perlu diulang selama setelan sama). Rincian di catatan langkah 10c.
 
 ### Toolchain (laptop Windows Raihan)
 - **ESP-IDF v6.1.1** di `C:\esp\v6.1.1\esp-idf`, tools di `C:\Espressif\tools`, venv `C:\Espressif\tools\python\v6.1.1\venv`. Dipasang lewat **EIM** (cara resmi sejak v6.0). Source butuh ≥ 6.0.1; IDF 5.x tidak didukung. Versi extension VS Code (v2.3.x) **bukan** versi ESP-IDF.
-- Aktivasi tiap terminal PowerShell baru:
-  `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force; . C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1`
+- Aktivasi tiap terminal PowerShell baru (dua baris, masing-masing Enter; lalu `cd D:\VScode\Speaker-AI-Esp32\firmware\xiaozhi-esp32`):
+  `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`
+  `. C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1`
+- Tanda terminal belum aktif: `python` yang terpanggil `...\Python314\python.exe` dan `scripts/build.py` tidak ketemu (9 Des — terminal masih di `C:\Users\User`).
 - Buka folder **`firmware/xiaozhi-esp32`** saat build (root repo tidak punya `CMakeLists.txt`).
 - Path repo wajib tanpa spasi + `git config --global core.longpaths true`.
 - Workspace Claude **tidak bisa** build (server Espressif diblokir). Build di laptop Raihan atau GitHub Actions di fork.
@@ -146,12 +150,13 @@ Opsi yang **belum** diubah, untuk nanti:
 - **Utama:** `idf.py -p COM5 flash monitor` — tulis per-partisi, **NVS tidak tertimpa** (kredensial WiFi aman).
 - Cadangan: esptool-js (espressif.github.io/esptool-js), `merged-binary.bin` @ **0x0**, port CH343. Gagal Connect → tahan BOOT. Ini menimpa seluruh flash.
 - Log: `idf.py monitor` (keluar `Ctrl+]`) atau Serial Monitor 115200. `>>` = ucapan dikenali (STT), `<<` = jawaban.
-- Kontrol: wake word **"Hi, Jason"** · Touch 1 = push-to-talk · Touch 2 tap = Vol+, **tahan = volume maksimal**.
+- Kontrol (sejak 9 Des): wake word **"Hi, Jason"** · **BOOT** klik = mulai/akhiri obrolan (saat masih menyambung = masuk setelan WiFi) · **touch 2** = volume +10, **touch 1** = volume −10, tahan = jalan terus · volume juga lewat suara ("turunin ke 50"). Jangan sentuh touch saat speaker baru dapat listrik (TTP223 kalibrasi).
 
 ### ⚠️ JALAN PULANG
 **Sejak 6 Des speaker diarahkan ke relay lewat kolom *Custom OTA URL*** (firmware tidak diubah). Jalan pulang utama: restart speaker → tekan **BOOT sekali** saat masih "menyambung" → sambung ke AP **`Xiaozhi-XXXX`** → buka **`http://192.168.4.1`** → tab *Advanced* → **kosongkan Custom OTA URL** → Save → restart (kembali ke xiaozhi.me; perangkat masih terdaftar di sana).
 Cadangan terakhir — backup firmware versi xiaozhi.me: **`D:\esp-backup\xiaozhime-v2.6.0-hijason.bin`** (9.437.184 byte, ditarik dengan `read-flash 0 0x900000`). Pulihkan: `write-flash 0x0 <file>`.
 Balik ke firmware sebelum muka Dexter (build kedua, bunyi "ting"; WiFi & Custom OTA URL aman karena cuma partisi app): `python -m esptool --chip esp32s3 -p COM5 write-flash 0x20000 D:\esp-backup\xiaozhi-app-8des-ting.bin`.
+Balik ke muka Dexter sebelum popup volume (build ketiga; touch masih kebalik): sama, file **`D:\esp-backup\xiaozhi-app-8des-muka.bin`** (disalin dari `build/xiaozhi.bin` 9 Des, identik dengan `xiaozhi_flashed.bin`).
 
 ### Koreksi atas catatan lama (1 Des 2026)
 - `wn9_hijason_tts2` **ada** di source — ikut komponen ESP-SR (muncul setelah `set-target`/`reconfigure`), bukan eksklusif builder xiaozhi.me. Terbukti di `scripts/build.py --list-wake-words`. Wake word **tidak hilang** saat build sendiri.
@@ -214,7 +219,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 | 7 | Tes server tanpa speaker: buka alamat OTA di browser + halaman tes repo pakai mic laptop | ✅ 5 Des (payoff EP 08 terekam) |
 | 8 | **Plugin info terkini** (baru 3 Des): harga emas Antam 1 gram hari ini dulu (patokan), lalu berita. Tes lewat halaman tes; angka harus sama dengan situs resmi Logam Mulia hari itu. Kode plugin di `server/plugins/` | ⏳ Sisi server selesai & plugin terbukti lewat halaman tes 5 Des (`harga-emas` v0.2.0 + `get_gold_price`). Harga resmi **terbukti 6 Des lewat Gemini Live + Google Search** (catatan 8b); laporan HP Artharium ([ADR 0011](../decisions/0011-sumber-harga-emas-hp-lapor.md)) **ditunda**. Relay Gemini Live jalan & jeda jawab beres di halaman tes (catatan 8c); harga emas lewat speaker ✓ 6 Des |
 | 9 | Arahkan speaker ke server sendiri: **ingatkan jalan pulang dulu**, ganti alamat OTA firmware, build, `idf.py -p COM5 flash monitor`. Speaker disambung ke hotspot `ai-server`. **Rekaman "before" (konten) diambil sebelum langkah ini**. Tujuan sejak 6 Des: **relay** `http://10.42.0.1:3000/xiaozhi/ota/` (perangkat di-approve di dashboard) | ✅ 6 Des malam ("tahap 3"): lewat kolom *Custom OTA URL* **tanpa build/flash**, speaker tetap di WiFi rumah → `http://192.168.18.79:3000/xiaozhi/ota/` → approve → uji kedua mulus (catatan langkah 9) |
-| 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⏳ **di sini.** Harga emas & jam lewat speaker ✓ 6 Des. **8 Des sore:** suara Orus + persona Dexter gue/lu, tidur sendiri 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus, rekaman wake word tidak diteruskan, aturan bisu dipersempit, bunyi "ting" siap dengar (build firmware kedua) — catatan langkah 10. **8 Des malam:** muka OLED Dexter (build ketiga + relay kirim emosi muka) + kunci mikir — catatan langkah 10b. Sisa: perbandingan 6 kalimat before, persona (jangan ngarang ingatan/aksi, jangan pura-pura bisa) |
+| 10 | Uji & tuning: bandingkan dengan rekaman before — akurasi `>>` & jeda jawab **tidak lebih buruk** dari server resmi; tanya harga emas lewat speaker; persona (tutup sesi saat "tutup mic", jangan ikut premis salah) | ⏳ **di sini.** Harga emas & jam lewat speaker ✓ 6 Des. **8 Des sore:** suara Orus + persona Dexter gue/lu, tidur sendiri 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus, rekaman wake word tidak diteruskan, aturan bisu dipersempit, bunyi "ting" siap dengar (build firmware kedua) — catatan langkah 10. **8 Des malam:** muka OLED Dexter (build ketiga + relay kirim emosi muka) + kunci mikir — catatan langkah 10b. **9 Des dini hari:** ingatan Dexter, aturan percakapan di relay, mic pelan/jauh tertangkap (derau persentil 20), popup volume + touch jadi tombol volume (build keempat), volume & lampu lewat suara — catatan langkah 10c. Sisa: perbandingan 6 kalimat before, jeda jawab, jangan menjanjikan fitur yang belum ada |
 | 11 | Catat `docs/devlog.md` + perbarui catatan | ⬜ |
 
 ### Catatan teknis langkah 5–9 (diperbarui 5 Des)
@@ -303,17 +308,27 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - Log relay uji 8 Des: `content/Footage/EP #10/Log relay/`.
 
 **Langkah 10b — muka OLED Dexter (8 Des malam)** → kode: `firmware/xiaozhi-esp32/main/boards/bread-compact-wifi/dexter_display.cc`, relay: [`server/relay/README.md`](../../server/relay/README.md)
-- **Desain (keputusan Raihan):** kanvas penuh 128×64 tanpa bar status; jam hanya saat diam, ikon WiFi hanya saat putus, baterai lewat pop-up bawaan; subtitle tidak tampil (EP pakai caption). **Diam** = jam besar Inter Regular 20×24 (garis 3 px, dipilih dari 3 font tipis) + mata tidur, layar diredupkan (kontras 0x20, aktif 0x80), angka **gulir turun** 450 ms tiap ganti menit (dipilih dari gulir vs flip), grup digeser 2 px tiap menit (anti burn-in). **Dengerin** (juga saat menyambung) = mata bulat 26×40, kedip acak 2,5–6 dtk. **Mikir** (termasuk googling) = mata 24×28 melirik ke atas, gerak kiri-kanan + titik berjalan. **Ngomong** = mata bulat mantul ±2 px berirama (belum ikut level suara asli); **senyum** (busur ∩) kalau relay mengirim emosi ceria. Layar teknis (boot, setelan WiFi, aktivasi, error, notifikasi volume 3 dtk) = UI bawaan.
+- **Desain (keputusan Raihan):** kanvas penuh 128×64 tanpa bar status; jam hanya saat diam, ikon WiFi hanya saat putus, baterai lewat pop-up bawaan; subtitle tidak tampil (EP pakai caption). **Diam** = jam besar Inter Regular 20×24 (garis 3 px, dipilih dari 3 font tipis) + mata tidur, layar diredupkan (kontras 0x20, aktif 0x80), angka **gulir turun** 450 ms tiap ganti menit (dipilih dari gulir vs flip), grup digeser 2 px tiap menit (anti burn-in). **Dengerin** (juga saat menyambung) = mata bulat 26×40, kedip acak 2,5–6 dtk. **Mikir** (termasuk googling) = mata 24×28 melirik ke atas, gerak kiri-kanan + titik berjalan. **Ngomong** = mata bulat mantul ±2 px berirama (belum ikut level suara asli); **senyum** (busur ∩) kalau relay mengirim emosi ceria. Layar teknis (boot, setelan WiFi, aktivasi, error, notifikasi volume 3 dtk) = UI bawaan. *(Volume sejak 9 Des: popup sendiri, langkah 10c.)*
 - **Implementasi:** `DexterDisplay` membangun UI bawaan lalu menumpuk lapisan muka layar penuh di atasnya. Muka dipilih dari `GetDeviceState()` + emosi (`thinking` / ceria / lainnya) + pesan sistem (peringatan). Timer LVGL 50 ms (20 fps); kontras lewat perintah SH1106 0x81. Sebelum build, kode dicek kompilasi g++ di VM laptop (header LVGL 9.5 & display xiaozhi asli, header ESP-IDF tiruan): nol error/warning.
 - **Fakta port LVGL monokrom** (esp_lvgl_port, RGB565): **hitam = piksel nyala**, putih = mati; render mode FULL → layar penuh 1 KB dikirim tiap refresh (bukan cuma area yang berubah). Layar diam = tidak ada kiriman.
 - Firmware tidak punya keadaan "mikir" (tetap `listening` sampai suara jawaban datang). **Googling tidak bisa dideteksi duluan:** kata kunci Google sampai ke relay ±10 dtk setelah jawaban mulai (log 8 Des 15.29, "harga bitcoin") → mikir & googling satu muka.
 - **Relay** (`RELAY_MUKA=on`): kirim `{"type":"llm","emotion":...}` — `thinking` saat VAD relay memutuskan user selesai ngomong; `neutral` saat suara jawaban mulai / user ngomong lagi / giliran dibisukan; `happy` saat subtitle yang sedang dijadwalkan berisi kata ceria (`RELAY_SENYUM_KATA`, cocok kata utuh: "siap" ≠ "siapa"; tawa haha/hehe/wkwk) atau saat `akhiri_percakapan`. Uji 22.52: emosi keluar di momen yang pas ("mantap", "seru" → senyum; pamitan senyum).
 - **Kunci mikir** (`RELAY_KUNCI_MIKIR=on`, pengaman 15 dtk): uji 22.55 — bunyi 0,6 & 0,4 dtk saat Dexter googling memotong jawaban 2×, sisa gilirannya `<noise>` → jawaban yang benar (sutradara Avengers: Doomsday) dibisukan. **Keputusan Raihan:** kalimat terpotong karena dia diam = tanggung jawab dia; Dexter tetap menjawab apa yang sudah didengar (atau bilang kurang jelas). Jawaban setelah potongan tidak dibisukan lagi. Uji 23.07: `bunyi saat Dexter mikir diabaikan` muncul, tidak ada jawaban terpotong (ruangan sepi, AC saja).
 - **Saran persona** (dashboard → Config → System Prompt; belum dikonfirmasi dipasang): *"Kalau ucapan user kedengeran kepotong atau kurang jelas, bilang aja kurang jelas dan minta diulang. Jangan nebak maksudnya."*
-- **Menyela:** "Hi, Jason" bisa saat Dexter ngomong; saat mikir tidak bisa (`WAKE_WORD_DETECTION_IN_LISTENING` mati — sudah begitu sebelum kunci mikir). Touch 1 saat mikir = menutup obrolan (dilepas → idle), bukan menyela; saat ngomong, tahan touch 1 = bicara berhenti.
-- Dexter **mengarang ingatan** (uji 23.07: "Masih ingat percakapan terakhir kita?" → "rencana liburan lu", lalu "film sci-fi"). Gemini Live mulai dari nol tiap sesi → urusan persona.
+- **Menyela:** "Hi, Jason" bisa saat Dexter ngomong; saat mikir tidak bisa (`WAKE_WORD_DETECTION_IN_LISTENING` mati — sudah begitu sebelum kunci mikir). Touch 1 saat mikir = menutup obrolan (dilepas → idle), bukan menyela; saat ngomong, tahan touch 1 = bicara berhenti. **Koreksi 9 Des:** touch selama ini dibaca kebalik (TTP223 aktif HIGH, firmware mengira aktif LOW) — perilaku touch 1 di atas kemungkinan efeknya. Push-to-talk sudah dilepas (langkah 10c).
+- Dexter **mengarang ingatan** (uji 23.07: "Masih ingat percakapan terakhir kita?" → "rencana liburan lu", lalu "film sci-fi"). Gemini Live mulai dari nol tiap sesi → urusan persona. *(Dijawab dengan ingatan otomatis + aturan relay, langkah 10c.)*
 - Pantau: di awal sesi, potongan audio tampungan 0,3 dtk memicu `thinking`, lalu ucapan asli tetap lolos (23.07.31–34). Kalau suatu saat ucapan pertama setelah "ting" diabaikan, cek kunci mikir di jalur `putarTampungan`.
 - Log uji: `content/Footage/EP #10/Log relay/` (22.52 & 23.07). Rekaman: before (3 shot layar lama) + momen flash + take mikir/senyum 2 angle (Raihan; dipindah ke `content/Footage/EP #10/`).
+
+**Langkah 10c — ingatan, mic pelan, tombol & popup volume (8 Des larut – 9 Des dini hari)** → kode: `dexter_display.cc` + `compact_wifi_board.cc` (fork), relay: [`server/relay/README.md`](../../server/relay/README.md)
+- **Ingatan Dexter** (`RELAY_INGATAN=on`; Raihan "maunya inget", pilih opsi ringkasan otomatis): giliran yang diputar dikumpulkan per sesi → saat sesi ditutup diringkas `gemini-3.5-flash-lite` (teks, 1 panggilan) jadi 0–5 catatan bertanggal di `/app/data/ingatan/<mac>.json` (volume `relay-data`, maks 40) → ditempel di bawah prompt sesi berikutnya. Uji: ingat obrolan 1 sesi sebelumnya ✓. Isinya obrolan pribadi: tidak ikut repo, cek dulu sebelum masuk konten.
+- **Aturan percakapan di relay** (bukan di persona dashboard): ucapan kepotong/kurang jelas → minta diulang; yang diingat hanya dari bagian ingatan; jangan mengaku melakukan aksi tanpa tool yang berhasil; jangan ucapkan keterangan dalam kurung (uji 00.12: Dexter mengucapkan "(Tidak ada respon…)").
+- **Suara pelan/jauh tidak tertangkap** (uji 23.09, harus teriak): suara pelan ikut terhitung derau → derau 1.109, ambang 2.773 (derau AC asli ±330). Derau sekarang = **persentil 20** rms frame saat diam (±6 dtk terakhir), `RELAY_VAD_MIN_RMS` 600 → 450, `RELAY_VAD_NOISE_MULT` 2,5 → 2,0. Simulasi 1/8 → 8/8; uji: derau ±300–365, ambang ±600–730, Raihan: "lebih baik sekarang". Kunci mikir hanya setelah ucapan ≥ 500 ms (`RELAY_KUNCI_MIKIR_MIN_MS`; sisa bunyi "ting" 0,2 dtk sempat mengunci kalimat pertama).
+- **Tombol (keputusan Raihan):** BOOT = mic, touch 2 (GPIO 40) = volume naik, touch 1 (GPIO 47) = volume turun; push-to-talk dilepas. Tekan = ±10, tahan = jalan terus tiap 150 ms setelah ±450 ms (timer `esp_timer` sendiri, berhenti saat dilepas). Batas 0/100 tetap memunculkan popup.
+- **Popup volume:** awalnya dirancang di kiri → dipindah ke **tepi kanan dan dibuat tipis** (permintaan Raihan). Kapsul 6 px (x 119–124, y 5–50) dengan isi naik/turun halus, ikon speaker 8×7 di bawahnya (dicoret di 0; font ikon gambar sendiri `font_ikon_dexter.c`), masuk dari kanan ±300 ms, hilang 1,5 dtk setelah perubahan terakhir; tampil di atas muka maupun UI bawaan. Layar memantau `output_volume()` tiap frame → perubahan lewat suara/MCP ikut memunculkan popup. Cek sebelum build: kompilasi g++ dengan header tiruan + 10 uji simulasi logika tombol ✓.
+- **Touch TTP223 = aktif HIGH.** Flash pertama: sekali tap volume lari sampai mentok, dan saat nyala volume turun sendiri ke 0 (kedua touch dianggap "ditekan" terus). Penyebab: `Button` bawaan xiaozhi menganggap aktif LOW (cocok untuk push button) → jari nempel dibaca "lepas", jari diangkat dibaca "tekan". Bukti di log: lari turun berhenti persis saat touch 2 **disentuh**. Fix `TOUCH_ACTIVE_HIGH true` di `config.h` ✓.
+- **Volume & lampu lewat suara:** tool MCP firmware baru sampai ke Gemini setelah perangkat di-**Approve** di tab *MCP Devices* **dan** dicentang di Config → *Expose Tools from MCP Devices* (Raihan). Uji 01.10: "volume kamu berapa" → 70; "turunin ke 50" → 50 + popup; "naikin volume" → Dexter tanya "ke berapa?" → 100; lampu nyala/mati ✓.
+- Masih terlihat: ucapan pendek kadang ditranskrip huruf Thai ("นี่ คือ", "อืม" — yang kedua dibisukan); `Unknown message type: listen/abort` di log serial (tidak berbahaya). Relay kecil sudah di repo tapi **belum di-deploy**: gumaman `嗯` ikut dibisukan, peringatan "MCP tools not discovered" dibatalkan kalau tool sudah masuk.
 
 **Lain-lain**
 - **Baseline "before" untuk langkah 10 (direkam 3 Des, server resmi):** 6 kalimat tetap + log `content/Footage/EP #7/log.xiaozhi.20261203191037.txt`; tabel lengkap di `content/episodes/ep-07.md`. Hasil: maksud tertangkap **6/6** (salah dengar kata di 4/6: "kantam", "KSP32", "masih", "Pak"), `>>`→`<<` median **±0,65 dtk**, server resmi menyapa "Hai Raihan" dan tahu proyek speakernya (ada memori pengguna) → persona/memori server sendiri perlu setara. **"Tutup mic" sekarang menutup sesi** (`listening -> idle`) — beda dari uji 18 Nov.
@@ -363,7 +378,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 
 Dua fondasi memblokir hampir semua keinginan: **(a)** build firmware sendiri — ✅ 1 Des · **(b)** server sendiri — ⏳ sedang jalan.
 
-0. **Quick win hardware** (tanpa build): volume maksimal (tahan touch 2); pin GAIN MAX98357A (default 9 dB, ke GND 15 dB); speaker ke box tertutup (perubahan paling besar per rupiah); rapikan mic, pendekkan jumper I2S, decoupling 100 nF + 10 µF di VDD INMP441.
+0. **Quick win hardware** (tanpa build): volume maksimal (tahan touch 2 sampai 100); pin GAIN MAX98357A (default 9 dB, ke GND 15 dB); speaker ke box tertutup (perubahan paling besar per rupiah); rapikan mic, pendekkan jumper I2S, decoupling 100 nF + 10 µF di VDD INMP441.
 1. ESP-IDF v6.1.1 — ✅ 22 Nov
 2. Build xiaozhi identik — ✅ 1 Des
 3. **Server sendiri** + plugin info terkini (harga emas, lalu berita) — ⏳ (lihat bagian 5)
@@ -398,13 +413,15 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - **Perilaku sesi:** tidur sendiri setelah 60 dtk diam; tutup mic lewat ucapan (`akhiri_percakapan`); rekaman wake word tidak dikirim ke server → firmware bunyi "ting", Dexter tidak menyapa saat dipanggil; transkrip berhuruf asing tidak dibisukan — 8 Des 2026 (langkah 10).
 - **Muka OLED Dexter:** kanvas penuh; diam = jam (Inter Regular, gulir turun) + mata tidur redup; dengerin = mata bulat; mikir/googling = mata melirik + titik berjalan; ngomong = mata mantul, senyum kalau relay menemukan kata ceria / pamitan; WiFi & baterai hanya saat bermasalah; subtitle tidak tampil — 8 Des 2026 malam (langkah 10b).
 - **Kunci mikir** di relay: setelah user selesai ngomong, bunyi/ucapan baru tidak memotong jawaban yang sedang disiapkan — 8 Des 2026 malam (langkah 10b).
+- **Ingatan Dexter otomatis:** ringkasan tiap sesi ditutup, ditempel ke sesi berikutnya (dipilih dari 3 opsi; Raihan ingin Dexter ingat) — 9 Des 2026 (langkah 10c).
+- **Tombol:** BOOT = mic, touch 1 = volume turun, touch 2 = volume naik (push-to-talk dilepas); popup volume tipis di tepi kanan — 9 Des 2026 (langkah 10c).
 
 ## 8. Belum diputuskan
 
 - 1 mic vs 2 mic / ES7210
 - 1S2P vs 1S4P; driver final (speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator)
 - LLM final: `gemini-3.5-flash-lite` (500 RPD) vs `gemini-3.8-flash` (20 RPD); mode "thinking". Jeda 8–12 dtk kemungkinan di TTS (tes 8e) — TTS tetap Edge atau ganti
-- Persona Dexter (prompt): nama Dexter + gaya gue/lu sudah (8 Des); sisa: jangan mengarang aksi/ingatan, jangan menjanjikan fitur yang belum ada
+- Persona Dexter (prompt): nama Dexter + gaya gue/lu sudah (8 Des); larangan mengarang aksi/ingatan + minta ulang kalau kepotong sudah jadi aturan relay (9 Des); sisa: jangan menjanjikan fitur yang belum ada
 - Wake word custom "Dexter" (kerjaan teknis tersendiri)
 - Tahap 2 server: VPS vs Cloudflare Tunnel
 - Sumber berita untuk plugin (harga emas sudah: ADR 0011)
@@ -422,11 +439,13 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - ~~Artharium: `POST /lapor` + baca `/harga/semua`~~ — **ditunda 6 Des** (arah Gemini Live; brief tetap di `docs/sessions/`).
 - ~~**Relay Gemini Live ↔ protokol xiaozhi** di mini PC~~ — jalan 6 Des (8c).
 - ~~Sebelum langkah 9: 3 perbaikan relay~~ — selesai putaran E–H2 (8c).
-- ~~Sisa tes langkah 9: menyela pakai wake word, jawaban panjang~~ ✓ 8 Des. Sisa: volume lewat MCP speaker (centang di Config dashboard).
+- ~~Sisa tes langkah 9: menyela pakai wake word, jawaban panjang~~ ✓ 8 Des. ~~Volume lewat MCP speaker~~ ✓ 9 Des (langkah 10c).
 - ~~**Muka OLED Dexter**~~ ✓ 8 Des malam (langkah 10b; before/after & take mikir/senyum sudah direkam).
-- **Commit belum dilakukan:** fork (`dexter_display.h/.cc`, `font_jam_dexter.c`, `compact_wifi_board.cc`) lalu repo utama (pointer submodule, `server/relay/app.js` + `README.md`, `server/docker-compose.yml`, catatan).
+- ~~Commit langkah 10b~~ ✓ (`32a2b97`). Langkah 10c di-commit 9 Des (fork + repo utama; belum di-push).
+- **Deploy relay kecil** ke mini PC: gumaman `嗯` + timer peringatan MCP (sudah di repo, belum di container).
 - Relay kecil: hapus kiriman `abort` ke perangkat (firmware tidak kenal); subtitle pamitan jangan ikut dibuang aturan bisu.
-- Persona: larang mengarang aksi ("cek WiFi") & ingatan (uji 23.07: "rencana liburan", "film sci-fi"); pasang baris "kurang jelas → minta diulang" kalau belum.
+- ~~Persona: larang mengarang aksi & ingatan, "kurang jelas → minta diulang"~~ → aturan relay 9 Des; pantau di uji berikutnya.
+- Pantau: ucapan pendek ditranskrip huruf Thai ("นี่ คือ", "อืม"); kalau sering dibisukan padahal maksudnya jelas, longgarkan.
 - Jeda jawab 2–7 dtk dari akhir ucapan (digarap setelah fitur EP 10 lengkap).
 - Relay nanti: *session resumption* untuk obrolan > 10 menit; persona (jangan mengarang ingatan / menjanjikan fitur yang belum ada); patokan harga Antam yang konsisten (layanan `harga-emas` sebagai tool?).
 - Hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206` (sisa commit lama; `git push` sudah beres — `main` = `origin/main` per 8 Des).
@@ -457,7 +476,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Laptop Windows (Git Bash/MINGW64 + PowerShell). Repo **`D:\VScode\Speaker-AI-Esp32`** (pindah 22 Nov dari path berspasi), GitHub **`RaihanAlfarij/speaker-ai-esp32`** (branch main, MIT).
 - Port speaker: **COM5** (CH343).
 - Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Relay: `relay.env` (rahasia) + volume Docker `relay-data` juga hanya di mini PC. Halaman tes: `D:\digital-human`.
-- Backup firmware: `D:\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des).
+- Backup firmware: `D:\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume).
 - Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/` + sampel suara `sampel_suara.py`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
@@ -476,3 +495,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 4–5 Des | **Server sendiri jalan**: API key, xiaozhi-esp32-server v0.9.7 di Docker (fix Edge TTS 403 + LLM via endpoint OpenAI), tes laptop berhasil (payoff EP 08). Langkah 8: Logam Mulia menolak server (Akamai 403) → layanan `harga-emas` + plugin, harga resmi lewat laporan HP Artharium (ADR 0011). Malamnya: DHCP reservation mini PC di router |
 | 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda. Malam: **relay Gemini Live** jalan di mini PC (port 3000) lewat halaman tes; jeda acak 5–43 dtk ditelusuri 4 putaran → VAD Gemini; VAD di relay → **1,7–3,8 dtk**; lanjut putaran E–H2: saring bunyi lewat transkrip, tool jam, tutup sesi diam 120 dtk (batas sambungan Live ±10 mnt) → **speaker asli tersambung ke relay** lewat *Custom OTA URL* (tanpa flash); uji pertama jawaban batal oleh bunyi pendek → syarat 400 ms saat menunggu jawaban → uji kedua mulus |
 | 8 Des | EP 09 tayang (7 Des). Langkah 10 di speaker: suara **Orus** (audisi 16 suara), persona **Dexter gue/lu**, tidur 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus (fix 1007), rekaman wake word dibuang, aturan bisu dipersempit; **build firmware kedua** (`SEND_WAKE_WORD_DATA=n` → bunyi "ting"). Malam: **muka OLED Dexter** (build ketiga: jam gulir, mata dengerin/mikir/ngomong/senyum) + relay kirim emosi muka + kunci mikir |
+| 9 Des | Dini hari (langkah 10c): **ingatan Dexter** (ringkasan otomatis per sesi), aturan percakapan di relay, suara pelan/jauh tertangkap (derau persentil 20); **build keempat**: popup volume tipis di tepi kanan, touch jadi tombol volume (ternyata TTP223 aktif HIGH — sempat terbaca kebalik), BOOT = mic; **volume & lampu lewat suara** (tool MCP perangkat) |

@@ -28,6 +28,10 @@ Groq Whisper → Gemini teks → Edge TTS (±8–12 dtk) dengan satu sambungan (
 | `app.js` | Tool lokal **`akhiri_percakapan`** + aturan di persona: user jelas mengakhiri obrolan ("udah", "tutup mic", "dadah") → pamitan diputar sampai habis (satu kali saja; pamitan kedua dibuang, pamitan tidak ikut dibisukan) → sambungan ditutup, speaker siaga (log `Sesi ditutup: user mengakhiri obrolan`) | Setara server resmi ("Udah, tutup mic" menutup sesi, rekaman before 3 Des). Uji pertama 8 Des: pamit dua kali + jeda ±2 dtk + perangkat lambat melepas → diperbaiki |
 | `app.js` | **Muka OLED Dexter**: relay mengirim pesan xiaozhi `{"type":"llm","emotion":...}` — `thinking` saat VAD relay mendeteksi user selesai ngomong; `neutral` saat suara jawaban mulai, user ngomong lagi, atau giliran dibisukan; `happy` saat subtitle yang sedang diucapkan berisi kata ceria (`RELAY_SENYUM_KATA` + tawa haha/hehe/wkwk) atau saat pamitan (`akhiri_percakapan`). Log `Muka OLED: ...` | Firmware tidak punya keadaan "mikir" (tetap `listening` sampai suara jawaban datang). Kata kunci Google baru sampai ±10 dtk setelah jawaban mulai (log 8 Des), jadi googling ikut muka mikir. Butuh firmware muka Dexter (`dexter_display.cc`). 8 Des |
 | `app.js` | **Kunci mikir** (`RELAY_KUNCI_MIKIR`): setelah VAD relay memutuskan user selesai ngomong, bunyi/ucapan baru diabaikan sampai suara jawaban keluar (maks `RELAY_KUNCI_MIKIR_MAKS_MS`). Jawaban yang sempat dipotong lalu dijawab ulang atas gabungan ucapan **tidak** dibisukan | Uji 8 Des 22.55: bunyi 0,6 & 0,4 dtk saat Dexter googling memotong jawaban dua kali; sisa gilirannya cuma `<noise>` → jawaban benar (sutradara Avengers: Doomsday) dibisukan. Keputusan Raihan: ucapan yang terpotong karena dia diam = tanggung jawab dia, Dexter tetap menjawab (atau bilang kurang jelas). 8 Des |
+| `app.js` | **Ingatan Dexter** (`RELAY_INGATAN`): giliran yang diputar (dengar + jawab) dikumpulkan per sesi; saat sesi ditutup, transkripnya diringkas `RELAY_INGATAN_MODEL` (teks, 1 panggilan) jadi 0–5 catatan bertanggal di `/app/data/ingatan/<mac>.json` (volume `relay-data`), lalu ditempel di bawah prompt tiap sesi baru. Log `Ingatan: ...` | Raihan ingin Dexter ingat obrolan sebelumnya (server resmi xiaozhi punya memori pengguna). Uji 23.07: tanpa ingatan, Dexter mengarang ("rencana liburan lu"). 8 Des |
+| `app.js` | Aturan percakapan: kepotong/kurang jelas → minta diulang, jangan menebak; yang diingat hanya yang ada di bagian ingatan, selain itu bilang nggak ingat; jangan mengaku melakukan aksi tanpa tool yang berhasil | Uji 8 Des: Dexter mengarang ingatan & aksi ("gue cek WiFi… lancar jaya"). 8 Des |
+| `app.js` | **Derau = persentil 20** rms frame saat diam (±6 dtk terakhir), bukan rata-rata bergerak frame di bawah ambang; kunci mikir hanya setelah ucapan ≥ `RELAY_KUNCI_MIKIR_MIN_MS`; aturan: jangan ucapkan keterangan dalam kurung | Uji 8 Des 23.09: suara pelan/jauh ikut terhitung derau → derau 1.109, ambang 2.773 (derau AC asli ±330) → Raihan harus teriak. Simulasi: kalimat pelan tertangkap 1/8 → 8/8. Uji 9 Des 00.12: sisa bunyi "ting" 0,2 dtk mengunci → kalimat pertama diabaikan; Dexter mengucapkan "(Tidak ada respon…)". 9 Des |
+| `app.js` | Gumaman `嗯` ikut daftar bisu; peringatan "MCP tools not discovered" dibatalkan begitu tool perangkat sudah terdaftar | Uji 9 Des 00.28: Dexter menjawab gumaman `嗯`; peringatan MCP tetap muncul walau tool masuk 1 dtk kemudian. 9 Des — **belum di-deploy** (ikut kiriman berikutnya) |
 
 ## Jalan di mini PC
 Service `relay` ada di [`../docker-compose.yml`](../docker-compose.yml), berdampingan dengan server xiaozhi:
@@ -73,7 +77,11 @@ Kosong = bawaan model. Diubah di `environment:` service `relay` pada `../docker-
 | `RELAY_END_FORCE_MS` | bawaan `500` | Perangkat belum melepas sambungan sekian ms setelah ditutup → diputus paksa (uji 8 Des: perangkat butuh ±5,6 dtk) |
 | `RELAY_BUILTIN_TOOLS` | bawaan mati | `on` = tool bawaan relay (`server.get_pending_devices`, `approve_device`, `update_config`) ikut diberikan ke Gemini |
 | `RELAY_KUNCI_MIKIR` | bawaan `on` | Setelah user selesai ngomong, bunyi baru tidak memotong jawaban yang sedang disiapkan (`RELAY_VAD_BUSY_MS` diabaikan); `off` = perilaku lama |
+| `RELAY_KUNCI_MIKIR_MIN_MS` | bawaan `500` | Kunci mikir hanya aktif kalau ucapan terakhir minimal sekian ms (potongan bunyi pendek tidak mengunci) |
 | `RELAY_KUNCI_MIKIR_MAKS_MS` | bawaan `15000` | Pengaman: kunci lepas sendiri kalau suara jawaban belum datang setelah sekian ms |
+| `RELAY_INGATAN` | bawaan `on` | Ingatan Dexter: ringkasan otomatis tiap sesi ditutup, ditempel ke sesi berikutnya; `off` = tanpa ingatan |
+| `RELAY_INGATAN_MODEL` | bawaan `gemini-3.5-flash-lite` | Model teks peringkas. Kalau log `Ingatan gagal diringkas` menyebut model tidak ada, ganti di compose lalu `docker compose up -d relay` (tanpa build) |
+| `RELAY_INGATAN_MAKS` | bawaan `40` | Jumlah catatan maksimal per perangkat; yang terlama dibuang |
 | `RELAY_MUKA` | bawaan `on` | Kirim emosi muka OLED (mikir/netral/senyum) ke perangkat; `off` = muka mikir & senyum tidak muncul |
 | `RELAY_SENYUM_KATA` | kosong = daftar bawaan | Kata/ungkapan ceria dipisah koma → mata senyum sampai giliran selesai; tawa (haha, hehe, wkwk) selalu dihitung. Dicocokkan per kata utuh ("siap" ≠ "siapa") |
 | `TTS_STOP_DELAY_MS` | bawaan `300` | Jeda dari potongan suara terakhir sampai `tts stop` (ekor suara tidak terpotong) |
@@ -159,6 +167,22 @@ dari suara terakhir 3,1–5,3 dtk. Dua jawaban yang sedang disiapkan dibatalkan 
 2.032 di akhir log; kalau suara pelan tidak tertangkap, batasi ambang atas. Belum dites: menyela pakai wake word
 (`Received abort from device`), jawaban panjang, volume lewat MCP speaker (sesi ini cuma 1 tool: centang MCP speaker
 di Config perangkat).
+
+## Ingatan Dexter (8 Des)
+File per perangkat di volume `relay-data`, nama dari MAC (titik dua jadi `_`). Dari folder `~/xiaozhi-server`:
+- Lihat: `docker exec xiaozhi-relay cat /app/data/ingatan/e8_f6_0a_89_cd_b8.json`
+- Hapus semua ingatan: `docker exec xiaozhi-relay rm /app/data/ingatan/e8_f6_0a_89_cd_b8.json`
+
+Isinya catatan obrolan pribadi — tidak ikut repo, jangan ditampilkan di konten tanpa dicek dulu.
+
+## Tool dari perangkat: volume & lampu (9 Des)
+Firmware mendaftarkan tool MCP sendiri (`self.get_device_status`, `self.audio_speaker.set_volume`, `self.screen.set_theme`,
+lampu `get_state` / `turn_on` / `turn_off`), tapi relay baru meneruskannya ke Gemini kalau **dua-duanya** diset di dashboard:
+1. Tab **MCP Devices** → perangkat `e8:f6:0a:89:cd:b8` → **Approve**.
+2. Config perangkat → centang perangkat itu di **Expose Tools from MCP Devices** → **Save**.
+
+Uji 9 Des 01.10: "volume kamu berapa" → 70; "turunin ke 50" → `Set output volume to 50` + popup volume di OLED;
+"naikin volume" → Dexter tanya "ke berapa?" → 100; lampu nyala/mati ✓.
 
 ## Alur perangkat baru
 1. Perangkat (atau halaman tes) memanggil OTA → tercatat **pending**, layar menampilkan "Relay Gemini / Setujui di dashboard".

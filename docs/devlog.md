@@ -4,6 +4,28 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-09 (dini hari) — Langkah 10c: ingatan Dexter, mic pelan, tombol & popup volume
+
+Lanjutan sesi 8 Des malam (langkah 10b di-commit dulu: `32a2b97`).
+
+- **Ingatan Dexter** (Raihan: "maunya inget", pilih opsi ringkasan otomatis): tiap sesi ditutup, transkripnya diringkas `gemini-3.5-flash-lite` jadi catatan bertanggal → ditempel ke sesi berikutnya (`RELAY_INGATAN`). Uji: ingat obrolan 1 sesi sebelumnya ✓. Isinya obrolan pribadi — tidak ikut repo.
+- **Aturan percakapan di relay:** kepotong → minta ulang; yang diingat hanya dari catatan ingatan; jangan mengaku aksi tanpa tool; jangan ucapkan keterangan dalam kurung (Dexter sempat mengucapkan "(Tidak ada respon…)").
+- **Suara pelan/jauh tidak kedengeran** (harus teriak): suara pelan ikut terhitung derau → ambang 2.773. Derau sekarang persentil 20 saat diam, `RELAY_VAD_MIN_RMS` 450, pengali 2,0 → ambang ±600–730; Raihan: "lebih baik sekarang". Kunci mikir hanya setelah ucapan ≥ 500 ms (sisa bunyi "ting" sempat mengunci kalimat pertama).
+- **Build keempat — tombol & popup volume:** BOOT = mic, touch 2 = volume naik, touch 1 = volume turun (push-to-talk dilepas); tekan ±10, tahan jalan terus. Popup tipis di tepi kanan (awalnya kiri, dipindah + ditipiskan atas permintaan Raihan), ikon speaker digambar sendiri, ikut muncul kalau volume diubah lewat suara. Flash pertama: sekali tap volume lari sampai mentok, dan saat nyala turun sendiri ke 0 → ternyata **TTP223 aktif HIGH** sedangkan firmware mengira aktif LOW → `TOUCH_ACTIVE_HIGH true` ✓.
+- **Volume & lampu lewat suara** setelah Raihan approve MCP perangkat + centang *Expose Tools from MCP Devices* di dashboard: "turunin ke 50" ✓, "naikin volume" → Dexter tanya "ke berapa?" → 100 ✓, lampu nyala/mati ✓.
+- Cadangan baru: `D:\esp-backup\xiaozhi-app-8des-muka.bin` (build ketiga, sebelum popup volume).
+- Terminal baru belum diaktifkan (Python Windows yang kepanggil, `scripts/build.py` tidak ketemu) → langkah aktivasi di `teknis.md` dipecah jadi dua baris + tandanya dicatat.
+
+Catatan lengkap: `teknis.md` langkah 10c.
+
+**File baru:** `firmware/xiaozhi-esp32/main/boards/bread-compact-wifi/font_ikon_dexter.c`; `D:\esp-backup\xiaozhi-app-8des-muka.bin`. **File diubah:** fork: `dexter_display.h`, `dexter_display.cc`, `compact_wifi_board.cc`, `config.h`; repo utama: `server/relay/app.js` + `README.md`, `server/docker-compose.yml`, `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. Di-commit 9 Des (fork + repo utama), **belum di-push**.
+
+**Belum di-deploy:** relay kecil (gumaman `嗯` dibisukan, peringatan MCP dibatalkan kalau tool sudah masuk) — ikut kiriman relay berikutnya.
+
+**Berikutnya:** deploy relay kecil; tes 6 kalimat dibanding rekaman before; jeda jawab; brief EP 10 (isinya makin banyak — kandidat dipecah ke EP 11–12). Nanti: muka sedih/kesel, mata mantul ikut suara.
+
+---
+
 ## 2026-12-08 (malam) — Ide pengisi "BREAD-board" disimpan
 
 Ide Raihan untuk setelah seri Speaker AI kelar: semua breadboard sudah terisi prototipe → payoff roti tawar dipasangi komponen dan nyala. Dinilai masuk (etalase proyek sendiri + payoff fisik kebaca 1 detik), dengan masukan soal 5 dtk pertama, kata "breadboard" di layar, sambungan kabel langsung di roti. Dicatat di `konten.md` 3.4.

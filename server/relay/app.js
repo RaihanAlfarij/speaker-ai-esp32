@@ -91,6 +91,9 @@ const RELAY_VAD_BUSY_MS = Number(process.env.RELAY_VAD_BUSY_MS || 400);
 // on = RELAY_VAD_BUSY_MS diabaikan. Pengaman: kunci lepas sendiri kalau jawaban belum datang setelah ..._MAKS_MS.
 const RELAY_KUNCI_MIKIR = !['off', 'false', '0'].includes((process.env.RELAY_KUNCI_MIKIR || 'on').trim().toLowerCase());
 const RELAY_KUNCI_MIKIR_MAKS_MS = Number(process.env.RELAY_KUNCI_MIKIR_MAKS_MS || 15000);
+// [Raihan] 9 Des: kunci hanya setelah ucapan sungguhan. Uji 9 Des 00.12: potongan 0,2 dtk (sisa bunyi "ting" di audio
+// tampungan awal sesi) dianggap ucapan -> kunci aktif -> kalimat pertama Raihan (840 ms) diabaikan.
+const RELAY_KUNCI_MIKIR_MIN_MS = Number(process.env.RELAY_KUNCI_MIKIR_MIN_MS || 500);
 // Ambang nyata = maks(ambang min, derau x pengali). Mic speaker di ruangan ber-AC: derau rms ±350-450.
 const RELAY_VAD_NOISE_MULT = Number(process.env.RELAY_VAD_NOISE_MULT || 2.5);
 // Bisukan jawaban kalau yang didengar Gemini cuma bunyi ("<noise>", huruf non-Latin seperti うん/아, atau gumaman hmm/eh).
@@ -131,7 +134,7 @@ function adaKataCeria(teks) {
 }
 
 const GUMAMAN = new Set(['hmm', 'hm', 'hmmm', 'mm', 'mmm', 'eh', 'ehm', 'em', 'emm', 'ah', 'oh', 'uh', 'um', 'umm', 'eee',
-  'うん', 'うーん', 'ん', 'えー', 'あー', '음', '어', '아']); // [Raihan] gumaman yang ditranskrip Gemini dengan huruf Jepang/Korea
+  'うん', 'うーん', 'ん', 'えー', 'あー', '음', '어', '아', '嗯', '嗯?', '嗯？']); // [Raihan] 嗯: uji 9 Des 00.28 // [Raihan] gumaman yang ditranskrip Gemini dengan huruf Jepang/Korea
 function cumaBunyi(teks) {
   const t = String(teks || '').replace(/<noise>/gi, ' ').replace(/[\s.,!?;:'"…\-—()。、！？]+/g, ' ').trim();
   if (!t) return true;
@@ -167,8 +170,10 @@ const DEFAULT_PROMPT = process.env.DEFAULT_PROMPT || [
 const ATURAN_TAMBAHAN = [
   '',
   'Aturan percakapan suara:',
-  '- Kalau yang terdengar cuma gumaman (hmm, eh, oh), napas, batuk, ketukan, atau bunyi tanpa kata yang jelas, jangan menjawab apa pun.',
-  '- Kalau ucapannya kurang jelas tapi terdengar seperti pertanyaan, minta diulang dengan singkat.',
+  '- Kalau yang terdengar cuma gumaman (hmm, eh, oh), napas, batuk, ketukan, atau bunyi tanpa kata yang jelas, jangan menjawab apa pun. Jangan pernah mengucapkan keterangan dalam kurung seperti "(tidak ada respons)": semua yang kamu tulis ikut diucapkan.',
+  '- Kalau ucapannya kepotong atau kurang jelas, bilang kurang jelas dan minta diulang dengan singkat. Jangan menebak maksudnya.',
+  '- Yang kamu ingat dari obrolan sebelumnya cuma yang tertulis di bagian "Ingatan dari obrolan sebelumnya" di bawah. Pakai kalau nyambung, jangan dibacakan semuanya. Kalau ditanya soal obrolan lama yang tidak tercatat di situ, bilang terus terang kamu nggak ingat, lalu minta diceritain lagi. Jangan mengarang.',
+  '- Jangan mengaku sudah melakukan sesuatu (mengecek WiFi, memutar musik, menyalakan lampu, memasang alarm, dan sejenisnya) kecuali kamu benar-benar memanggil tool untuk itu dan hasilnya berhasil. Kalau tidak ada tool-nya, bilang terus terang fiturnya belum ada.',
   '- Untuk angka dari pencarian Google, sebut nama situs sumbernya apa adanya dan tanggal datanya kalau ada. Jangan mengaku membuka situs yang tidak muncul di hasil pencarian. Kalau hasil pencarian berbeda-beda, bilang terus terang.',
   '- Kalau user jelas mengakhiri obrolan (misalnya "udah", "tutup mic", "makasih, udah dulu", "dadah"), ucapkan salam penutup yang singkat lalu panggil tool akhiri_percakapan. Kalau ragu, atau kata "udah" cuma bagian dari pertanyaan, jangan panggil.'
 ].join('\n');
@@ -411,6 +416,87 @@ function setupMcpClient(ws, clientId, isXiaozhi = false) {
 }
 
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+
+// [Raihan] Ingatan Dexter (8 Des 2026 malam, opsi pilihan Raihan): setelah sesi ditutup, transkrip sesi diringkas Gemini
+// versi teks jadi 0-5 catatan bertanggal, disimpan per perangkat di DATA_DIR/ingatan/<mac>.json (volume relay-data),
+// lalu ditempel ke prompt sesi berikutnya. Satu panggilan API per sesi (Flash-Lite gratis 500/hari).
+const RELAY_INGATAN = !['off', 'false', '0'].includes((process.env.RELAY_INGATAN || 'on').trim().toLowerCase());
+const RELAY_INGATAN_MODEL = (process.env.RELAY_INGATAN_MODEL || 'gemini-3.5-flash-lite').trim();
+const RELAY_INGATAN_MAKS = Number(process.env.RELAY_INGATAN_MAKS || 40);   // catatan terlama dibuang kalau lewat
+const INGATAN_DIR = path.join(DATA_DIR, 'ingatan');
+const aiIngatan = GEMINI_API_KEY ? new GoogleGenAI({ apiKey: GEMINI_API_KEY, httpOptions: { apiVersion: GEMINI_API_VERSION } }) : null;
+
+function fileIngatan(mac) {
+  return path.join(INGATAN_DIR, String(mac).replace(/[^0-9a-zA-Z]/g, '_') + '.json');
+}
+
+function bacaIngatan(mac) {
+  try {
+    const data = JSON.parse(fs.readFileSync(fileIngatan(mac), 'utf8'));
+    return Array.isArray(data.catatan) ? data.catatan : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function tulisIngatan(mac, catatan) {
+  fs.mkdirSync(INGATAN_DIR, { recursive: true });
+  const tmp = fileIngatan(mac) + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify({ catatan }, null, 2));
+  fs.renameSync(tmp, fileIngatan(mac));
+}
+
+function teksIngatan(mac) {
+  if (!RELAY_INGATAN) return '';
+  const catatan = bacaIngatan(mac);
+  if (catatan.length === 0) return '\n\nIngatan dari obrolan sebelumnya: belum ada catatan.';
+  return '\n\nIngatan dari obrolan sebelumnya (catatan otomatis, terbaru di bawah):\n'
+    + catatan.map(c => `- [${c.tanggal}] ${c.isi}`).join('\n');
+}
+
+function uraiCatatan(teks) {
+  return String(teks || '').split('\n')
+    .map(b => b.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
+    .filter(b => b && !/^kosong\.?$/i.test(b))
+    .slice(0, 5);
+}
+
+async function simpanIngatan(mac, riwayat, sessionId) {
+  if (!RELAY_INGATAN || !aiIngatan || riwayat.length === 0) return;
+  const lama = bacaIngatan(mac);
+  const transkrip = riwayat.map(g => `User: ${g.dengar || '(tidak terdengar jelas)'}\nDexter: ${g.jawab}`).join('\n');
+  const perintah = [
+    'Kamu menulis catatan ingatan untuk Dexter, asisten suara di speaker pintar buatan Raihan.',
+    'Di bawah ada transkrip satu sesi obrolan. Transkrip ucapan user dibuat otomatis dan bisa salah dengar: tebak maksudnya dari konteks dan jawaban Dexter, tapi jangan mengarang.',
+    'Tulis 0 sampai 5 catatan singkat yang berguna diingat di obrolan berikutnya: hal yang Raihan ceritakan tentang dirinya, rencana, kegiatan, preferensi, orang di sekitarnya, dan topik penting yang dibahas.',
+    'Jangan catat salam, basa-basi, hal yang sudah ada di catatan lama, tebakan Dexter yang belum dibenarkan Raihan, atau info umum dari Google (harga, berita, jam) kecuali terkait langsung dengan Raihan.',
+    'Satu catatan per baris, kalimat lengkap dari sudut pandang orang ketiga (contoh: "Raihan sudah beli tiket Avengers: Doomsday, nonton bareng pacar."), tanpa nomor. Kalau tidak ada yang penting, tulis KOSONG saja.',
+    '',
+    'Catatan lama:',
+    lama.length ? lama.map(c => `- [${c.tanggal}] ${c.isi}`).join('\n') : '(belum ada)',
+    '',
+    'Transkrip:',
+    transkrip
+  ].join('\n');
+  try {
+    const res = await aiIngatan.models.generateContent({
+      model: RELAY_INGATAN_MODEL,
+      contents: perintah,
+      config: { temperature: 0.2, maxOutputTokens: 2048 }
+    });
+    const baru = uraiCatatan(res.text);
+    if (baru.length === 0) {
+      logger.info(`[${sessionId}] Ingatan: tidak ada yang perlu dicatat dari sesi ini (${riwayat.length} giliran, selesai: ${res.candidates?.[0]?.finishReason || '?'})`);
+      return;
+    }
+    const tanggal = new Intl.DateTimeFormat('id-ID', { timeZone: TZ_NAME, day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+    const semua = lama.concat(baru.map(isi => ({ tanggal, isi }))).slice(-RELAY_INGATAN_MAKS);
+    tulisIngatan(mac, semua);
+    logger.info(`[${sessionId}] Ingatan: ${baru.length} catatan baru (total ${semua.length}): ${baru.join(' | ')}`);
+  } catch (e) {
+    logger.warn(`[${sessionId}] Ingatan gagal diringkas (${RELAY_INGATAN_MODEL}): ${e.message}`);
+  }
+}
 const app = express();
 
 app.use(bodyParser.json());
@@ -875,6 +961,11 @@ wssXiaozhi.on('connection', (ws, req) => {
   let vadLoudFrames = 0;
   let vadLastSpeechAt = 0;
   let vadNoiseFloor = 150;
+  // [Raihan] 9 Des: derau = persentil 20 dari rms frame saat diam (±6 dtk terakhir). Sebelumnya rata-rata bergerak dari
+  // semua frame di bawah ambang -> suara Raihan yang pelan/jauh ikut terhitung derau -> ambang naik -> makin harus teriak
+  // (uji 8 Des 23.09: derau 1.109, ambang 2.773, padahal derau AC p20 ±330).
+  const derauJendela = [];
+  let ucapanTerakhirMs = 0;
   let vadPreroll = [];
   let lastActivityEndAt = 0;
   let activityEndAtFirstAudio = 0;
@@ -900,6 +991,7 @@ wssXiaozhi.on('connection', (ws, req) => {
   let lastModelAudioAt = 0;     // potongan suara jawaban terakhir diterima dari Gemini (yang diputar)
   let modelMenjawab = false;     // [Raihan] Gemini sedang menyusun jawaban (user selesai ngomong -> turn_complete/interrupted)
   let adaPotongan = false;       // [Raihan] jawaban sempat dipotong ucapan baru: jawaban berikutnya (atas gabungan ucapan) tidak dibisukan
+  const riwayatSesi = [];        // [Raihan] {dengar, jawab} per giliran yang diputar -> bahan ingatan saat sesi ditutup
   let mukaGiliran = null;        // [Raihan] emosi muka OLED terakhir yang dikirim relay: 'thinking' | 'neutral' | 'happy'
   function kirimMuka(emosi, alasan) {
     if (!RELAY_MUKA || ws.readyState !== WebSocket.OPEN) return;
@@ -976,13 +1068,18 @@ wssXiaozhi.on('connection', (ws, req) => {
       return;
     }
     if (vadState === 'diam') {
+      derauJendela.push(rms); // [Raihan] semua frame saat diam; persentil 20 tahan terhadap ucapan pelan
+      if (derauJendela.length > 100) derauJendela.shift();
+      if (derauJendela.length >= 10) {
+        const urut = derauJendela.slice().sort((a, b) => a - b);
+        vadNoiseFloor = Math.max(30, urut[Math.floor(urut.length * 0.2)]);
+      }
       vadPreroll.push(pcmChunk);
       if (vadPreroll.length > 5) vadPreroll.shift();            // 5 x 60 ms = 300 ms awal ucapan ikut terkirim
       if (rms >= ambang) {
         vadLoudFrames++;
       } else {
         vadLoudFrames = 0;
-        vadNoiseFloor = Math.max(30, 0.95 * vadNoiseFloor + 0.05 * rms);
       }
       if (vadLoudFrames >= 2) {                                 // 120 ms berturut-turut di atas ambang = calon ucapan
         vadState = 'calon';
@@ -1001,7 +1098,7 @@ wssXiaozhi.on('connection', (ws, req) => {
         vadLastSpeechAt = t;
         if (rms > vadCalonPeak) vadCalonPeak = rms;
       }
-      const kunciMikir = RELAY_KUNCI_MIKIR && menungguJawaban && t - lastActivityEndAt < RELAY_KUNCI_MIKIR_MAKS_MS; // [Raihan]
+      const kunciMikir = RELAY_KUNCI_MIKIR && menungguJawaban && ucapanTerakhirMs >= RELAY_KUNCI_MIKIR_MIN_MS && t - lastActivityEndAt < RELAY_KUNCI_MIKIR_MAKS_MS; // [Raihan]
       const syaratMs = isSpeaking ? RELAY_VAD_BARGEIN_MS : (kunciMikir ? Infinity : (menungguJawaban ? Math.max(RELAY_VAD_BUSY_MS, RELAY_VAD_MIN_SPEECH_MS) : RELAY_VAD_MIN_SPEECH_MS));
       if (vadCalonLoud * 60 >= syaratMs) {
         // [Raihan] Pasti ucapan: baru sekarang Gemini diberi tahu, potongan yang ditahan ikut dikirim (tidak ada yang hilang)
@@ -1028,6 +1125,7 @@ wssXiaozhi.on('connection', (ws, req) => {
         modelMenjawab = true;   // [Raihan]
         buangJawaban = false;   // [Raihan] jawaban berikutnya untuk ucapan baru ini
         turnUcapanMs += vadLastSpeechAt - vadSpeechStartAt + 120;
+        ucapanTerakhirMs = vadLastSpeechAt - vadSpeechStartAt + 120; // [Raihan]
         lastUserActivityAt = Date.now();
         logger.info(`[${sessionId}] VAD: selesai ngomong (${detik(vadLastSpeechAt - vadSpeechStartAt + 120)} dtk ucapan)`);
         kirimMuka('thinking', 'selesai ngomong'); // [Raihan]
@@ -1217,7 +1315,8 @@ wssXiaozhi.on('connection', (ws, req) => {
           return;
       }
 
-      config.prompt = (deviceConfig.prompt || DEFAULT_PROMPT) + '\n' + ATURAN_TAMBAHAN + waktuSekarang(); // [Raihan]
+      config.prompt = (deviceConfig.prompt || DEFAULT_PROMPT) + '\n' + ATURAN_TAMBAHAN + waktuSekarang() + teksIngatan(macAddress); // [Raihan]
+      if (RELAY_INGATAN) logger.info(`[${sessionId}] Ingatan: ${bacaIngatan(macAddress).length} catatan ditempel ke prompt`); // [Raihan]
 
       if (activeBackend === 'gemini') {
           config.apiKey = GEMINI_API_KEY;
@@ -1422,6 +1521,9 @@ wssXiaozhi.on('connection', (ws, req) => {
                   + `${turnThoughtTokens !== null ? ' (' + turnThoughtTokens + ' token)' : ''}, suara pertama ${rel(firstAudioAt)}`);
               logger.info(`[${sessionId}]   dengar: "${potong(turnInputText)}"`);
               logger.info(`[${sessionId}]   jawab : "${potong(turnOutputText)}"`);
+          }
+          if (firstAudioAt && turnOutputText.trim() && riwayatSesi.length < 60) { // [Raihan] bahan ingatan
+              riwayatSesi.push({ dengar: turnInputText.trim(), jawab: turnOutputText.trim() });
           }
           resetGiliran();
           if (outputTranscriptionBuffer.length > 0 && deviceConfig.output_transcription) {
@@ -1683,13 +1785,15 @@ wssXiaozhi.on('connection', (ws, req) => {
                 logger.info(`[${sessionId}] Skipping tool discovery wait for Qwen Realtime backend.`);
                 resolve();
               } else {
+                let timerMcp = null; // [Raihan] 9 Des: dibatalkan kalau tool sudah terdaftar (dulu peringatan tetap muncul walau tool masuk 1 dtk)
                 const timeoutPromise = new Promise((innerResolve) => {
-                  setTimeout(() => {
+                  timerMcp = setTimeout(() => {
                     logger.warn(`[${sessionId}] MCP tool discovery timed out after 5s`);
                     innerResolve();
                   }, 5000);
                 });
   
+                setupPromise.then(() => clearTimeout(timerMcp));
                 Promise.race([setupPromise, timeoutPromise]).finally(resolve);
               }
             });
@@ -1740,6 +1844,7 @@ wssXiaozhi.on('connection', (ws, req) => {
 
   ws.on('close', () => {
     logger.info(`[${sessionId}] Client disconnected`);
+    simpanIngatan(macAddress, riwayatSesi, sessionId); // [Raihan] jalan di belakang, tidak menahan apa pun
     if (idleTimer) { clearInterval(idleTimer); idleTimer = null; }
     if (akhiriTimer) { clearInterval(akhiriTimer); akhiriTimer = null; } // [Raihan]
     mcpClients.delete(ws);

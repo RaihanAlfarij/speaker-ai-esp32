@@ -4,6 +4,21 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-09 (dini hari, lanjutan) — Layar teknis Dexter (kode jadi, belum di-flash)
+
+Raihan lapor layar saat speaker baru nyala masih tampilan lama xiaozhi. Semua layar yang masih pakai UI bawaan (boot, setel WiFi, aktivasi, update, peringatan, notifikasi) diganti **layar teknis Dexter**. Desain pilihan Raihan: "Dexter bangun tidur" yang seirama sama muka. Mata bulatnya sama, **melek pelan-pelan** sepanjang boot, plus satu baris teks santai ("Bangun dulu..." → "Nyari WiFi..." → "Nyambung WiFi..." → "Ngecek update..." → "Nyambung server..."). Halaman teks gantian tiap 2,2 dtk; setel WiFi nampilin SSID + "Buka 192.168.4.1"; peringatan → mata lemes.
+
+- Sekalian ketemu kenapa muka telat muncul setelah nyala: notifikasi "Terhubung ke <WiFi>" berlaku 30 dtk dan nahan muka. Sekarang notifikasi cuma berlaku di state tempat dia muncul; kalau lagi pakai muka, maksimal 3 dtk.
+- Cek: kompilasi g++ bersih + 12 uji simulasi teks/mata ✓. **Belum dites di perangkat.**
+- Cadangan build keempat (popup volume, touch udah benar): `D:\esp-backup\xiaozhi-app-9des-volume.bin`.
+- Cara kirim perbaikan relay kecil + tes 6 kalimat udah dikasih ke Raihan (dia yang jalanin).
+
+**File diubah:** fork: `dexter_display.h`, `dexter_display.cc`; repo utama: `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. **File baru:** `D:\esp-backup\xiaozhi-app-9des-volume.bin`. Di-commit, push dilakukan Raihan.
+
+**Berikutnya:** rekam layar boot lama (before) → `idf.py -p COM5 flash monitor` → cek urutan bangun, layar setel WiFi, peringatan.
+
+---
+
 ## 2026-12-09 (dini hari) — Langkah 10c: ingatan Dexter, mic pelan, tombol & popup volume
 
 Lanjutan sesi 8 Des malam (langkah 10b di-commit dulu: `32a2b97`).

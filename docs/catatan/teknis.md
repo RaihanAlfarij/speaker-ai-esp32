@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 6 Des 2026 (malam)
+**Status per:** 8 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -382,8 +382,8 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - ~~Sebelum langkah 9: 3 perbaikan relay~~ — selesai putaran E–H2 (8c).
 - Sisa tes langkah 9 di speaker: menyela pakai wake word, jawaban panjang, volume lewat MCP speaker (centang di Config dashboard).
 - Relay nanti: *session resumption* untuk obrolan > 10 menit; persona (jangan mengarang ingatan / menjanjikan fitur yang belum ada); patokan harga Antam yang konsisten (layanan `harga-emas` sebagai tool?).
-- `git push` commit lokal (main ahead) dari VS Code; hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206`.
-- Sapaan & wake word bawaan server masih Mandarin (lihat langkah 6) — bereskan sebelum langkah 9.
+- Hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206` (sisa commit lama; `git push` sudah beres — `main` = `origin/main` per 8 Des).
+- Sapaan & wake word bawaan **server xiaozhi lama** masih Mandarin (lihat langkah 6) — hanya perlu dibereskan kalau server lama dipakai lagi (speaker sekarang lewat relay).
 - `12 updates` di mini PC: jalankan `apt upgrade` di terminal mini PC langsung, bukan lewat SSH hotspot.
 
 ## 10. Risiko

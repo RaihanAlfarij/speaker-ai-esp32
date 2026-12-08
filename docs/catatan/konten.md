@@ -2,7 +2,7 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 6 Des 2026
+**Status per:** 8 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4.
 
@@ -52,10 +52,12 @@
 | EP 05 | 22 Nov | Vlog muka | 1.417 (hari-1) |
 | **EP 06** | **24 Nov** | VO dokumenter, diedit Claude Code via draft CapCut | **1.478** |
 | Aesthetic | 27 Nov | Hampir tanpa edit | **1.748** (penonton Indonesia + India) |
-| **EP 07 · FASE 2** | **4 Des** | VO dokumenter, draft CapCut free via Claude Code | **2.580** (±10 jam; simpan & komentar di atas rata-rata, 23 follow) |
-| **EP 08 · FASE 2** | **6 Des** | VO dokumenter (naskah & VO Raihan), CapCut free | TikTok **749** (per 6 Des 14.55; 28 suka, 7 komentar — 2 penonton kasih saran teknis) |
+| **EP 07 · FASE 2** | **4 Des** | VO dokumenter, draft CapCut free via Claude Code | **2.580** (±10 jam; simpan & komentar di atas rata-rata, 23 follow) · IG **3.140** per 8 Des 11.32 |
+| **EP 08 · FASE 2** | **6 Des** | VO dokumenter (naskah & VO Raihan), CapCut free | TikTok **749** (per 6 Des 14.55; 28 suka, 7 komentar — 2 penonton kasih saran teknis) · IG **2.336** per 8 Des 11.32 |
+| **EP 09 · FASE 2** | **7 Des 10.00** | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, finishing Raihan ±2 jam, 49 dtk | IG **1.630** per 8 Des 11.32 (±25 jam) |
 
-- Follower 405 per 22 Nov; konversi follower ±0,28% → yang mau dinaikkan.
+- Follower 405 per 22 Nov → **447 per 8 Des** (+42); konversi follower ±0,28% → yang mau dinaikkan. Dasbor IG 8 Des: **15,5 rb tayangan dalam 30 hari**.
+- **Catatan 8 Des (angka IG per 8 Des 11.32, dari layar profil):** EP 07 3.140 · EP 08 2.336 · EP 09 1.630. Umurnya beda (±4 / ±2 / ±1 hari) jadi belum adil dibandingkan langsung, tapi EP 09 setelah ±25 jam (1.630) lebih lambat dari EP 07 setelah ±10 jam (2.580). Cek kurva retensi EP 09 di Insights (hook harga tersensor, durasi 49 dtk) sebelum brief EP 10. **Follow per post** (metrik utama) belum dicatat.
 - **Temuan penting:** post aesthetic yang hampir tanpa edit **mengalahkan** EP 06 yang makan berjam-jam. Baru satu data, tapi cukup untuk menjadikan jalur pengisi jalur utama penjaga konsistensi.
 - Penonton India hampir pasti tidak follow akun berbahasa gue/lu → yang dipantau di Insights adalah **jumlah follow per post**, bukan views.
 - **EP 07 tayang 4 Des** (IG + TikTok). Rincian Insights + kurva retensi: `content/episodes/ep-07.md` bagian *Performa*. Separuh penonton pergi di 5 detik pertama; yang lewat itu hampir semua nonton sampai habis.
@@ -164,6 +166,7 @@ Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naska
 **Status 6 Des:** **EP 08 tayang** (IG + TikTok) — `content/Hasil/EP 08 + Claude Edit/EP 08 + Claude Edit - master HP.mp4` (43,7 dtk, −12,0 LUFS), sampul v1 `OTAKNYA GEMINI / SERVERNYA DI MEJA GUE` (sama dengan hook), caption IG & TikTok di `ep-08.md`. Alur kerja baru: revisi setelah Raihan mengedit ditambal langsung di draft, tidak dibangun ulang dari plan.
 **Status 7 Des:** **EP 09 — VO final direkam, draft edit v1 ditulis** ke CapCut (`EP 09 + Claude Edit`, 49,1 dtk, aset Pro 0; suara jawaban AI asli diputar, beat 404 dibuang, komen penonton jadi bubble parafrase tanpa nama). Tinggal finishing Raihan → ekspor → master −12 LUFS → sampul & caption. Detail: `content/episodes/ep-09.md`.
 **Status 7 Des pagi:** **EP 09 siap posting** — `content/Hasil/EP 09 + Claude Edit/EP 09 + Claude Edit - master HP.mp4` (49,2 dtk, −12,0 LUFS), sampul **v2 `GUE COBA SARAN NETIZEN`** (pilihan Raihan; harga di hook video disensor → dibuka di tengah). SFX baru **slap** (joke) masuk kit skill. Caption IG & TikTok final di `ep-09.md` — **tanpa nama akun penonton**, cukup "makasih netizen" (keputusan Raihan 7 Des).
+**Status 8 Des:** **EP 09 tayang 7 Des 10.00 WIB** di IG (TikTok belum dicatat); IG 1.630 tayangan per 8 Des 11.32. **Janji EP 09 ke penonton yang harus dibayar EP 10** (VO + caption): (1) otaknya pindah ke speaker — lewat mic & speaker asli, bukan terminal; (2) suara cewek bawaan diganti (sekarang Achird); (3) tes "baca update pagi" — rekam di hari harga Logam Mulia **berubah** dari Rp2.540.000. Brief EP 10 (`content/episodes/ep-10.md`) belum dibuat; footage EP 10 belum ada.
 
 ### 4.2 Patokan info terkini: harga emas
 **Harga emas Antam 1 gram**, dicocokkan dengan situs resmi Logam Mulia pada hari yang sama. Berubah tiap hari → bukti jujur bahwa Dexter tahu info terkini. Berita menyusul setelah harga emas jalan.
@@ -195,7 +198,7 @@ Rekaman lama di `content/Footage/EP #6` (`01 Jason Ngomong`, `Jason Sapa Raihan`
 - Perbandingan embedded kandidat EP 08: `docker logs -f` = serial monitor; port mapping = GPIO matrix; volume = partisi NVS. EP 09: 403 = register write-protected; situs yang diisi JavaScript = baca ADC sebelum konversi selesai.
 - EP 09: *"Situs Antam cuma mau sama HP. Jadi HP gue jadi kurirnya server."* — crossover dengan Artharium (proyek Brankas Mini LM) muncul alami di sini.
 - **Alur EP 07 → 08 → 09, satu pesan per EP** (5 Des malam, Raihan): EP 08 = bukti calon otak sendiri bisa ngobrol → **spek otaknya** (telinga Groq & suara Edge TTS = layanan online, otak Gemini Flash-Lite gratis 500 chat/hari, semua diatur dari server sendiri) → tanya emas, **masih kudet** karena model mentah lewat API tidak bisa searching seperti Gemini di HP → harus bikin plugin (EP 09) → "Follow, biar dia makin pinter". Naskah VO ditulis & direkam Raihan sendiri. Jujur apa adanya; jokes dihindari, kecuali kabel LAN lupa dicolok. Beat log Mandarin, "Halo, komentar", dan perbandingan embedded **tidak dipakai** di EP 08.
-- **EP 09 berubah arah (6 Des):** komentar penonton EP 08 (Silent Project: Gemini + Google Search / Live langsung; itsobliv.ian: SearXNG lokal) jadi benang merah — *penonton kasih saran → gue tes → gagal 404 → berhasil, jawab 2,6 dtk, angka = situs resmi*. Kredit penonton di video/caption (minta izin dulu). Jujur: harga 6 Des tidak berubah dari 5 Des (Rp0), jadi belum bukti baca update pagi. Footage & privasi: `content/episodes/ep-09.md`.
+- **EP 09 berubah arah (6 Des):** komentar penonton EP 08 (Silent Project: Gemini + Google Search / Live langsung; itsobliv.ian: SearXNG lokal) jadi benang merah — *penonton kasih saran → gue tes → gagal 404 → berhasil, jawab 2,6 dtk, angka = situs resmi*. ~~Kredit penonton di video/caption (minta izin dulu)~~ — diubah 7 Des: **tanpa nama akun**, cukup "makasih netizen". Jujur: harga 6 Des tidak berubah dari 5 Des (Rp0), jadi belum bukti baca update pagi. Footage & privasi: `content/episodes/ep-09.md`.
 - **Alur EP 08 → 09 → 10 (6 Des malam, disetujui Raihan):** satu benang ke belakang per EP — EP 09 nyambung ke **janji plugin EP 08** (disebut + alasannya di ≤ 10 dtk pertama, panel spek EP 08 dipakai ulang lalu dicoret jadi Gemini Live), EP 10 nyambung ke **Jason EP 07** (before/after). Aturan perubahan: sebut yang lama → alasan satu kalimat → tunjukkan yang baru; satu perubahan besar per EP; rincian teknis di caption. Angka harga selalu bertanggal; Rp2.579.000 (Galeri24) tidak boleh muncul di EP 09. Suara jawaban tes siang (cewek) ~~tidak diputar di EP 09~~ — **diubah Raihan 7 Des: jawaban emas asli diputar** (dipotong). Cerita "43 dtk jadi 2 dtk" bukan untuk EP 10 (terlalu padat) → post sendiri.
 - Logo layanan (Groq, Edge TTS, Gemini) = **screenshot Raihan sendiri** (keputusan Raihan, konten non-komersial); logo Google/Microsoft/Groq resmi butuh izin.
 
@@ -277,7 +280,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 ## 10. Yang masih terbuka
 
 1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju. Draft EP 08 sudah pakai resep ini (VO +5 dB, BGM 0,283, SFX +3 dB); master tetap jalankan dengan target −12.
-2. ~~Rekam EP 08 & 09 sambil sesi server~~ — EP 08 terekam lengkap 4–5 Des; EP 09 baru S1. ~~Edit & posting EP 08~~ — tayang 6 Des; **berikutnya catat performa EP 08** dan **payoff EP 09** setelah Artharium bisa lapor (S2–S4 di hari yang sama dengan layar Logam Mulia, setelah ±08.30 WIB). **6 Des:** EP 09 berubah arah ke tes Gemini Live (saran penonton); bahan inti terekam, lihat `ep-09.md`.
+2. ~~Rekam EP 08 & 09 sambil sesi server~~ · ~~Edit & posting EP 08~~ (6 Des) · ~~EP 09~~ — tayang 7 Des 10.00 ( arah Gemini Live; payoff lewat Artharium tidak dipakai). Angka IG EP 07–09 dicatat 8 Des (bagian 2; follow per post & retensi EP 09 belum). **Berikutnya:** brief + rekam EP 10.
 3. ~~Perbarui `SKILL.md`~~ — selesai 4 Des (`style-free.json`, `caption_free`, whisper, catatan CapCut 9.9).
 4. Kit audio — Raihan cari, taruh di `content/kit-audio/` (EP 07 masih pakai SFX library EP 6 yang gratis).
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.

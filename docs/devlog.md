@@ -4,6 +4,20 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-08 — EP 09 tayang, dokumen diselaraskan untuk EP 10
+
+EP 09 **tayang 7 Des 10.00 WIB** (IG). Angka IG per 8 Des 11.32 (layar profil): EP 07 **3.140**, EP 08 **2.336**, EP 09 **1.630** (±25 jam — lebih lambat dari EP 07 yang 2.580 setelah ±10 jam); follower **447** (405 per 22 Nov); 15,5 rb tayangan/30 hari. Follow per post & retensi EP 09 belum dicatat. Cek keselarasan: `konten.md` & `teknis.md` di Project = repo; working tree bersih dan sudah ter-push (`main` = `origin/main`).
+
+**Dirapikan:** status EP 09 tayang + janji EP 09 untuk EP 10 (`konten.md`, `ep-09.md`); keputusan kredit penonton tanpa nama dicatat juga di 4.5; to-do usang di `teknis.md` (git push sudah, sapaan Mandarin hanya untuk server lama).
+
+**Janji EP 09 yang harus dibayar EP 10:** lewat mic & speaker asli · suara cewek diganti (Achird) · tes "baca update pagi" di hari harga berubah.
+
+**File diubah:** `docs/catatan/konten.md` (+ Project), `docs/catatan/teknis.md` (+ Project), `content/episodes/ep-09.md`, devlog ini.
+
+**Berikutnya (sesi baru):** brief `content/episodes/ep-10.md` + daftar shot ≤ 5.
+
+---
+
 ## 2026-12-07 (pagi) — EP 09 siap posting: hasil edit Raihan, QC, master
 
 Raihan finishing ±2 jam: harga di hook disensor lalu dibuka di tengah, callback EP 08 dipanjangin (VO "Kemaren gue udah janji" dihapus), footage 403 jadi satu tarikan, bubble jadi `SARAN NETIZEN` + 🗣️, caption berwarna kata kunci, zoom & transisi dirapihin, **SFX baru slap** (joke ROBOT & SPEAKER), sampul sendiri (frame hook, harga tersensor).

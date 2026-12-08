@@ -10,9 +10,11 @@ EP 09 **tayang 7 Des 10.00 WIB** (IG). Angka IG per 8 Des 11.32 (layar profil): 
 
 **Dirapikan:** status EP 09 tayang + janji EP 09 untuk EP 10 (`konten.md`, `ep-09.md`); keputusan kredit penonton tanpa nama dicatat juga di 4.5; to-do usang di `teknis.md` (git push sudah, sapaan Mandarin hanya untuk server lama).
 
+**Insight IG EP 07 / 08 / 09** (8 Des 11.40; screenshot di `content/Hasil/<folder EP>/`): tayangan 3.140 / 2.336 / 1.630 · pemirsa 2.358 / 1.593 / 1.126 · waktu tonton 19 / 17 / 20 dtk · skip 38,7 / 43,5 / 40,4% · suka 4,2 / 3,2 / 2,6% · simpan 1,6 / 1,1 / 0,9% · **follow dari reel 26 / 4 / 0**. Retensi & skip mirip → hook bukan masalah utama; yang anjlok follow. Dugaan: EP 08–09 makin teknis & payoff di layar, speaker hampir tidak kelihatan. Usulan EP 10 (payoff di speaker fisik + OLED, ≤ 45 dtk, ukur follow setelah ±24 jam) dicatat di `konten.md` bagian 2.
+
 **Janji EP 09 yang harus dibayar EP 10:** lewat mic & speaker asli · suara cewek diganti (Achird) · tes "baca update pagi" di hari harga berubah.
 
-**File diubah:** `docs/catatan/konten.md` (+ Project), `docs/catatan/teknis.md` (+ Project), `content/episodes/ep-09.md`, devlog ini.
+**File diubah:** `docs/catatan/konten.md` (+ Project), `docs/catatan/teknis.md` (+ Project), `content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`, devlog ini. **File baru (lokal, di-ignore git):** screenshot Insight di `content/Hasil/` (`Insight IG EP 07/08/09 - 8 Des 2026.png`, `Instagram Raihan 8 Desember 2026.jpg`).
 
 **Berikutnya (sesi baru):** brief `content/episodes/ep-10.md` + daftar shot ≤ 5.
 

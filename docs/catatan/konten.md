@@ -57,7 +57,31 @@
 | **EP 09 · FASE 2** | **7 Des 10.00** | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, finishing Raihan ±2 jam, 49 dtk | IG **1.630** per 8 Des 11.32 (±25 jam) |
 
 - Follower 405 per 22 Nov → **447 per 8 Des** (+42); konversi follower ±0,28% → yang mau dinaikkan. Dasbor IG 8 Des: **15,5 rb tayangan dalam 30 hari**.
-- **Catatan 8 Des (angka IG per 8 Des 11.32, dari layar profil):** EP 07 3.140 · EP 08 2.336 · EP 09 1.630. Umurnya beda (±4 / ±2 / ±1 hari) jadi belum adil dibandingkan langsung, tapi EP 09 setelah ±25 jam (1.630) lebih lambat dari EP 07 setelah ±10 jam (2.580). Cek kurva retensi EP 09 di Insights (hook harga tersensor, durasi 49 dtk) sebelum brief EP 10. **Follow per post** (metrik utama) belum dicatat.
+- **Insight IG EP 07–09 (8 Des 11.40, dari layar *Insight reel*; screenshot di `content/Hasil/<folder EP>/Insight IG EP NN - 8 Des 2026.png`):**
+
+| | EP 07 (38 dtk) | EP 08 (43 dtk) | EP 09 (49 dtk) |
+|---|---|---|---|
+| Umur saat dicatat | ±4 hari | ±2 hari | ±25 jam |
+| Tayangan | 3.140 | 2.336 (IG 2.084 + FB 252) | 1.630 (IG 1.384 + FB 246) |
+| Pemirsa | 2.358 | 1.593 | 1.126 |
+| Waktu menonton rata-rata | 19 dtk (±50%) | 17 dtk (±40%) | 20 dtk (±41%) |
+| Lewati (skip) | 38,7% | 43,5% | 40,4% |
+| Suka | 100 (4,2%) | 55 (3,2%) | 29 (2,6%) |
+| Simpan | 37 (1,6%, **lebih tinggi** dari reel biasa) | 18 (1,1%) | 10 (0,9%) |
+| Komentar | 14 (0,6%) | 5 (0,3%) | 3 (0,3%) |
+| Bagikan / posting ulang | 2 / 4 | 2 / 2 | 0 / 0 |
+| **Mengikuti dari reel ini** | **26** (23 di antaranya dalam ±10 jam pertama) | **4** | **0** |
+| Grafik vs reel biasa | jauh di atas | di atas | sedikit di bawah, lalu menyusul |
+| Sumber teratas | Tab Reels 67,6% · Jelajahi 17,0% · Kabar 11,3% · Profil 2,8% | Tab Reels 62,0% · Jelajahi 17,4% | Tab Reels 64,9% |
+
+  Kurva retensi (dibaca dari grafik, kira-kira): bentuknya sama di ketiga EP — lebih dari separuh penonton pergi di ±5 dtk pertama, lalu landai sampai akhir; bagian landai EP 07 paling tinggi. Di ketiga EP skip tercatat "lebih rendah" dari reel biasa (bagus), tapi suka/bagikan/posting ulang/komentar juga "lebih rendah" (kurang bagus); satu-satunya "lebih tinggi" = simpan EP 07.
+- **Temuan (3 post saja, umur beda — dibaca sebagai petunjuk, bukan kesimpulan):**
+  1. **Follow per post (metrik utama) anjlok: 26 → 4 → 0.** Follow EP 07 datang cepat (23 dalam ±10 jam), jadi 0 setelah ±25 jam di EP 09 kemungkinan bukan soal umur.
+  2. **Skip & bentuk retensi mirip** di ketiga EP → hook bukan masalah utama; orang nonton separuh video seperti biasa, tapi tidak merasa perlu follow.
+  3. Suka/simpan per tayangan turun tiap EP (suka 4,2 → 3,2 → 2,6%; simpan 1,6 → 1,1 → 0,9%).
+  4. **Dugaan:** EP 07 punya cerita fisik & karakter (mini PC tumbang, kernel panic, "hello from Docker", Jason "pinter tapi kudet"); EP 08–09 makin teknis dan payoff-nya di layar (chat halaman tes; terminal + suara AI cewek) — speaker/Dexter hampir tidak kelihatan. Cocok dengan aturan "Dexter harus kelihatan" dan pelajaran @sebsdesktop (outlier = payoff fisik yang kebaca 1 detik).
+  5. 62–68% tayangan dari Tab Reels = kebanyakan orang yang belum follow → tiap EP harus bisa dinikmati tanpa nonton EP sebelumnya.
+- **Usulan untuk brief EP 10 (belum diputuskan Raihan):** payoff di **speaker fisik + OLED**, bukan layar laptop; Dexter sebagai karakter (nama + suara baru); durasi kembali ≤ 45 dtk (EP 09 49 dtk, waktu tonton 20 dtk); detail teknis di caption. Ukuran sukses EP 10: **follow dari reel setelah ±24 jam** dibanding EP 07–09.
 - **Temuan penting:** post aesthetic yang hampir tanpa edit **mengalahkan** EP 06 yang makan berjam-jam. Baru satu data, tapi cukup untuk menjadikan jalur pengisi jalur utama penjaga konsistensi.
 - Penonton India hampir pasti tidak follow akun berbahasa gue/lu → yang dipantau di Insights adalah **jumlah follow per post**, bukan views.
 - **EP 07 tayang 4 Des** (IG + TikTok). Rincian Insights + kurva retensi: `content/episodes/ep-07.md` bagian *Performa*. Separuh penonton pergi di 5 detik pertama; yang lewat itu hampir semua nonton sampai habis.
@@ -166,7 +190,7 @@ Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naska
 **Status 6 Des:** **EP 08 tayang** (IG + TikTok) — `content/Hasil/EP 08 + Claude Edit/EP 08 + Claude Edit - master HP.mp4` (43,7 dtk, −12,0 LUFS), sampul v1 `OTAKNYA GEMINI / SERVERNYA DI MEJA GUE` (sama dengan hook), caption IG & TikTok di `ep-08.md`. Alur kerja baru: revisi setelah Raihan mengedit ditambal langsung di draft, tidak dibangun ulang dari plan.
 **Status 7 Des:** **EP 09 — VO final direkam, draft edit v1 ditulis** ke CapCut (`EP 09 + Claude Edit`, 49,1 dtk, aset Pro 0; suara jawaban AI asli diputar, beat 404 dibuang, komen penonton jadi bubble parafrase tanpa nama). Tinggal finishing Raihan → ekspor → master −12 LUFS → sampul & caption. Detail: `content/episodes/ep-09.md`.
 **Status 7 Des pagi:** **EP 09 siap posting** — `content/Hasil/EP 09 + Claude Edit/EP 09 + Claude Edit - master HP.mp4` (49,2 dtk, −12,0 LUFS), sampul **v2 `GUE COBA SARAN NETIZEN`** (pilihan Raihan; harga di hook video disensor → dibuka di tengah). SFX baru **slap** (joke) masuk kit skill. Caption IG & TikTok final di `ep-09.md` — **tanpa nama akun penonton**, cukup "makasih netizen" (keputusan Raihan 7 Des).
-**Status 8 Des:** **EP 09 tayang 7 Des 10.00 WIB** di IG (TikTok belum dicatat); IG 1.630 tayangan per 8 Des 11.32. **Janji EP 09 ke penonton yang harus dibayar EP 10** (VO + caption): (1) otaknya pindah ke speaker — lewat mic & speaker asli, bukan terminal; (2) suara cewek bawaan diganti (sekarang Achird); (3) tes "baca update pagi" — rekam di hari harga Logam Mulia **berubah** dari Rp2.540.000. Brief EP 10 (`content/episodes/ep-10.md`) belum dibuat; footage EP 10 belum ada.
+**Status 8 Des:** **EP 09 tayang 7 Des 10.00 WIB** di IG (TikTok belum dicatat); IG 1.630 tayangan per 8 Des 11.32, **follow dari reel 0** (Insight di bagian 2). **Janji EP 09 ke penonton yang harus dibayar EP 10** (VO + caption): (1) otaknya pindah ke speaker — lewat mic & speaker asli, bukan terminal; (2) suara cewek bawaan diganti (sekarang Achird); (3) tes "baca update pagi" — rekam di hari harga Logam Mulia **berubah** dari Rp2.540.000. Brief EP 10 (`content/episodes/ep-10.md`) belum dibuat; footage EP 10 belum ada.
 
 ### 4.2 Patokan info terkini: harga emas
 **Harga emas Antam 1 gram**, dicocokkan dengan situs resmi Logam Mulia pada hari yang sama. Berubah tiap hari → bukti jujur bahwa Dexter tahu info terkini. Berita menyusul setelah harga emas jalan.
@@ -280,7 +304,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 ## 10. Yang masih terbuka
 
 1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju. Draft EP 08 sudah pakai resep ini (VO +5 dB, BGM 0,283, SFX +3 dB); master tetap jalankan dengan target −12.
-2. ~~Rekam EP 08 & 09 sambil sesi server~~ · ~~Edit & posting EP 08~~ (6 Des) · ~~EP 09~~ — tayang 7 Des 10.00 ( arah Gemini Live; payoff lewat Artharium tidak dipakai). Angka IG EP 07–09 dicatat 8 Des (bagian 2; follow per post & retensi EP 09 belum). **Berikutnya:** brief + rekam EP 10.
+2. ~~Rekam EP 08 & 09 sambil sesi server~~ · ~~Edit & posting EP 08~~ (6 Des) · ~~EP 09~~ — tayang 7 Des 10.00 ( arah Gemini Live; payoff lewat Artharium tidak dipakai). Insight IG EP 07–09 dicatat 8 Des (bagian 2: follow per post 26 → 4 → 0, usulan untuk EP 10). **Berikutnya:** brief + rekam EP 10.
 3. ~~Perbarui `SKILL.md`~~ — selesai 4 Des (`style-free.json`, `caption_free`, whisper, catatan CapCut 9.9).
 4. Kit audio — Raihan cari, taruh di `content/kit-audio/` (EP 07 masih pakai SFX library EP 6 yang gratis).
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.

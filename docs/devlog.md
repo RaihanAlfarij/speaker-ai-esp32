@@ -4,6 +4,18 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-09 (siang) — Layar teknis: boot loop, rollback, perbaikan
+
+Flash build kelima (layar teknis) → **speaker restart terus**. Raihan balik ke `xiaozhi-app-9des-volume.bin` dan speaker normal lagi. Log crash nggak kesimpen.
+
+- **Dugaan kuat (belum terbukti lewat log):** tumpukan task habis. Event WiFi (mulai scan, nyambung, tersambung) dipanggil dari task sistem `sys_evt` yang stack-nya cuma 4 KB. Di build kelima, `ShowNotification` di task itu langsung nyusun teks layar teknis + update label LVGL; versi sebelumnya cuma ganti visibilitas.
+- **Perbaikan:** semua setter display cuma mencatat + set `perlu_refresh_`; `Refresh` dikerjakan di `OnFrame` (task LVGL, stack 6 KB), juga waktu state perangkat berubah. Notifikasi nggak diteruskan lagi ke UI bawaan. Kompilasi + 12 uji simulasi ✓, **belum dites di perangkat**.
+- Kalau masih restart: simpan log monitor (Ctrl+T, Ctrl+L), cari `stack overflow` / `Guru Meditation` / `Backtrace`.
+
+**File diubah:** fork: `dexter_display.h`, `dexter_display.cc`; repo utama: `docs/catatan/teknis.md` (+ Project), devlog ini. Di-commit; **push setelah uji lolos**.
+
+---
+
 ## 2026-12-09 (dini hari, lanjutan) — Layar teknis Dexter (kode jadi, belum di-flash)
 
 Raihan lapor layar saat speaker baru nyala masih tampilan lama xiaozhi. Semua layar yang masih pakai UI bawaan (boot, setel WiFi, aktivasi, update, peringatan, notifikasi) diganti **layar teknis Dexter**. Desain pilihan Raihan: "Dexter bangun tidur" yang seirama sama muka. Mata bulatnya sama, **melek pelan-pelan** sepanjang boot, plus satu baris teks santai ("Bangun dulu..." → "Nyari WiFi..." → "Nyambung WiFi..." → "Ngecek update..." → "Nyambung server..."). Halaman teks gantian tiap 2,2 dtk; setel WiFi nampilin SSID + "Buka 192.168.4.1"; peringatan → mata lemes.

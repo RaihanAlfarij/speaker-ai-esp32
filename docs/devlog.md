@@ -4,6 +4,14 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-09 (13.1x) — Layar teknis Dexter jalan di speaker
+
+Raihan flash perbaikan pointer font: **berhasil**. Speaker nyala normal, layar teknis tampil. Build ini dicadangkan ke `D:\esp-backup\xiaozhi-app-9des-layar-teknis.bin` (app 2,55 MB). Yang belum dicek khusus: layar setel WiFi (BOOT pas masih nyambung) sama layar peringatan.
+
+**File diubah:** `docs/catatan/teknis.md` (+ Project), devlog ini. **File baru:** `D:\esp-backup\xiaozhi-app-9des-layar-teknis.bin`.
+
+---
+
 ## 2026-12-09 (siang, lanjutan) — Penyebab asli boot loop: pointer font menggantung
 
 Raihan kirim log crash. Isinya: `Guru Meditation ... LoadProhibited` di task LVGL, ±50 ms setelah `Assets: Refreshing display theme...`, terus `lv_draw_label → lv_text_get_width → lv_font_get_glyph_dsc` loncat ke fungsi acak. **Dugaan sys_evt sebelumnya salah.**

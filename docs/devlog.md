@@ -4,6 +4,17 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-09 (siang, lanjutan) — Penyebab asli boot loop: pointer font menggantung
+
+Raihan kirim log crash. Isinya: `Guru Meditation ... LoadProhibited` di task LVGL, ±50 ms setelah `Assets: Refreshing display theme...`, terus `lv_draw_label → lv_text_get_width → lv_font_get_glyph_dsc` loncat ke fungsi acak. **Dugaan sys_evt sebelumnya salah.**
+
+- **Penyebab:** label layar teknis diberi font tema secara lokal. Font tema xiaozhi (`LvglBuiltInFont`) itu salinan `lv_font_t` di objek heap. Waktu aset masang font teks sendiri, objek lama dihapus, jadi label nunjuk ke memori bekas dan crash pas digambar. Kejadiannya tiap boot, makanya restart terus.
+- **Perbaikan:** label nggak diberi font lokal lagi (mewarisi dari layar, yang di-rebind `SetTheme`); pemotong teks ngambil font saat itu juga. Perubahan "kerja di task LVGL" tetap dipakai. Kompilasi + 12 uji ✓, **belum dites di perangkat**.
+
+**File diubah:** fork: `dexter_display.h`, `dexter_display.cc`; repo utama: `docs/catatan/teknis.md` (+ Project), devlog ini. Di-commit; push setelah uji lolos.
+
+---
+
 ## 2026-12-09 (siang) — Layar teknis: boot loop, rollback, perbaikan
 
 Flash build kelima (layar teknis) → **speaker restart terus**. Raihan balik ke `xiaozhi-app-9des-volume.bin` dan speaker normal lagi. Log crash nggak kesimpen.

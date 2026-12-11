@@ -4,6 +4,16 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-11 (malam) — EP 10: kerangka cerita dari e-book, footage lengkap, VO direkam
+
+- **Konten (claude.ai):** e-book *The Art of Story Telling* (milik Raihan) ditelaah. EP 10 disusun ulang: HEIA, Story Spine, hook = buka loop, Onion, tempo. Lingkup = Jason → Dexter + harga emas hari ini, maks 60 dtk. Arah sekuel tetap: EP 11 = Spotify + ingatan + ngatur pakai suara, EP 12 = ganti komponen.
+- **Footage:** 29 klip 8–9 Des dianalisis (contact sheet `content/_analisis-claude/EP10/`), ditranskrip whisper (`content/Footage/EP #10/_transkrip/`, skrip `_backup-draft/transkrip_ep10.py`), di-rename + inventaris `content/episodes/ep-10-inventaris.md` (Claude Code). Rekaman 11 Des: F02 Dexter jawab **Rp2.485.000 (11 Des) menurut logamulia.com** = F07 situs Logam Mulia (diperbarui Jumat 11 Des 06.26), beda dari EP 09 (Rp2.540.000). Momen asli "Eh sorry nih, gue bukan Jason" terekam di B01 3:06 → hook.
+- **VO:** naskah final versi Raihan (17 kalimat) direkam → `content/Footage/EP #10/VO EP 10.mp4` (86,8 dtk mentah, kalimat 11 & 17 diulang). Konsep + naskah + adegan: `content/episodes/ep-10-naskah.md`.
+- **Koreksi catatan (belum masuk `teknis.md`):** langkah 10c + layar teknis sudah di-push 9 Des (fork `4b43b84`, repo utama `39a5a8a`) — bagian 9 `teknis.md` masih menulis "belum di-push". Perbaiki di sesi berikut sekalian upload ulang ke Project.
+- **Berikutnya:** Claude Code analisis VO → brief `ep-10.md` → animasi notif HP → draft CapCut. Status deploy relay kecil & tes 6 kalimat masih belum dikonfirmasi.
+
+---
+
 ## 2026-12-09 (13.1x) — Layar teknis Dexter jalan di speaker
 
 Raihan flash perbaikan pointer font: **berhasil**. Speaker nyala normal, layar teknis tampil. Build ini dicadangkan ke `D:\esp-backup\xiaozhi-app-9des-layar-teknis.bin` (app 2,55 MB). Yang belum dicek khusus: layar setel WiFi (BOOT pas masih nyambung) sama layar peringatan.

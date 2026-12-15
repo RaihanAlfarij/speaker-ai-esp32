@@ -450,7 +450,8 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - ~~Sebelum langkah 9: 3 perbaikan relay~~ — selesai putaran E–H2 (8c).
 - ~~Sisa tes langkah 9: menyela pakai wake word, jawaban panjang~~ ✓ 8 Des. ~~Volume lewat MCP speaker~~ ✓ 9 Des (langkah 10c).
 - ~~**Muka OLED Dexter**~~ ✓ 8 Des malam (langkah 10b; before/after & take mikir/senyum sudah direkam).
-- ~~Commit langkah 10b~~ ✓ (`32a2b97`). Langkah 10c di-commit 9 Des (fork + repo utama; belum di-push).
+- ~~Commit langkah 10b~~ ✓ (`32a2b97`). Langkah 10c + layar teknis di-commit & **di-push** 9 Des (fork `4b43b84`, repo utama `39a5a8a`; dicek 12 Des).
+- Usulan persona (12 Des, opsional): kalau ditanya harga emas Antam, arahkan cari di **logammulia.com** (F02 11 Des sudah nyebut logammulia.com; rekaman lain sempat dari emasantam.id — tidak salah, cuma beda sumber).
 - **Deploy relay kecil** ke mini PC: gumaman `嗯` + timer peringatan MCP (sudah di repo, belum di container).
 - ~~Flash & uji layar teknis Dexter~~ ✓ 9 Des 13.1x (setelah perbaikan pointer font). Belum dicek khusus: layar setel WiFi (BOOT saat menyambung) dan layar peringatan. Catatan lama: cek urutan bangun, layar setel WiFi (BOOT saat menyambung), dan peringatan (mis. matikan relay sebentar). Jalan pulang: **`D:\esp-backup\xiaozhi-app-9des-volume.bin`** (build keempat yang sedang jalan — popup volume, touch sudah benar; disalin dari `build/xiaozhi.bin` = `xiaozhi_flashed.bin`), `write-flash 0x20000`.
 - Relay kecil: hapus kiriman `abort` ke perangkat (firmware tidak kenal); subtitle pamitan jangan ikut dibuang aturan bisu.

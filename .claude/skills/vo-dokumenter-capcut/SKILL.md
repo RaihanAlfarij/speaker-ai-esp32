@@ -87,8 +87,19 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
    (jangan ikut di-commit).
 7. **User finishing di CapCut free**: tonton, betulkan 3–5 potongan, SFX tambahan dari kit, export ke
    `content/Hasil/EP #N/` (maks 45 menit). VO sudah dibersihkan Claude Code sebelum masuk draft
-   (highpass 80 Hz, `afftdn nr=18` — atau `nr=12` kalau ada bagian pelan/bisikan seperti EP 07 — jeda
-   diseragamkan, `loudnorm I=-14 TP=-1.0 LRA=7`). Auto caption & Enhance voice **tidak dipakai** (Pro).
+   (highpass 80 Hz, `afftdn nr=18` — atau `nr=12` kalau ada bagian pelan/bisikan seperti EP 07 — satu gain
+   untuk semua kalimat ke ±−14,5 LUFS). **Sejak EP 10: VO = satu file per kalimat dengan sisa**, bukan satu file
+   gabungan (lihat *Pelajaran EP 10*). Auto caption & Enhance voice **tidak dipakai** (Pro).
+7b. **Revisi setelah Raihan mengedit:** jangan bangun ulang dari plan. Selalu `draft_to_plan.py` dulu dan
+   bandingkan dengan keadaan terakhir yang kamu tulis (Raihan sering mengedit lagi di antara dua revisi),
+   catat apa yang dia ubah, lalu tambal segmen yang diminta saja → `cek` (dry) → tulis (backup otomatis) →
+   `draft_to_plan` lagi dan bandingkan dengan perubahan yang diharapkan. Contoh skrip tambal (EP 10,
+   `content/Footage/EP #10/_backup-draft/`): `revisi_ep10.py` (ganti file suara + animasi + SFX),
+   `potong_ep10.py` (buang satu bagian + majukan semua sesudahnya, musik ikut dipendekkan),
+   `hook_ep10.py` (ganti isi teks dengan gaya tetap + tambah teks salinan peran lain + SFX).
+7c. **Cek SFX:** `C:/Users/User/.venvs/whisper/Scripts/python.exe -I scripts/cek_sfx.py "<project>"` — puncak tiap
+   SFX vs potongan / teks / suara asli. Tanda di SFX animasi (event di dalam klip animasi) dan swing pembuka
+   (ikut teks hook) biasanya bukan masalah; yang penting transisi yang puncaknya meleset dari potongan.
    Kalau jendela "You're using the following Pro features" muncul saat ekspor: berhenti, catat daftarnya.
    EP 07: finishing ±30 mnt (caption kecil, fade out audio, transisi Left, latar gelap panel merah).
 8. **QC export:** `python -I scripts/qc_export.py "EP 7 + Claude Edit" "<export.mp4>"` lalu lihat
@@ -117,6 +128,58 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
    `extract_style.py "<project>"` untuk memperbarui `assets/style-ep6.json` (cek dulu peran teks
    masih ketemu; daftar peran ada di `TEXT_ROLES`).
 
+## Pelajaran EP 10 (12–14 Des 2026) — pakai di plan berikutnya
+
+**Suara (keluhan Raihan: "VO kepotong di akhir kata, kaku, nggak bisa di-extend")**
+- Jangan gabung VO jadi satu file berisi potongan rapat (+0,15 dtk + fade 0,04) yang disambung **hening digital**:
+  suasana ruangan hilang mendadak = kerasa dipenggal, dan klip tidak bisa ditarik (isinya hening/kalimat lain).
+- Buat **satu file per kalimat** (dan per potongan suara asli) yang dipotong di tengah suasana ruangan dengan **sisa**
+  maks 1,0 dtk depan / 1,2 dtk belakang tanpa ikut kata kalimat lain (batas dari energi pita 250–8000 Hz, ambang −58 dB).
+  Filter di seluruh file mentah dulu (profil derau konsisten), **satu gain** untuk semua kalimat, limiter puncak.
+  Di timeline pakai awal kata −0,08 dtk dan ekor +0,25 dtk. Contoh: `content/Footage/EP #10/_backup-draft/suara_ep10_v2.py`.
+- Potongan suara dibagi ke **dua track audio bergantian** supaya tiap klip bisa ditarik tanpa nabrak tetangga
+  (EP 10: jarak tetangga se-track ≥ 0,87 dtk). Ekor yang saling tumpuk di dua track = suasana ruangan, aman.
+- Kalimat yang direkam nyambung tanpa jeda (EP 10: VO 7→8) memang tidak punya sisa — bilang ke Raihan.
+
+**SFX — samakan PUNCAK, bukan awal klip**
+- Puncak SFX di style pack (detik dari awal file; diukur 14 Des): swish 0,07 · swing kecil (980475) 0,07 ·
+  sword 0,18 · fishing rod 0,19 · water 0,18 · **zoom whoosh 0,38 · gust 0,38 · deep woosh 0,51** · pop 0,02 ·
+  pop-up 0,02 · notif 0,05 · ding 0,12 · buzz 0,19 · buzzer 0,35 · slap 0,09.
+  → SFX transisi mulai `potongan − puncak` (deep woosh ±0,5 dtk sebelum potongan — Raihan sendiri memajukannya begitu).
+- Jangan taruh puncak whoosh di tengah suara asli Dexter/Jason (pelan, gampang ketutup).
+- Dua transisi < 0,45 dtk berdekatan = numpuk; buang salah satu.
+- **Ukur level, bukan cuma waktu:** puncak SFX (× volume) dibanding suara di saat yang sama. Suara asli Dexter/Jason
+  ±5 dB lebih pelan dari VO → zoom whoosh vol 0,49 di atasnya sama keras / lebih keras dari katanya; pakai ±0,25.
+  SFX yang volumenya sengaja dinaikkan Raihan (swish 2,0, ding 1,36) jangan diubah, cukup dilaporkan.
+
+**Analisis menyeluruh sebelum mengubah (permintaan Raihan 14 Des: "analisis dulu, baru ubah yang kurang pas")**
+- Waktu kata whisper bisa meleset sampai 0,8 dtk di suara speaker (TTS Dexter) → patokan awal/akhir kata = **energi
+  pita 250–4000 Hz di file**, whisper hanya untuk tahu kata apa.
+- Cek tiap klip suara: suku kata pertama kepotong? (EP 10: klip B01 mulai 0,25 dtk setelah "So-ri"); klip berakhir di
+  tengah kata? (EP 10: potongan "Dex-" bocor padahal caption `NAMA GUE..` sengaja menahan nama sampai reveal).
+  Caption yang sengaja menggantung = audionya juga harus berhenti di jeda sebelum kata itu.
+- Caption: mulai 0–0,15 dtk sebelum kata pertamanya; ganti caption di jeda yang sebenarnya (EP 10: `MENURUT…` telat 0,37 dtk).
+
+**Gambar & alur**
+- Raihan suka **variasi angle**: kalimat VO berurutan jangan pakai angle yang sama (atas → kanan → gerak → kiri).
+  Dia mengganti footage VO 10–13 sendiri untuk ini.
+- **Gambar harus literal dengan kata VO:** VO "malah scroll" (scroll sosmed) tidak cocok dengan animasi notif numpuk →
+  diganti animasi buka HP → feed video pendek di-scroll (`scroll_hp.py`; emoji warna lewat `seguiemj.ttf`
+  + `embedded_color=True`, emoji di font teks biasa jadi kotak). Klip "kamera gerak dari laptop ke speaker" paling pas
+  di kalimat "otaknya pindah ke speaker"; boot layar lama → muka baru paling pas di "mukanya gue gambar sendiri".
+- Raihan **menghapus freeze-frame + teks `NAMA GUE…?`** di hook (alur jalan terus lebih enak) → jangan pakai freeze
+  di hook kecuali diminta. Dia juga melepas beberapa zoom keyframe dan menurunkan posisi teks payoff.
+- Kalau kepanjangan, yang pertama dibuang = **rekap episode sebelumnya** (EP 10: mini PC tumbang, 403, saran
+  netizen, laptop — 8,3 dtk); hook, pembanding "dulu", reveal, bukti, karakter, CTA jangan.
+- Musik harus berakhir pas di akhir track video (Raihan memangkasnya sendiri setelah freeze dihapus).
+
+**Teks hook**
+- Teks hook jangan mengulang caption di frame yang sama (EP 10: `NOLAK DIPANGGIL JASON` + caption `GUE BUKAN JASON.`).
+- Jangan bergantung pada nama internal seri ("Jason") — 62–68% penonton datang dari Tab Reels (belum follow).
+- Versi pilihan Raihan EP 10: `ASISTEN RAKITAN GUE` / `PUNYA NAMA BARU` + punchline kecil `GUE AJA DIINGETIN.`
+  (salinan peran `alert_label`) yang muncul **tepat saat suaranya** ngoreksi + pop. Bahasa omongan ("aja") >
+  bahasa tulisan ("bahkan"). Jangan lebay ("ngambek/marah") kalau di footage nadanya sopan.
+
 ## Batasan yang perlu dikatakan ke user
 
 - SFX dan musik hanya bisa dipakai kalau sudah pernah dipakai di project referensi (file-nya ada
@@ -136,6 +199,10 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
   user di CapCut (maks 2 baris).
 
 ## Uji yang sudah dilakukan
+
+**12–14 Des 2026 — EP 10:** plan v1 (24 shot, 61,4 dtk) ditulis, lalu 4 kali ditambal di draft yang sudah diedit
+Raihan (suara per kalimat dengan sisa + 2 track, animasi baru, potong VO 6–9 → 51,5 dtk, teks hook baru). Tiap tambal
+dicek `draft_to_plan` sebelum/sesudah: editan Raihan utuh. Diekspor 14 Des, master −12,2 LUFS / TP −1,8.
 
 **4 Des 2026 — EP 07, CapCut free 9.9.0, end-to-end:** plan (20 shot, 1 overlay, 8 teks, 23 caption
 `caption_free`, hook + 8 VO, 15 SFX, 1 musik) → dry run → `--write` → dibuka & difinishing Raihan ±30 mnt →

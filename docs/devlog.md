@@ -4,6 +4,16 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-15 — EP 10 tayang, Insight ±19 jam dicatat
+
+- **EP 10 tayang 14 Des** di IG (jam ±16.00 dibaca dari grafik Insight, bukan catatan Raihan).
+- **Insight 15 Des 10.57 (±19 jam):** 1.940 tayangan, 1.512 pemirsa, tonton rata-rata 19 dtk, skip 43,6%, suka 72, komentar 13, simpan 30, bagikan 5, posting ulang 3, **follow 4**. Semua interaksi "lebih tinggi" dari reel biasa (pertama kali di seri ini), follow belum pulih ke EP 07.
+- **Retensi:** separuh pergi di ±5 dtk, tinggal 28% di 14 dtk, lalu landai sampai akhir (19% di 48 dtk). Angka masih naik → catat ulang setelah ≥ 24 jam.
+
+**File diubah:** `docs/catatan/konten.md` (bagian 2, 4.1, 10), `content/episodes/ep-10.md` (status + *Performa IG*), devlog ini. Screenshot: `content/Hasil/EP 10 + Claude Edit/Insight IG EP 10 - 15 Des 2026.jpg` (tidak ikut git).
+
+---
+
 ## 2026-12-14 — EP 10: teks hook baru, cek SFX, skill diperbarui
 
 - **Teks hook** (pilihan Raihan, ditulis ke draft lewat `hook_ep10.py`): `ASISTEN RAKITAN GUE` / `PUNYA NAMA BARU` + punchline `GUE AJA DIINGETIN.` (gaya `alert_label`) di 2,50 dtk pas Dexter ngoreksi + pop. Backup `_backup-draft/EP 10 + Claude Edit_20261214-112319`.

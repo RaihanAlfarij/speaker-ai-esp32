@@ -26,6 +26,29 @@ The thinking and smiling faces react to `llm` emotion messages from the server. 
 
 Wiring: [`../hardware/schematics/wiring.svg`](../hardware/schematics/wiring.svg) · pin table: [`../docs/hardware/pinout.md`](../docs/hardware/pinout.md)
 
+## Prebuilt firmware (no ESP-IDF)
+
+Every [release](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases) includes a single merged image, e.g. `dexter-v0.1.0-esp32s3-n16r8.bin`, that is flashed at address `0x0`:
+
+- **Browser:** [esptool-js](https://espressif.github.io/esptool-js/) in Chrome/Edge → Connect → Erase Flash → address `0x0` + the `.bin` → Program → reset.
+- **Command line:** `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.1.0-esp32s3-n16r8.bin`
+
+The image covers the whole flash from `0x0`, so it **erases saved Wi-Fi settings and the custom OTA URL**. To update a speaker that already runs your own build, use `idf.py flash` instead. That only writes the changed partitions.
+
+| Release | Firmware commit | Base | UI / wake word |
+|---|---|---|---|
+| v0.1.0 | `4b43b84` (branch `speaker-ai`) | xiaozhi-esp32 v2.6.0 | Indonesian / "Hi, Jason" |
+
+### Making a release image
+
+After a build, merge the parts listed in `build/flash_args` into one file. Run this from `firmware/xiaozhi-esp32/build`:
+
+```bash
+python -m esptool --chip esp32s3 merge-bin -o ../../../dist/dexter-vX.Y.Z-esp32s3-n16r8.bin @flash_args
+```
+
+That gives `0x0` bootloader, `0x8000` partition table, `0xd000` OTA data, `0x20000` app (`xiaozhi.bin`) and `0x800000` assets, with gaps filled with `0xFF`. Before you publish, flash the merged file to a real board and test it. Attach it plus its SHA-256 checksum to a GitHub release. `dist/` is git-ignored.
+
 ## Requirements
 
 | | |

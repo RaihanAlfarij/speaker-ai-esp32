@@ -47,3 +47,6 @@ desktop.ini
 # --- Claude Code (lokal) ---
 .claude/settings.local.json
 .claude/worktrees/
+
+# --- Release builds (diupload ke GitHub Releases, bukan ke git) ---
+dist/

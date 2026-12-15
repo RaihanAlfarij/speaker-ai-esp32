@@ -4,6 +4,18 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-15 (siang) — Firmware siap flash untuk GitHub Release v0.1.0
+
+- **Tujuan (Raihan):** orang lain cukup flash file `.bin` lewat browser, tanpa pasang ESP-IDF.
+- **Image gabungan** `dist/dexter-v0.1.0-esp32s3-n16r8.bin` (8.949.616 byte, SHA-256 `04dbbb32…634f`) dari hasil build yang sedang jalan di speaker (fork `4b43b84`, `xiaozhi.bin` = `xiaozhi_flashed.bin`, build kelima 9 Des): bootloader 0x0, partition table 0x8000, otadata 0xd000, app 0x20000, assets 0x800000, celah 0xFF. `build/merged-binary.bin` lama (8 Des) ternyata basi (app-nya bukan build terakhir), jadi digabung ulang; region selain app identik byte-per-byte dengan merged-binary lama buatan esptool. Header bootloader dio / 80 MHz / 16 MB. Tidak ada IP rumah / key; OTA bawaan = server resmi.
+- **README:** root → langkah 1 jadi *Option A prebuilt* (esptool-js di Chrome/Edge: Connect → Erase Flash → 0x0 → Program) dan *Option B build from source*; `firmware/README.md` + bagian *Prebuilt firmware* (peringatan: image dari 0x0 menghapus Wi-Fi & Custom OTA URL) dan cara bikin image rilis (`esptool merge-bin @flash_args`). `.gitignore` + `dist/`. Catatan rilis siap tempel: `dist/RELEASE_NOTES_v0.1.0.md`.
+- **Dites Raihan di speaker (±11.50): lancar** (esptool-js: Erase Flash → 0x0 → Program, lalu setel Wi-Fi ulang). **Berikutnya:** README di-push dulu, lalu release `v0.1.0` dibuat Raihan lewat web GitHub (tag dari commit README baru).
+- **Persona Dexter hilang & disusun ulang:** setelah flash dari 0x0 perangkat harus di-delete lalu di-approve ulang di dashboard relay → config perangkat (persona, suara) ikut terhapus. Teks persona lama ternyata tidak pernah tercatat → disusun ulang dari `DEFAULT_PROMPT` `app.js` + perubahan 8 Des (nama Dexter, gue/lu, jawab nama = Dexter), disimpan di `server/relay/persona-dexter.md` (+ setelan Voice Orus & Expose Tools). README relay menautkan file itu. Kode aktivasi `123456` = kode tetap relay untuk perangkat belum disetujui (`app.js`), tidak dimasukkan ke mana-mana.
+
+**File baru:** `dist/dexter-v0.1.0-esp32s3-n16r8.bin`, `dist/SHA256SUMS.txt`, `dist/RELEASE_NOTES_v0.1.0.md` (semua di-ignore git). **File baru (git):** `server/relay/persona-dexter.md`. **File diubah:** `README.md`, `firmware/README.md`, `server/relay/README.md`, `.gitignore`, devlog ini. Belum di-commit.
+
+---
+
 ## 2026-12-15 — Repo dirapihin (checkpoint): README bahasa Inggris, skematik wiring
 
 - **Cek firmware:** xiaozhi-esp32 resmi (`78/xiaozhi-esp32`) masih **v2.6.0** (rilis 13 Nov; `PROJECT_VER` di main juga 2.6.0) = sama dengan fork.

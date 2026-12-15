@@ -60,11 +60,9 @@ docker run --rm -it -v ~/xiaozhi-server:/kerja -w /kerja python:3.12-slim-bookwo
 1. **MCP Devices** tab → the device → **Approve**.
 2. The device's Config → tick it under **Expose Tools from MCP Devices** → **Save**.
 
-**Persona.** Set it per device in the dashboard (Config → System Prompt). Example of the kind of prompt Dexter uses:
+**Persona.** Set it per device in the dashboard (Config → System Prompt). Dexter's actual prompt, voice and tool settings are in [`persona-dexter.md`](persona-dexter.md). Deleting a device in the dashboard also wipes its config, so that file is the copy to restore from.
 
-> Your name is Dexter, a home assistant speaker. Speak casual Indonesian (gue/lu). Keep answers short and spoken-friendly. If a sentence was cut off or unclear, ask the user to repeat it instead of guessing. Only claim to remember what's in your memory notes. Never say you did something unless a tool call succeeded.
-
-The relay always appends its own rules after the persona: don't answer pure noise, quote the source of numbers, and don't read stage directions out loud.
+The relay always appends its own rules after the persona: ask again when speech is unclear, don't answer pure noise, don't invent memories or actions, quote the source of numbers, and end the session on goodbye.
 
 ## Configuration
 

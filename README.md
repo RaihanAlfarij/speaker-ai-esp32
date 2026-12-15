@@ -86,31 +86,37 @@ More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md
 
 ## Getting started
 
-### 1. Get the code
+### 1. Flash the firmware
+
+**Option A: prebuilt firmware (no ESP-IDF needed).** This is the quickest way to get started.
+
+1. Download `dexter-v0.1.0-esp32s3-n16r8.bin` from the [latest release](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases/latest).
+2. Open [esptool-js](https://espressif.github.io/esptool-js/) in **Chrome or Edge** on a computer. It flashes over USB straight from the browser.
+3. Plug in the devkit's USB port, click **Connect**, and pick its serial port. If it won't connect, hold **BOOT** while you click Connect.
+4. Click **Erase Flash**. This is recommended for a clean first install.
+5. Set **Flash Address** to `0x0`, choose the downloaded `.bin`, and click **Program**. It takes 1–2 minutes.
+6. Press **RESET** on the devkit, or unplug and replug it.
+
+Prefer the command line? `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.1.0-esp32s3-n16r8.bin`
+
+The prebuilt firmware has an Indonesian UI and the "Hi, Jason" wake word. For English or another wake word, build from source.
+
+**Option B: build from source.** Use this if you want to change the code or the options. You need **ESP-IDF v6.1.1** (v6.0.1 or newer; 5.x is not supported).
 
 ```bash
 git clone --recurse-submodules https://github.com/RaihanAlfarij/speaker-ai-esp32.git
-```
-
-The firmware lives in the `firmware/xiaozhi-esp32` submodule (fork `RaihanAlfarij/xiaozhi-esp32`, branch `speaker-ai`).
-
-### 2. Build and flash the firmware
-
-You need **ESP-IDF v6.1.1** (v6.0.1 or newer; 5.x is not supported). From an ESP-IDF terminal:
-
-```bash
-cd firmware/xiaozhi-esp32
+cd speaker-ai-esp32/firmware/xiaozhi-esp32
 python scripts/build.py bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
 idf.py -p <PORT> flash monitor
 ```
 
-When `build.py` asks for a variant, choose `bread-compact-wifi`. Use `--language en-US` for an English UI. The Windows PowerShell version of this command, backup tips and troubleshooting are in [`firmware/README.md`](firmware/README.md).
+When `build.py` asks for a variant, choose `bread-compact-wifi`. Use `--language en-US` for an English UI. The firmware lives in the `firmware/xiaozhi-esp32` submodule (fork `RaihanAlfarij/xiaozhi-esp32`, branch `speaker-ai`). The Windows PowerShell command, backup tips and troubleshooting are in [`firmware/README.md`](firmware/README.md).
 
-### 3. Connect to Wi-Fi
+### 2. Connect to Wi-Fi
 
 On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `http://192.168.4.1`, and pick your Wi-Fi network. To reopen this page later, press **BOOT** once while the speaker is still connecting at startup.
 
-### 4. Choose a brain
+### 3. Choose a brain
 
 - **A. Official xiaozhi cloud (quick start).** Leave *Custom OTA URL* empty. The speaker shows and speaks a 6-digit activation code. Add the device with that code in the console at [xiaozhi.me](https://xiaozhi.me). You get Dexter's face, the Indonesian UI, the wake word and the volume controls. The persona and voice are set in the xiaozhi console.
 - **B. Your own server (full Dexter).** Run the Gemini Live relay with Docker on a PC at home, then set *Custom OTA URL* (Advanced tab of the Wi-Fi page) to `http://<server-ip>:3000/xiaozhi/ota/`. You'll need your own Gemini API key. See [`server/README.md`](server/README.md).

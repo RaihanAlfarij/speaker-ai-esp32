@@ -1032,6 +1032,7 @@ wssXiaozhi.on('connection', (ws, req) => {
   let musikMulaiAt = 0;
   let musikLepasPendengar = null;
   let musikInfoTimer = null;
+  const meterSuara = musik.buatMeter(); // [Raihan] 15 Des malam: level suara Dexter per giliran, pembanding level musik
   // Info lagu ke OLED lewat jalur subtitle (muka Dexter tidak menampilkan subtitle). Format teks:
   // "#MUSIK\n<1 main / 0 jeda>\n<durasi ms>\n<posisi ms>\n<judul>\n<penyanyi>", atau "#MUSIK\n-" = layar musik selesai.
   function kirimInfoMusik(selesai) {
@@ -1074,7 +1075,7 @@ wssXiaozhi.on('connection', (ws, req) => {
     modelDone = false;
     ws.send(JSON.stringify({ type: 'tts', state: 'start', session_id: sessionId }));
     kirimMuka('happy', 'musik');
-    const p = musik.mulaiTangkap((pcm) => { if (musikProses === p) encoder.write(pcm); });
+    const p = musik.mulaiTangkap((pcm) => { if (musikProses === p) encoder.write(pcm); }, sessionId); // [Raihan] 15 Des malam: lewat penguat + limiter
     musikProses = p;
     p.on('exit', (kode) => { if (musikProses === p) hentikanMusik(`parec berhenti sendiri (kode ${kode})`, true, false); });
     setTimeout(() => { if (musikProses === p) kirimInfoMusik(false); }, 1500);
@@ -1561,6 +1562,7 @@ wssXiaozhi.on('connection', (ws, req) => {
               ws.send(JSON.stringify({ type: 'tts', state: 'start', session_id: sessionId }));
               if (mukaGiliran === 'thinking') kirimMuka('neutral', 'mulai ngomong'); // [Raihan]
           }
+          meterSuara.isiBuffer(audioBuf); // [Raihan] 15 Des malam
           encoder.write(audioBuf);
       });
 
@@ -1613,6 +1615,8 @@ wssXiaozhi.on('connection', (ws, req) => {
       });
 
       newProvider.on('turn_complete', () => {
+          const levelSuara = meterSuara.teks(); // [Raihan] 15 Des malam
+          meterSuara.reset();
           if (firstAudioAt) adaPotongan = false; // [Raihan] giliran yang dibatalkan (tanpa suara) tidak mereset penanda
           menungguJawaban = false;
           modelMenjawab = false;  // [Raihan]
@@ -1630,7 +1634,7 @@ wssXiaozhi.on('connection', (ws, req) => {
               logger.info(`[${sessionId}] GILIRAN jeda ${jedaDariSuara !== null ? detik(jedaDariSuara) : '?'} dtk (suara terakhir -> suara pertama)`
                   + ` | dari transkrip ${jedaDariTeks !== null ? detik(jedaDariTeks) : '?'} dtk`
                   + ` | Google: ${turnSearches.length > 0 ? 'ya (' + turnSearches.length + ')' : 'tidak'}`
-                  + ` | jawaban ${detik(durasi)} dtk | rms puncak ${Math.round(turnPeakRms)}`
+                  + ` | jawaban ${detik(durasi)} dtk | rms puncak ${Math.round(turnPeakRms)} | suara Dexter ${levelSuara}`
                   + `${RELAY_VAD && activityEndAtFirstAudio ? ' | dari akhir ucapan (VAD relay) ' + detik(firstAudioAt - activityEndAtFirstAudio) + ' dtk' : ''}`);
               const acuan = voiceAtFirstAudio;
               const rel = (t) => (t && acuan ? (t >= acuan ? '+' : '-') + detik(Math.abs(t - acuan)) : '?');

@@ -123,6 +123,7 @@ function init(lg) {
   if (!AKTIF) return;
   if (!CLIENT_ID || !CLIENT_SECRET) logger.warn('[musik] SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET kosong: cari lagu tidak bisa');
   logger.info(`[musik] Aktif: Soloist ${SOLOIST_WS}, sumber suara ${MUSIK_SUMBER}, pasar ${PASAR}`);
+  logger.info(`[musik] Penguat musik: ${GAIN_DB > 0 ? '+' + GAIN_DB + ' dB, limiter batas ' + BATAS_DBFS + ' dBFS, lepas ' + LEPAS_MS + ' ms' : 'mati (MUSIK_GAIN_DB=0)'}`);
   sambung();
 }
 
@@ -173,13 +174,126 @@ async function cariLagu(kueri) {
   return { uri: x.uri, judul: x.name, artis: (x.artists || []).map(a => a.name).join(', '), durasi_ms: x.duration_ms || 0 };
 }
 
-// Rekam monitor speaker bayangan: PCM 16-bit, 24 kHz, mono (format yang dimakan encoder Opus relay)
-function mulaiTangkap(onPcm) {
+// [Raihan] 15 Des 2026 malam: musik dikeraskan. Di volume penuh musik kalah dari suara Dexter (Spotify menormalkan
+// kenyaringan lagu, parec men-downmix stereo -> mono). Penguat digital MUSIK_GAIN_DB + limiter look-ahead: puncak yang
+// akan lewat MUSIK_BATAS_DBFS sudah terlihat 5 ms sebelum keluar, jadi gain diturunkan halus duluan (tidak dipotong
+// kasar = tidak pecah), lalu naik lagi pelan selama MUSIK_LEPAS_MS. MUSIK_GAIN_DB=0 = mati (sama persis dengan r2).
+// Tiap 30 dtk selama musik, relay mencatat level masuk/keluar + seberapa keras limiter bekerja (MUSIK level).
+function angkaEnv(nama, bawaan) {
+  const v = parseFloat(String(process.env[nama] || '').trim().replace(',', '.'));
+  return Number.isFinite(v) ? v : bawaan;
+}
+const GAIN_DB = Math.max(0, Math.min(24, angkaEnv('MUSIK_GAIN_DB', 0)));
+const BATAS_DBFS = Math.max(-12, Math.min(0, angkaEnv('MUSIK_BATAS_DBFS', -1)));
+const LEPAS_MS = Math.max(20, Math.min(2000, angkaEnv('MUSIK_LEPAS_MS', 200)));
+const RATE = 24000;
+const keDb = (x) => (x > 0 ? 20 * Math.log10(x) : -Infinity);
+const satuDesimal = (x) => (Number.isFinite(x) ? x.toFixed(1) : '-inf');
+
+// Pengukur kenyaringan sederhana: rms "aktif" (blok 50 ms di bawah -50 dBFS = hening, tidak dihitung) + puncak.
+// Dipakai juga untuk suara Dexter, supaya dua-duanya bisa dibandingkan dengan angka.
+function buatMeter() {
+  const BLOK = RATE / 20;
+  let blokJml = 0, blokN = 0, jml = 0, nBlok = 0, puncak = 0;
+  return {
+    isiSampel(v) {
+      const a = v < 0 ? -v : v;
+      if (a > puncak) puncak = a;
+      blokJml += v * v;
+      if (++blokN >= BLOK) {
+        const p = blokJml / blokN;
+        if (p > 1e-5) { jml += p; nBlok++; }
+        blokJml = 0; blokN = 0;
+      }
+    },
+    isiBuffer(buf) {
+      for (let k = 0; k + 1 < buf.length; k += 2) this.isiSampel(buf.readInt16LE(k) / 32768);
+    },
+    ada() { return nBlok > 0; },
+    rmsDb() { return nBlok ? keDb(Math.sqrt(jml / nBlok)) : -Infinity; },
+    teks() {
+      if (!nBlok) return 'hening';
+      return `rms ${satuDesimal(this.rmsDb())} dBFS, puncak ${satuDesimal(keDb(puncak))} dBFS`;
+    },
+    reset() { blokJml = 0; blokN = 0; jml = 0; nBlok = 0; puncak = 0; }
+  };
+}
+
+function buatPengeras() {
+  const gain = Math.pow(10, GAIN_DB / 20);
+  const batas = Math.pow(10, BATAS_DBFS / 20);
+  const batasPagar = batas * Math.pow(10, 0.1 / 20);
+  const L = Math.round(RATE * 0.005);            // look-ahead 5 ms = 120 sampel (musik telat 5 ms, tidak terasa)
+  const tunda = new Float32Array(L);             // sampel yang sudah dikuatkan, menunggu giliran keluar
+  const butuh = new Float32Array(L).fill(1);     // gain yang dibutuhkan tiap sampel di jendela supaya <= batas
+  const aTurun = 1 - Math.exp(-4 / L);           // turun +-98% dalam 5 ms (sisanya ditangkap pagar keras di bawah)
+  const aNaik = 1 - Math.exp(-1000 / (RATE * LEPAS_MS));
+  const masuk = buatMeter();
+  const keluar = buatMeter();
+  let i = 0, g = 1, sisa = null;
+  let gMin = 1, jmlTekan = 0, nTekan = 0, nAktif = 0, nPagar = 0;
+  return {
+    proses(buf) {
+      if (sisa) { buf = Buffer.concat([sisa, buf]); sisa = null; }
+      if (buf.length % 2) { sisa = Buffer.from(buf.subarray(buf.length - 1)); buf = buf.subarray(0, buf.length - 1); }
+      const n = buf.length >> 1;
+      const out = Buffer.allocUnsafe(n * 2);
+      for (let k = 0; k < n; k++) {
+        const asli = buf.readInt16LE(k * 2) / 32768;
+        masuk.isiSampel(asli);
+        const x = asli * gain;
+        const ax = x < 0 ? -x : x;
+        const s = tunda[i];
+        let target = butuh[i];                   // gain yang dibutuhkan sampel yang sedang keluar
+        tunda[i] = x;
+        butuh[i] = ax > batas ? batas / ax : 1;
+        i = (i + 1) % L;
+        for (let j = 0; j < L; j++) if (butuh[j] < target) target = butuh[j];
+        g += (target - g) * (target < g ? aTurun : aNaik);
+        let y = s * g;
+        const ay = y < 0 ? -y : y;
+        if (ay > batas) { if (ay > batasPagar) nPagar++; y = y < 0 ? -batas : batas; } // lewat > 0,1 dB = turunnya kurang cepat
+        keluar.isiSampel(y);
+        out.writeInt16LE(Math.round(y * 32767), k * 2);
+        if (g < gMin) gMin = g;
+        jmlTekan += g; nTekan++;
+        if (g < 0.989) nAktif++;                 // menekan > 0,1 dB
+      }
+      return out;
+    },
+    laporan() {
+      const t = `masuk ${masuk.teks()} | keluar ${keluar.teks()} | limiter menekan maks ${satuDesimal(-keDb(gMin))} dB, `
+        + `rata-rata ${satuDesimal(nTekan ? -keDb(jmlTekan / nTekan) : 0)} dB, aktif ${nTekan ? Math.round(100 * nAktif / nTekan) : 0}% waktu`
+        + `${nPagar ? ', pagar keras ' + nPagar + ' sampel' : ''}`;
+      masuk.reset(); keluar.reset();
+      gMin = 1; jmlTekan = 0; nTekan = 0; nAktif = 0; nPagar = 0;
+      return t;
+    }
+  };
+}
+
+// Rekam monitor speaker bayangan: PCM 16-bit, 24 kHz, mono (format yang dimakan encoder Opus relay).
+// [Raihan] 15 Des malam: lewat penguat + limiter (kalau MUSIK_GAIN_DB > 0), level dicatat tiap 30 dtk dengan label sesi.
+function mulaiTangkap(onPcm, label) {
+  const pengeras = GAIN_DB > 0 ? buatPengeras() : null;
+  const meter = pengeras ? null : buatMeter();
   const p = spawn('parec', ['-d', MUSIK_SUMBER, '--raw', '--format=s16le', '--rate=24000', '--channels=1', '--latency-msec=60']);
-  p.stdout.on('data', onPcm);
+  p.stdout.on('data', (d) => {
+    if (pengeras) { onPcm(pengeras.proses(d)); return; }
+    meter.isiBuffer(d);
+    onPcm(d);
+  });
+  const tag = label ? `[${label}]` : '[musik]';
+  const t = setInterval(() => {
+    if (pengeras) logger.info(`${tag} MUSIK level 30 dtk (penguat +${GAIN_DB} dB, batas ${BATAS_DBFS} dBFS): ${pengeras.laporan()}`);
+    else { logger.info(`${tag} MUSIK level 30 dtk (penguat mati): ${meter.teks()}`); meter.reset(); }
+  }, 30000);
+  const selesai = () => clearInterval(t);
+  p.on('exit', selesai);
+  p.on('close', selesai);
   p.stderr.on('data', (d) => logger.warn(`[musik] parec: ${d.toString().trim()}`));
-  p.on('error', (e) => logger.warn(`[musik] parec gagal jalan: ${e.message}`));
+  p.on('error', (e) => { selesai(); logger.warn(`[musik] parec gagal jalan: ${e.message}`); });
   return p;
 }
 
-module.exports = { AKTIF, init, siap, perintah, onEvent, cariLagu, mulaiTangkap, status, setPerkiraan, infoLagu };
+module.exports = { AKTIF, init, siap, perintah, onEvent, cariLagu, mulaiTangkap, status, setPerkiraan, infoLagu, buatMeter, buatPengeras };

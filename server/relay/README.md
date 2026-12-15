@@ -21,6 +21,7 @@ A bridge between the speaker (stock xiaozhi firmware protocol over WebSocket) an
 | Ending a chat | Local tool `akhiri_percakapan`: when the user clearly says goodbye, the goodbye plays once and the session closes. Idle sessions close after `RELAY_IDLE_CLOSE_S` |
 | OLED face | Sends xiaozhi `{"type":"llm","emotion":...}` messages. `thinking` when the user stops talking, `neutral` when the answer starts, `happy` on cheerful words or laughter. Needs the Dexter firmware |
 | Memory | When a session closes, its transcript is summarized into 0–5 dated notes per device. The notes are added to the next session's prompt |
+| Music (Spotify) | Local tools `putar_lagu` / `kontrol_musik`. Spotify's official headless client (Soloist) plays into a virtual sink on the server; the relay captures it, makes it louder with a limiter, and streams it to the speaker as Opus. Song info goes to the OLED. See [Music (Spotify)](#music-spotify) |
 | Dashboard & security | No default `admin` password (empty = login refused), device tokens never logged, log level `info`, CORS on `/xiaozhi/ota` for the browser test page |
 | Persistence | `devices.json`, `mcp_devices.json` and memory files live in `/app/data` (Docker volume `relay-data`) |
 | Secrets helper | `buat_relay_env.py` creates `relay.env` without printing any secret |
@@ -97,6 +98,14 @@ Set these in the `environment:` section of the `relay` service. Empty means the 
 | `TTS_STOP_DELAY_MS` | 300 | Delay from the last audio chunk to `tts stop` |
 | `NOISE_GATE_RMS`, `NOISE_GATE_HOLD_MS` | off, 600 | Replace low-level noise with digital silence before sending to Gemini |
 | `VOICE_RMS_THRESHOLD` | 800 | Only used for the latency log |
+| `RELAY_MUSIK` | off | `on` = music tools and audio capture (needs Soloist, see [Music (Spotify)](#music-spotify)) |
+| `SOLOIST_WS` | `ws://127.0.0.1:9090` | Soloist's local WebSocket API |
+| `MUSIK_SUMBER` | `dexter_music.monitor` | PulseAudio/PipeWire source to capture (the virtual sink's monitor) |
+| `SPOTIFY_MARKET` | ID | Market for song search |
+| `PULSE_SERVER` | — | Socket of the host's PipeWire-Pulse server, e.g. `unix:/run/user/1000/pulse/native` |
+| `MUSIK_GAIN_DB` | 0 | Music gain in dB (0 = off, untouched audio). Dexter uses 6 |
+| `MUSIK_BATAS_DBFS` | -1 | Limiter ceiling: music peaks never go above this |
+| `MUSIK_LEPAS_MS` | 200 | Limiter release time. Shorter = louder but can "pump" |
 
 Dexter's actual values, with comments, are in [`../docker-compose.yml`](../docker-compose.yml).
 
@@ -105,12 +114,60 @@ Dexter's actual values, with comments, are in [`../docker-compose.yml`](../docke
 Each turn is logged like this:
 
 ```
-GILIRAN jeda 1,8 dtk (suara terakhir -> suara pertama) | dari transkrip 1,2 dtk | Google: ya (1) | jawaban 6,4 dtk | rms puncak 2400
+GILIRAN jeda 1,8 dtk (suara terakhir -> suara pertama) | dari transkrip 1,2 dtk | Google: ya (1) | jawaban 6,4 dtk | rms puncak 2400 | suara Dexter rms -16.0 dBFS, puncak -1.1 dBFS
   dengar: "..."
   jawab : "..."
 ```
 
-`jeda` is the delay from the user's last sound to the first audio of the answer arriving at the relay. Every 30 s an `AUDIO MASUK` line reports the real-time ratio of incoming audio (normally 1.00×), the WebSocket backlog to Gemini, and the noise level.
+`jeda` is the delay from the user's last sound to the first audio of the answer arriving at the relay. `suara Dexter` is the loudness of the answer (RMS of the non-silent parts, and peak), so it can be compared with the music level. Every 30 s an `AUDIO MASUK` line reports the real-time ratio of incoming audio (normally 1.00×), the WebSocket backlog to Gemini, and the noise level.
+
+While music plays, every 30 s:
+
+```
+MUSIK level 30 dtk (penguat +6 dB, batas -1 dBFS): masuk rms -17.5 dBFS, puncak -2.7 dBFS | keluar rms -12.8 dBFS, puncak -1.0 dBFS | limiter menekan maks 4.3 dB, rata-rata 0.6 dB, aktif 52% waktu
+```
+
+`masuk` is the captured audio, `keluar` what goes to the speaker. If `keluar` is still clearly quieter than `suara Dexter`, raise `MUSIK_GAIN_DB`. If the limiter is pressing more than a few dB on average, the music starts to sound squashed: lower it. Other music lines: `MUSIK mulai`, `MUSIK lagu: <title>`, `MUSIK berhenti (<reason>)`.
+
+## Music (Spotify)
+
+Ask *"Hi Dexter, puterin lagu honeybee"* and the song plays from the speaker itself, the way a smart speaker does. Requires Spotify **Premium**.
+
+```
+Soloist (Spotify Connect, user service) ──► PipeWire virtual sink "dexter_music"
+                                                     │ .monitor
+relay: parec 24 kHz mono ──► gain + limiter ──► Opus encoder ──► speaker (same path as Dexter's voice)
+relay ◄── WebSocket 127.0.0.1:9090 (play / pause / next) ──► Soloist
+relay ──► Spotify Web API (search only, app token)
+```
+
+**Why this route.** Spotify Connect directly on the ESP32 (cspot / librespot) was tested first: Spotify rejected the audio keys on this account (`error audio key`), and cspot upstream is unmaintained and would need porting to ESP-IDF 6 (Mbed TLS 4). [Soloist](https://developer.spotify.com/) is Spotify's own headless Connect client for Linux, so it is not affected. The trade-off: audio reaches the speaker as 24 kHz mono, and the speaker only plays while the server is reachable.
+
+**How it behaves**
+
+- `putar_lagu` searches the Web API (client-credentials token, public catalog only) and asks Soloist to play the first match. Playback starts only after Dexter has finished announcing the song.
+- `kontrol_musik`: `lanjut` (resume), `berikutnya` (next), `sebelumnya` (previous), `stop`.
+- While music plays, the device stays in its "speaking" state: the mic is not sent, but the wake word still works. **"Hi Dexter" or the BOOT button pauses the music** and starts a new conversation (a fresh Gemini session if the old one timed out). It does not resume by itself afterwards: ask *"lanjutin lagunya"*.
+- Pausing from the phone or picking another device in Spotify stops the music on the speaker.
+- Gemini closes its session after about 2 minutes without input (`1008 client inactivity`). That is expected during music. The connection to the speaker stays open.
+- **OLED.** Song info is sent as a subtitle starting with `#MUSIK` (the Dexter face never shows subtitles):
+  `#MUSIK\n<1 playing / 0 paused>\n<duration ms>\n<position ms>\n<title>\n<artist>`, or `#MUSIK\n-` when the music screen should close. It is sent 1.5 s after the music starts, every 10 s, and whenever Soloist reports a change. The Dexter firmware (`dexter_musik.cc`) draws title, artist, a progress line and the position/duration from it. Holding BOOT for about 1.5 s switches between this screen and the smiling face.
+
+**Server setup (one time, on the host, not in Docker)**
+
+1. Soloist binary from Spotify's developer site (API key from a Premium account). Builds expire after **90 days**: the log at startup shows how many days are left.
+2. Virtual sink: a PipeWire config in `~/.config/pipewire/pipewire.conf.d/` that creates a null sink named `dexter_music`.
+3. Soloist as a **user** systemd service: `--device-name Dexter --pipewire-device dexter_music --ws 127.0.0.1:9090`, API key in an `EnvironmentFile` (mode 600).
+4. `loginctl enable-linger <user>`, so PipeWire and Soloist keep running without an SSH session.
+5. Disable `avahi-daemon` if Soloist doesn't appear in the Spotify app: both announce mDNS on UDP 5353 and the device never shows up. Pair once from the phone.
+6. Spotify app in the [developer dashboard](https://developer.spotify.com/dashboard) for the Web API search. Put `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `relay.env`.
+
+In [`../docker-compose.yml`](../docker-compose.yml) the relay runs with `network_mode: host` (to reach Soloist on `127.0.0.1`) and mounts the user's PipeWire-Pulse socket `/run/user/1000/pulse`. `parec` is installed in the image.
+
+**Risks**
+
+- Soloist's WebSocket API has **no authentication**. Keep it on `127.0.0.1`.
+- Spotify's terms forbid recording or redistributing content. Capturing your own playback for your own speaker is a grey area. Don't expose the relay outside your home network.
 
 ## Memory files
 
@@ -129,3 +186,4 @@ These are private conversation notes. They never go into the repo.
 - A Gemini Live connection lasts about 10 minutes. The relay closes idle sessions so each wake word starts a fresh one. Session resumption is not implemented yet.
 - With `RELAY_BUILTIN_TOOLS=on`, the AI could approve devices or change its own voice or persona when asked. Keep it off.
 - On the Gemini free tier, Google may use conversation content to improve its products.
+- The Soloist build used for music expires every 90 days and must be replaced (see [Music (Spotify)](#music-spotify)).

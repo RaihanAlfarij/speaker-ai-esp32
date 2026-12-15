@@ -395,6 +395,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - **Build gagal tanpa satu file pun dikompilasi** = gagal di tahap configure. Restart VS Code melepas file/proses yang kekunci, tapi log error-nya hilang — ambil error pertama dulu (`Ctrl+F` → `error`), baru restart. Tutup monitor sebelum Build/Flash.
 - **`index.lock` git ≈ mutex:** dibuat saat git menulis index, dihapus saat selesai; proses mati di tengah = mutex nyangkut → semua `add`/`commit` ditolak. Cek tidak ada proses git (`Get-Process git`), baru hapus filenya.
 - `errno=11` (EAGAIN) saat kirim = buffer TCP penuh (≈ FIFO TX UART yang tidak dikuras); `errno=104` = sambungan diputus dari seberang.
+- **Klien tidak resmi hidup di belas kasihan server.** Spotify bisa menolak audio key / login dari sisinya tanpa ada yang berubah di perangkat (≈ modul seluler yang tiba-tiba ditolak operator karena firmware-nya bukan versi tersertifikasi). Tes dulu di perangkat yang gampang (mini PC) sebelum porting ke ESP32.
 
 ---
 
@@ -413,6 +414,28 @@ Dua fondasi memblokir hampir semua keinginan: **(a)** build firmware sendiri —
 8. **Plugin musik** (YouTube via server dulu, Spotify menyusul), lalu **plugin MQTT** smart home sendiri.
 
 Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan sebelum cetak PCB) → desain & cetak PCB (vendor lokal 2 layer, ±1 minggu) → solder PCB → casing → finishing → rilis open-source v1.0 → rakitan kedua untuk tutorial YouTube.
+
+### Spotify — hasil riset opsi A (15 Des malam)
+
+Riset web + baca kode repo (firmware tidak diubah). Ringkasan sesi di `docs/devlog.md`.
+
+- **Paket Indonesia** (spotify.com/id, 15 Des): Premium Lite **dihapus Mei 2026**; Standard Rp59.900/bulan (320 kbps, offline), Platinum Rp119.900 (≤3 akun, lossless), Student Rp29.900 (mahasiswa terverifikasi). Spotify Connect tidak membedakan paket — cspot/librespot, Web API Player, dan Soloist cuma mensyaratkan akun Premium. **Dibeli: Standard, aktif 15 Des ±19.00** (promo 2 bulan; akun Raihan dibuat 2023).
+- **cspot induk** (`feelfreelinux/cspot`) commit terakhir **12 Jul 2024**; laporan terbuka tanpa jawaban: #180 *Cannot fetch CDN Url* di ESP32-S3 (Mar 2026), #181 status library, #153 perangkat cspot tidak muncul di Web API. Yang masih dirawat = **salinan di squeezelite-esp32** (tambalan cspot sampai 7 Okt 2026, tanpa nomor versi), build-nya **ESP-IDF 4.3.5 / 4.4**.
+- **Spotify vs keluarga librespot** (cspot pakai protokol yang sama — kesimpulan Claude): Nov 2025 lagu gagal diputar (fix librespot 0.8.0); **sejak akhir 2025 audio key ditolak di akun baru** (dibuat Des 2025–Mei 2026; akun 2017/2020 umumnya aman, satu akun 2024 ikut kena; librespot #1649, belum ada fix per Agt 2026); 10 Agt 2026 login5 `INVALID_CREDENTIALS` untuk login token, zeroconf tetap jalan.
+- **Muat di firmware?** Flash: app 3.169.232 B dari 4.128.768 B → sisa **±937 KB**; `ota_1` 4 MB nganggur (direbut = ganti partition table = flash penuh). RAM internal minimum **±33 KB**: TLS sudah ke PSRAM (`MBEDTLS_EXTERNAL_MEM_ALLOC=y`), tapi buffer WiFi/lwIP & alokasi ≤1 KB (`SPIRAM_MALLOC_ALWAYSINTERNAL=1024`) tetap internal, cspot menambah 2–3 koneksi TCP + server HTTP zeroconf + mDNS → risiko besar. **ESP-IDF 6 = Mbed TLS 4** (kebanyakan API kripto lama dihapus, diganti PSA Crypto) → kripto `bell` harus di-port. Komponen mDNS belum ada. `esp_audio_codec` sudah punya decoder Vorbis. Output simplex **24 kHz mono**; `AudioService` cuma menerima paket Opus (belum ada pintu PCM) → perlu jalur baru + downmix/resample 44,1 kHz stereo + aturan rebutan dengan suara Dexter. CPU belum diukur.
+- **"Dexter, puterin lagu X"** = tool relay `putar_lagu` → Web API `GET /search` (maks 10; `best_match=true` sejak Des 2026) → `GET /me/player/devices` → `PUT /me/player/play?device_id=…`. Development Mode **berganti nama jadi tier Personal (Des 2026)**: pemilik app wajib Premium, pemilik + 5 user, non-komersial, kuota dihitung per akun developer (Jul 2026), endpoint Player tersedia (akun yang dikendalikan juga harus Premium). **Refresh token habis 6 bulan sejak login** (semua app sejak 20 Jul 2026) → relay harus bisa minta login ulang. OAuth = login sekali di browser; relay menyimpan refresh token (≈ kunci cadangan) untuk bikin token akses 1 jam. Mode ZeroConf cspot baru terdaftar ke server setelah HP nyambung + laporan #153 → tool bisa tidak menemukan Dexter.
+- **Interaksi:** tanpa jalur referensi → AEC mati. Hi Dexter (MultiNet lewat AFE) tetap aktif saat state speaking (`IsAfeWakeWord()`), tapi lawan musik keras belum dites → MVP: BOOT/touch = stop musik + volume musik lebih pelan; proper = codec dengan loopback (EP 12). Volume tombol/MCP otomatis berlaku ke musik. OLED: perlu muka "dengerin musik" (`dexter_display.cc` + sinyal relay).
+- **ToS:** User Guidelines Spotify melarang reverse-engineering, mengakali teknologi Spotify, dan merekam/mentransfer konten; sanksinya akun disuspend/diputus tanpa refund.
+
+| Jalur | Lagu keluar dari Dexter | Ubah firmware | Akun baru | ToS | Perkiraan kasar |
+|---|---|---|---|---|---|
+| A: cspot di ESP32 | ✅ | besar (port + RAM) | kemungkinan ditolak | paling berisiko | mingguan, tidak pasti |
+| B: Soloist di mini PC → relay | ✅ (Opus 24k mono) | kecil (muka musik) | jalan (klien resmi) | abu-abu ("transfer") | 2–4 sesi |
+| C: Dexter cuma remote | ❌ (keluar dari HP/laptop) | tidak perlu | jalan | bersih | 1–2 sesi |
+
+Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux / Mac Apple Silicon / Windows x86_64, API key dari akun Premium, **build berlaku 90 hari** (wajib diperbarui), audio lewat PipeWire/PulseAudio (relay harus menangkap & meng-encode ke Opus), WebSocket API tanpa autentikasi → LAN saja.
+
+**Rekomendasi Claude:** A **no-go untuk EP 11**; B jalur realistis kalau payoff "lagu keluar dari speaker Dexter" tetap dikejar. **Berikutnya:** tes librespot (zeroconf) di mini PC dengan akun Raihan → vonis A; lalu Raihan pilih jalur + isi EP 11.
 
 ---
 
@@ -440,7 +463,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - **Ingatan Dexter otomatis:** ringkasan tiap sesi ditutup, ditempel ke sesi berikutnya (dipilih dari 3 opsi; Raihan ingin Dexter ingat) — 9 Des 2026 (langkah 10c).
 - **Tombol:** BOOT = mic, touch 1 = volume turun, touch 2 = volume naik (push-to-talk dilepas); popup volume tipis di tepi kanan — 9 Des 2026 (langkah 10c).
 - **Wake word "Hi Dexter"** lewat Custom Wake Word (MultiNet7 EN), threshold 15; permanen lewat `build.py --wake-word custom` — 15 Des 2026.
-- **Spotify (EP 11): opsi A — Spotify Connect langsung di ESP32 (cspot)**; Premium dibeli Raihan nanti (cek dulu paket yang dukung Connect). Kalau mentok: EP 11 jadi wake word + ingatan + suara, Spotify digeser (keputusan Raihan). Catatan Claude: sebelum nyerah masih ada jalur resmi Spotify Soloist (Linux, Agt 2026) di mini PC — 15 Des 2026.
+- **Spotify (EP 11): opsi A — Spotify Connect langsung di ESP32 (cspot)**; Premium dibeli Raihan nanti (cek dulu paket yang dukung Connect). Kalau mentok: EP 11 jadi wake word + ingatan + suara, Spotify digeser (keputusan Raihan). Catatan Claude: sebelum nyerah masih ada jalur resmi Spotify Soloist (Linux, Agt 2026) di mini PC — 15 Des 2026. **Riset 15 Des malam** (bagian 6, *Spotify — hasil riset opsi A*): rekomendasi Claude **A no-go untuk EP 11**, vonis akhir setelah tes librespot di mini PC. **Premium Standard aktif 15 Des ±19.00** (akun Raihan dibuat 2023).
 
 ## 8. Belum diputuskan
 
@@ -482,7 +505,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - **Relay di ruangan ramai (15 Des, speaker di WiFi lain 192.168.0.x):** jawaban telat ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit nangkep obrolan sekitar (VAD relay tidak pernah lihat hening). Bersamaan firmware log `EspTcp: Send failed ... errno=11` dan `TCP receive failed ... errno=104` — cek ulang di WiFi rumah.
 - Persona bocor (15 Des): "**Kamu** tertarik coba…" dan "(Sumber: Wikipedia)" ikut diucapkan.
 - Hapus `sdkconfig.sebelum-hi-dexter` & `sdkconfig.hi-dexter-manual` di `firmware/xiaozhi-esp32` (salinan pembanding 15 Des, tidak ikut git).
-- **Spotify opsi A:** cek paket Premium Indonesia (Lite / Standard / Platinum / Student) mana yang dukung Spotify Connect **sebelum bayar**; hitung ruang cspot: flash app sisa ±940 KB, RAM internal minimum ±33 KB.
+- **Spotify:** ~~cek paket & ruang cspot~~ → riset 15 Des malam (bagian 6), **Premium Standard aktif**. **Berikutnya:** tes librespot zeroconf di mini PC (vonis opsi A untuk akun Raihan), lalu pilih jalur A/B/C + isi EP 11.
 - Rilis `v0.2.0` (Hi Dexter): image gabungan + uji di speaker, cara di `firmware/README.md`.
 
 ## 10. Risiko
@@ -502,6 +525,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | Server resmi xiaozhi.me bukan untuk komersial | Fase 2 server sendiri |
 | Wake word MultiNet kurang presisi dibanding WakeNet (skor tipis, "Hai Dex" ikut nyaut) | Threshold 15 + uji idle berisik (0 salah nyaut, 15 Des); balik ke Hi Jason lewat `--wake-word wn9_hijason_tts2` |
 | Jual perangkat nirkabel di Indonesia | Sertifikasi Komdigi sebelum produksi |
+| Spotify memutus klien tidak resmi (audio key ditolak di akun baru, login berubah — 2025–2026) / melanggar ToS | Tes di mini PC sebelum port apa pun; jalur resmi Soloist (B) atau Dexter sebagai remote (C) |
 
 ---
 
@@ -530,4 +554,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda. Malam: **relay Gemini Live** jalan di mini PC (port 3000) lewat halaman tes; jeda acak 5–43 dtk ditelusuri 4 putaran → VAD Gemini; VAD di relay → **1,7–3,8 dtk**; lanjut putaran E–H2: saring bunyi lewat transkrip, tool jam, tutup sesi diam 120 dtk (batas sambungan Live ±10 mnt) → **speaker asli tersambung ke relay** lewat *Custom OTA URL* (tanpa flash); uji pertama jawaban batal oleh bunyi pendek → syarat 400 ms saat menunggu jawaban → uji kedua mulus |
 | 8 Des | EP 09 tayang (7 Des). Langkah 10 di speaker: suara **Orus** (audisi 16 suara), persona **Dexter gue/lu**, tidur 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus (fix 1007), rekaman wake word dibuang, aturan bisu dipersempit; **build firmware kedua** (`SEND_WAKE_WORD_DATA=n` → bunyi "ting"). Malam: **muka OLED Dexter** (build ketiga: jam gulir, mata dengerin/mikir/ngomong/senyum) + relay kirim emosi muka + kunci mikir |
 | 9 Des | Dini hari (langkah 10c): **ingatan Dexter** (ringkasan otomatis per sesi), aturan percakapan di relay, suara pelan/jauh tertangkap (derau persentil 20); **build keempat**: popup volume tipis di tepi kanan, touch jadi tombol volume (ternyata TTP223 aktif HIGH — sempat terbaca kebalik), BOOT = mic; **volume & lampu lewat suara** (tool MCP perangkat); **layar teknis Dexter** (mata bangun pelan-pelan saat boot, teks santai): siang sempat boot loop (pointer font menggantung), diperbaiki, jalan 13.1x |
-| 15 Des | **Repo dirapihin (checkpoint):** semua README jadi bahasa Inggris (root jadi pintu depan: fitur, wiring, langkah build, dua pilihan otak: server resmi / relay sendiri), README baru di `docs/`, `docs/decisions/`, `docs/sessions/`, `content/`; skematik wiring `hardware/schematics/wiring.svg`; panduan build pindah ke `firmware/README.md`; `pinout.md` disamakan dengan firmware 9 Des; kode Kotlin Artharium dihapus; catatan uji relay dipisah ke `server/relay/TUNING-LOG.md`. Siang: **rilis firmware `v0.1.0`** di GitHub (image siap flash lewat browser, tanpa ESP-IDF; README *Option A prebuilt*), persona Dexter disusun ulang & disimpan di repo, About repo diisi (deskripsi, link IG, 8 topic). Sore: **wake word "Hi Dexter"** (Custom Wake Word MultiNet7, threshold 15, ±2 m) — backup flash penuh, build & tes di speaker, shot before/after hook EP 11, permanen lewat `build.py --wake-word custom` (fork `c3961e8`, repo `c8e2538`), README diperbarui |
+| 15 Des | **Repo dirapihin (checkpoint):** semua README jadi bahasa Inggris (root jadi pintu depan: fitur, wiring, langkah build, dua pilihan otak: server resmi / relay sendiri), README baru di `docs/`, `docs/decisions/`, `docs/sessions/`, `content/`; skematik wiring `hardware/schematics/wiring.svg`; panduan build pindah ke `firmware/README.md`; `pinout.md` disamakan dengan firmware 9 Des; kode Kotlin Artharium dihapus; catatan uji relay dipisah ke `server/relay/TUNING-LOG.md`. Siang: **rilis firmware `v0.1.0`** di GitHub (image siap flash lewat browser, tanpa ESP-IDF; README *Option A prebuilt*), persona Dexter disusun ulang & disimpan di repo, About repo diisi (deskripsi, link IG, 8 topic). Sore: **wake word "Hi Dexter"** (Custom Wake Word MultiNet7, threshold 15, ±2 m) — backup flash penuh, build & tes di speaker, shot before/after hook EP 11, permanen lewat `build.py --wake-word custom` (fork `c3961e8`, repo `c8e2538`), README diperbarui. Malam: **riset Spotify opsi A** → rekomendasi no-go untuk EP 11 (audio key ditolak di akun baru, cspot induk tidak dirawat, IDF 6 / Mbed TLS 4, RAM internal); **Premium Standard aktif** |

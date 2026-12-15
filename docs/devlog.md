@@ -4,6 +4,20 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-15 (malam) — Riset Spotify opsi A: rekomendasi no-go untuk EP 11, Premium Standard aktif
+
+- **Lingkup:** riset + rencana, firmware tidak diubah. Sumber web terkini + baca kode repo (read-only). Rincian & tabel jalur A/B/C: `teknis.md` bagian 6, *Spotify — hasil riset opsi A*.
+- **Paket:** Lite dihapus Mei 2026; Standard Rp59.900, Platinum Rp119.900 (lossless), Student Rp29.900. Connect tidak membedakan paket; semua jalur cuma butuh akun Premium → **Standard dibayar Raihan, aktif ±19.00** (promo 2 bulan). Akun Spotify Raihan dibuat **2023**.
+- **cspot:** induknya tidak dirawat sejak 12 Jul 2024 (laporan "Cannot fetch CDN Url" di ESP32-S3, Mar 2026, tanpa jawaban); yang dirawat = salinan di squeezelite-esp32 (ESP-IDF 4.3.5/4.4). Spotify menolak audio key ke librespot di akun baru (dibuat Des 2025–Mei 2026), belum ada fix; login5 berubah 10 Agt 2026 (zeroconf aman).
+- **Firmware:** sisa flash ±937 KB (kemungkinan cukup), RAM internal ±33 KB (risiko besar), Mbed TLS 4 di IDF 6 → kripto cspot harus di-port, belum ada mDNS, `AudioService` belum punya pintu PCM, AEC mati (nyela saat musik belum dites).
+- **Web API:** tier Personal (dulu Development Mode): pemilik Premium + 5 user, non-komersial, search maks 10 (+`best_match`), refresh token habis 6 bulan.
+- **Rekomendasi Claude:** A no-go untuk EP 11; B (Soloist resmi di mini PC → relay → speaker) jalur realistis kalau lagu harus keluar dari Dexter (ToS abu-abu); C (Dexter cuma remote) paling bersih tapi payoff hilang.
+- **Berikutnya:** tes librespot (zeroconf) di mini PC dengan akun Raihan → vonis A; lalu pilih jalur + isi EP 11.
+
+**File diubah:** `docs/catatan/teknis.md` (+ Project), devlog ini. Kode tidak diubah.
+
+---
+
 ## 2026-12-15 (sore) — Wake word "Hi Dexter" + brief EP 11
 
 - **Brief EP 11 dikunci (Raihan):** Spotify jadi cerita utama, wake word jadi hook, ingatan & volume jadi sisipan; Spotify opsi A (cspot di ESP32, Premium dibeli nanti); kalau mentok EP 11 = wake word + ingatan + suara; lagu viral / *Honeybee*.

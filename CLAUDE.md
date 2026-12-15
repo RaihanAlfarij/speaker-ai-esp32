@@ -38,6 +38,7 @@ docs/decisions/           ← ADR 0001–0011 (catatan keputusan; jangan edit is
 docs/sessions/            ← brief lintas proyek (plugin harga emas ⇄ Artharium)
 docs/arsip/               ← dokumen lama, bukan acuan
 firmware/xiaozhi-esp32/   ← submodule fork RaihanAlfarij/xiaozhi-esp32, branch kerja `speaker-ai`
+dist/                     ← image firmware rilis (.bin, SHA256SUMS, catatan rilis) — di-ignore git, diupload ke GitHub Releases
 server/                   ← compose, Dockerfile, config contoh TANPA API key, plugin get_gold_price, layanan harga-emas, tes Gemini Live tes-live/, relay Gemini Live relay/ (lihat server/README.md)
 hardware/                 ← skema wiring (schematics/wiring.svg + gen_wiring.py), foto, casing (rencana)
 content/plan.md           ← rencana konten ringkas

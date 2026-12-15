@@ -12,7 +12,11 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 - **Dites Raihan di speaker (±11.50): lancar** (esptool-js: Erase Flash → 0x0 → Program, lalu setel Wi-Fi ulang). **Berikutnya:** README di-push dulu, lalu release `v0.1.0` dibuat Raihan lewat web GitHub (tag dari commit README baru).
 - **Persona Dexter hilang & disusun ulang:** setelah flash dari 0x0 perangkat harus di-delete lalu di-approve ulang di dashboard relay → config perangkat (persona, suara) ikut terhapus. Teks persona lama ternyata tidak pernah tercatat → disusun ulang dari `DEFAULT_PROMPT` `app.js` + perubahan 8 Des (nama Dexter, gue/lu, jawab nama = Dexter), disimpan di `server/relay/persona-dexter.md` (+ setelan Voice Orus & Expose Tools). README relay menautkan file itu. Kode aktivasi `123456` = kode tetap relay untuk perangkat belum disetujui (`app.js`), tidak dimasukkan ke mana-mana.
 
-**File baru:** `dist/dexter-v0.1.0-esp32s3-n16r8.bin`, `dist/SHA256SUMS.txt`, `dist/RELEASE_NOTES_v0.1.0.md` (semua di-ignore git). **File baru (git):** `server/relay/persona-dexter.md`. **File diubah:** `README.md`, `firmware/README.md`, `server/relay/README.md`, `.gitignore`, devlog ini. Belum di-commit.
+**File baru:** `dist/dexter-v0.1.0-esp32s3-n16r8.bin`, `dist/SHA256SUMS.txt`, `dist/RELEASE_NOTES_v0.1.0.md` (semua di-ignore git). - **Rilis terbit:** `v0.1.0` "Dexter firmware v0.1.0" dibuat Raihan lewat `gh release create` (tag di commit `08cfbfb`, status Latest; aset `.bin` + `SHA256SUMS.txt`, catatan dari `dist/RELEASE_NOTES_v0.1.0.md`). About repo diisi lewat `gh repo edit` (deskripsi, link IG, topic esp32-s3/xiaozhi/voice-assistant/smart-speaker/gemini-live/esp-idf/oled/diy). Link repo untuk bio IG & TikTok.
+- **Versi:** OLED tetap menampilkan 2.6.0 (versi firmware xiaozhi), rilis proyek v0.1.0. `PROJECT_VER` sengaja tidak diubah (firmware auto-upgrade kalau server OTA melapor versi lebih baru). Catatan README soal kemungkinan auto-upgrade di server resmi: ditunda (Raihan).
+- **Cara orang lain ikut:** pakai saja = download `.bin` dari Releases → flash browser → setup (tanpa fork/akun GitHub); ngoprek = `git clone --recurse-submodules`; fork hanya untuk menyimpan perubahan / PR (firmware perlu fork `xiaozhi-esp32` juga + ganti URL `.gitmodules`).
+
+**File baru (git):** `server/relay/persona-dexter.md`. **File diubah:** `README.md`, `firmware/README.md`, `server/relay/README.md`, `.gitignore`, devlog ini (di-push `08cfbfb`); penutup sesi: `docs/catatan/teknis.md` (+ Project), `CLAUDE.md`, devlog ini — belum di-commit.
 
 ---
 

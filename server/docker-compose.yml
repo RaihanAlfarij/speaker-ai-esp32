@@ -47,7 +47,8 @@ services:
   relay:
     # Gemini Live + Google Search, salinan 5ch4um1/xiaozhi-server-nodejs (MIT) + tambalan, lihat relay/README.md
     build: ./relay
-    image: xiaozhi-relay-raihan:e60ce48-r1
+    image: xiaozhi-relay-raihan:e60ce48-r2-musik   # [Raihan] 15 Des: r1 (sebelum musik) tetap ada untuk jalan pulang
+    network_mode: host   # [Raihan] 15 Des: supaya relay bisa menjangkau WebSocket Soloist di 127.0.0.1 (port 3000 langsung di mini PC)
     container_name: xiaozhi-relay
     restart: always
     env_file:
@@ -90,10 +91,17 @@ services:
       - RELAY_MUKA=on                 # muka OLED Dexter: kirim mikir/netral/senyum ke perangkat (8 Des; off = muka mikir & senyum tidak muncul)
       # - RELAY_SENYUM_KATA=mantap,sip,siap,sama-sama   # kata ceria -> mata senyum (tawa haha/hehe/wkwk selalu dihitung); kosong = daftar bawaan di app.js
       - TTS_STOP_DELAY_MS=300         # jeda suara terakhir -> tts stop (perangkat kembali mendengar)
-    ports:
-      - "3000:3000"       # dashboard + OTA + WebSocket relay: http://10.42.0.1:3000/
+      # [Raihan] 15 Des 2026: musik Spotify (Soloist di mini PC -> speaker bayangan -> relay -> speaker). SPOTIFY_CLIENT_ID/SECRET di relay.env
+      - RELAY_MUSIK=on
+      - SOLOIST_WS=ws://127.0.0.1:9090
+      - MUSIK_SUMBER=dexter_music.monitor
+      - SPOTIFY_MARKET=ID
+      - PULSE_SERVER=unix:/run/user/1000/pulse/native
+    # ports: tidak dipakai di network_mode host; relay tetap di port 3000 (dashboard + OTA + WebSocket: http://10.42.0.1:3000/)
+    #   - "3000:3000"
     volumes:
       - relay-data:/app/data      # devices.json & mcp_devices.json (perangkat yang sudah disetujui)
+      - /run/user/1000/pulse:/run/user/1000/pulse   # [Raihan] 15 Des: soket PipeWire-Pulse user ai-server (parec)
 
 volumes:
   relay-data:

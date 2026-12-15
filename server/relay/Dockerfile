@@ -22,10 +22,16 @@ WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY package*.json ./
 COPY app.js ./
+COPY musik.js ./
 COPY providers ./providers
 COPY public ./public
 COPY sessions/.gitkeep ./sessions/.gitkeep
 COPY tmp/.gitkeep ./tmp/.gitkeep
+
+# [Raihan] 15 Des 2026: parec untuk merekam speaker bayangan musik (Soloist) lewat soket PipeWire-Pulse host
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends pulseaudio-utils \
+    && rm -rf /var/lib/apt/lists/*
 
 # [Raihan] Data perangkat di /app/data (volume Docker bernama relay-data, ikut pemilik 'node')
 RUN mkdir -p data \

@@ -27,6 +27,7 @@ const QwenRealtimeProvider = require('./providers/qwen_realtime');
 const QwenOmniProvider = require('./providers/qwen_omni');
 const LlamaLiquidLfm3Provider = require('./providers/llama-liquid-lfm3');
 const providersConfig = require('./providers/config');
+const musik = require('./musik'); // [Raihan] 15 Des 2026: musik Spotify lewat Soloist
 
 // Configuration
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -206,6 +207,18 @@ const TOOL_AKHIRI = {
   name: 'akhiri_percakapan',
   description: 'Tutup mic dan akhiri sesi ngobrol (speaker kembali siaga). Panggil HANYA kalau user jelas mengakhiri obrolan, misalnya "udah", "tutup mic", "makasih, udah dulu", "dadah". Ucapkan salam penutup singkat. Jangan panggil kalau ragu.',
   parameters: { type: 'object', properties: {}, additionalProperties: false }
+};
+
+// [Raihan] 15 Des 2026: tool musik Spotify (aktif kalau RELAY_MUSIK=on, lihat musik.js)
+const TOOL_PUTAR = {
+  name: 'putar_lagu',
+  description: 'Putar lagu dari Spotify lewat speaker Dexter. Panggil kalau user minta diputerin lagu, misalnya "puterin honeybee" atau "putar lagu Pamungkas". Isi kueri dengan judul dan/atau nama penyanyi seperti yang user sebut. Kalau berhasil, ucapkan satu kalimat pendek (sebut judul dan penyanyi), lalu diam: lagunya mulai otomatis setelah kamu selesai bicara.',
+  parameters: { type: 'object', properties: { kueri: { type: 'string', description: 'Judul lagu dan/atau nama penyanyi' } }, required: ['kueri'], additionalProperties: false }
+};
+const TOOL_KONTROL = {
+  name: 'kontrol_musik',
+  description: 'Kontrol musik Spotify di speaker Dexter. aksi: "lanjut" (lanjutkan lagu yang dijeda), "berikutnya" (lagu selanjutnya), "sebelumnya" (lagu sebelumnya), "stop" (hentikan musik). Musik otomatis dijeda saat user memanggil "Hi Dexter" atau menekan tombol.',
+  parameters: { type: 'object', properties: { aksi: { type: 'string', enum: ['lanjut', 'berikutnya', 'sebelumnya', 'stop'] } }, required: ['aksi'], additionalProperties: false }
 };
 
 // Paths
@@ -1007,6 +1020,107 @@ wssXiaozhi.on('connection', (ws, req) => {
   let wakeDibuang = 0;
   let buangJawaban = false;      // [Raihan] perangkat minta berhenti (abort): sisa jawaban giliran ini tidak diputar
 
+  // [Raihan] 15 Des 2026: musik Spotify (musik.js). Setelah tool putar_lagu/kontrol_musik, perintah ke Soloist ditahan
+  // sampai Dexter selesai mengumumkan; lalu suara speaker bayangan direkam (parec) dan dikirim seperti suara jawaban.
+  // Selama musik, perangkat dalam keadaan "bicara" (mic tidak dikirim, wake word tetap aktif). Wake word / tombol
+  // (abort dari perangkat) = musik dijeda dan ngobrol lagi.
+  let musikMenunggu = null;     // { cmd, keterangan } perintah Soloist yang menunggu Dexter selesai bicara
+  let musikMenungguSejak = 0;
+  let musikTimer = null;
+  let musikJalan = false;
+  let musikProses = null;       // proses parec
+  let musikMulaiAt = 0;
+  let musikLepasPendengar = null;
+  let musikInfoTimer = null;
+  // Info lagu ke OLED lewat jalur subtitle (muka Dexter tidak menampilkan subtitle). Format teks:
+  // "#MUSIK\n<1 main / 0 jeda>\n<durasi ms>\n<posisi ms>\n<judul>\n<penyanyi>", atau "#MUSIK\n-" = layar musik selesai.
+  function kirimInfoMusik(selesai) {
+    if (ws.readyState !== WebSocket.OPEN) return;
+    let teks = '#MUSIK\n-';
+    if (!selesai) {
+      const i = musik.infoLagu();
+      const bersih = (t) => String(t || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
+      teks = ['#MUSIK', i.main ? '1' : '0', String(i.durasi_ms || 0), String(i.posisi_ms || 0), bersih(i.judul), bersih(i.artis)].join('\n');
+    }
+    ws.send(JSON.stringify({ type: 'tts', state: 'sentence_start', session_id: sessionId, text: teks }));
+  }
+  function jadwalMusik(cmd, keterangan) {
+    musikMenunggu = { cmd, keterangan };
+    musikMenungguSejak = Date.now();
+    if (musikTimer) return;
+    musikTimer = setInterval(() => {
+      if (!musikMenunggu || ws.readyState !== WebSocket.OPEN) { clearInterval(musikTimer); musikTimer = null; return; }
+      const now = Date.now();
+      if (now - musikMenungguSejak > 30000) {
+        logger.warn(`[${sessionId}] MUSIK batal: Dexter tidak selesai bicara dalam 30 dtk`);
+        musikMenunggu = null;
+        clearInterval(musikTimer); musikTimer = null;
+        return;
+      }
+      if (now - musikMenungguSejak < 1200 || isSpeaking || modelMenjawab || audioOutputQueue.length > 0 || now - lastAudioSentAt < 800) return;
+      clearInterval(musikTimer); musikTimer = null;
+      const m = musikMenunggu;
+      musikMenunggu = null;
+      mulaiMusik(m.cmd, m.keterangan);
+    }, 300);
+  }
+  function mulaiMusik(cmd, keterangan) {
+    if (ws.readyState !== WebSocket.OPEN || musikJalan) return;
+    if (!musik.status.is_active) musik.perintah({ command: 'activate' });
+    if (cmd) musik.perintah(cmd);
+    musikJalan = true;
+    musikMulaiAt = Date.now();
+    isSpeaking = true;
+    modelDone = false;
+    ws.send(JSON.stringify({ type: 'tts', state: 'start', session_id: sessionId }));
+    kirimMuka('happy', 'musik');
+    const p = musik.mulaiTangkap((pcm) => { if (musikProses === p) encoder.write(pcm); });
+    musikProses = p;
+    p.on('exit', (kode) => { if (musikProses === p) hentikanMusik(`parec berhenti sendiri (kode ${kode})`, true, false); });
+    setTimeout(() => { if (musikProses === p) kirimInfoMusik(false); }, 1500);
+    musikInfoTimer = setInterval(() => kirimInfoMusik(false), 10000);
+    musikLepasPendengar = musik.onEvent((m) => {
+      if (m.type === 'track_changed' || m.type === 'position_sync' || m.type === 'playback_state') setTimeout(() => { if (musikProses === p) kirimInfoMusik(false); }, 200);
+      if (m.type === 'track_changed') { logger.info(`[${sessionId}] MUSIK lagu: ${musik.status.judul}`); return; }
+      if (Date.now() - musikMulaiAt < 4000) return; // perubahan status sesaat setelah perintah play diabaikan
+      if (m.type === 'playback_changed' && (m.status === 'paused' || m.status === 'idle')) hentikanMusik(`Soloist ${m.status}`, false, false);
+      else if (m.type === 'device_changed' && !m.is_active) hentikanMusik('Soloist bukan lagi perangkat aktif', false, false);
+    });
+    setTimeout(() => {
+      if (musikProses === p && musik.status.status !== 'playing' && musik.status.status !== 'buffering') {
+        hentikanMusik(`Soloist tidak memutar (status ${musik.status.status})`, false, false);
+      }
+    }, 6000);
+    scheduleAudioSend();
+    logger.info(`[${sessionId}] MUSIK mulai${keterangan ? ': ' + keterangan : ''}`);
+  }
+  function hentikanMusik(alasan, jedaSoloist, mauNgobrol) {
+    musikMenunggu = null;
+    if (!musikJalan) return false;
+    musikJalan = false;
+    const p = musikProses;
+    musikProses = null;
+    if (p) { try { p.kill(); } catch (e) {} }
+    if (musikLepasPendengar) { musikLepasPendengar(); musikLepasPendengar = null; }
+    if (musikInfoTimer) { clearInterval(musikInfoTimer); musikInfoTimer = null; }
+    kirimInfoMusik(true);
+    if (jedaSoloist) musik.perintah({ command: 'pause' });
+    audioOutputQueue = [];
+    if (isSpeaking) {
+      isSpeaking = false;
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'tts', state: 'stop', session_id: sessionId }));
+    }
+    modelDone = false;
+    lastUserActivityAt = Date.now();
+    if (mukaGiliran === 'happy') kirimMuka('neutral', 'musik berhenti');
+    logger.info(`[${sessionId}] MUSIK berhenti (${alasan})`);
+    if (!provider && ws.readyState === WebSocket.OPEN) {
+      if (mauNgobrol) { logger.info(`[${sessionId}] Sesi Gemini sudah tutup selama musik -> buka sesi baru`); startSession(); }
+      else ws.close(1000, 'Musik selesai');
+    }
+    return true;
+  }
+
   // [Raihan] Tutup sambungan setelah pamitan habis diputar. Kalau tool dipanggil sebelum pamit, tunggu pamitannya
   // (maks RELAY_END_WAIT_MS). Sambungan diputus paksa kalau perangkat lambat melepas (aslinya ±5 dtk).
   function jadwalkanAkhiri() {
@@ -1201,6 +1315,7 @@ wssXiaozhi.on('connection', (ws, req) => {
   decoder.on('error', (err) => logger.error(`[${sessionId}] Decoder error:`, err));
 
   encoder.on('data', (opusChunk) => {
+    if (musikJalan && audioOutputQueue.length > 50) audioOutputQueue.shift(); // [Raihan] musik: antrean maks ±3 dtk
     audioOutputQueue.push(opusChunk);
     scheduleAudioSend();
   });
@@ -1232,6 +1347,8 @@ wssXiaozhi.on('connection', (ws, req) => {
         if (audioOutputQueue.length > 0) {
           const chunkToSend = audioOutputQueue.shift();
           if (ws.readyState === WebSocket.OPEN) ws.send(chunkToSend);
+          // [Raihan] musik: timer 60 ms bisa telat -> antrean menumpuk; kirim 1 potongan tambahan kalau tertinggal > ±0,5 dtk
+          if (musikJalan && audioOutputQueue.length > 8 && ws.readyState === WebSocket.OPEN) ws.send(audioOutputQueue.shift());
           lastAudioSentAt = now;
         } else if ((modelDone || !isSpeaking || akhiriKunci) && (!isSpeaking || now - lastAudioSentAt >= TTS_STOP_DELAY_MS)) {
           // [Raihan] Suara sudah habis: sisa subtitle dikirim sekaligus, lalu 'tts stop' tanpa menunggu jadwal baca
@@ -1294,6 +1411,7 @@ wssXiaozhi.on('connection', (ws, req) => {
 
       toolsMap.set(TOOL_WAKTU.name, TOOL_WAKTU); // [Raihan]
       toolsMap.set(TOOL_AKHIRI.name, TOOL_AKHIRI); // [Raihan] 8 Des 2026
+      if (musik.AKTIF) { toolsMap.set(TOOL_PUTAR.name, TOOL_PUTAR); toolsMap.set(TOOL_KONTROL.name, TOOL_KONTROL); } // [Raihan] 15 Des 2026
       const mcpTools = Array.from(toolsMap.values());
       const activeBackend = deviceConfig.llm_backend || LLM_BACKEND;
       
@@ -1560,6 +1678,49 @@ wssXiaozhi.on('connection', (ws, req) => {
       newProvider.on('tool_call', (callId, name, args) => {
           logger.info(`[${sessionId}] Provider requested tool call: ${name}`);
 
+          if (musik.AKTIF && (name === TOOL_PUTAR.name || name === TOOL_KONTROL.name)) { // [Raihan] 15 Des 2026
+              const balas = (obj) => { if (provider) provider.sendToolResponse(callId, name, JSON.stringify(obj)); };
+              if (!musik.siap()) {
+                  logger.warn(`[${sessionId}]   ${name}: Soloist belum siap (mati / belum login)`);
+                  balas({ ok: false, alasan: 'Pemutar Spotify di server belum siap. Bilang ke user musiknya lagi bermasalah, jangan pura-pura memutar.' });
+                  return;
+              }
+              if (name === TOOL_PUTAR.name) {
+                  const kueri = String((args && args.kueri) || '').trim();
+                  logger.info(`[${sessionId}]   putar_lagu "${kueri}"`);
+                  if (!kueri) { balas({ ok: false, alasan: 'Judul lagu kosong. Tanya user mau lagu apa.' }); return; }
+                  musik.cariLagu(kueri).then((lagu) => {
+                      if (!lagu) {
+                          logger.info(`[${sessionId}]   putar_lagu: tidak ketemu`);
+                          balas({ ok: false, alasan: 'Lagu tidak ketemu di Spotify. Minta user mengulang judul atau nama penyanyinya.' });
+                          return;
+                      }
+                      logger.info(`[${sessionId}]   putar_lagu -> ${lagu.judul} - ${lagu.artis} (${lagu.uri})`);
+                      musik.setPerkiraan(lagu);
+                      jadwalMusik({ command: 'play', uri: lagu.uri }, `${lagu.judul} - ${lagu.artis}`);
+                      balas({ ok: true, judul: lagu.judul, penyanyi: lagu.artis, catatan: 'Ucapkan satu kalimat pendek bahwa lagunya diputar (sebut judul dan penyanyi), lalu diam. Lagu mulai otomatis setelah kamu selesai bicara.' });
+                  }).catch((e) => {
+                      logger.warn(`[${sessionId}]   putar_lagu gagal: ${e.message}`);
+                      balas({ ok: false, alasan: 'Gagal mencari lagu di Spotify. Bilang ke user lagi ada gangguan.' });
+                  });
+                  return;
+              }
+              const aksi = String((args && args.aksi) || '').trim();
+              logger.info(`[${sessionId}]   kontrol_musik ${aksi}`);
+              if (aksi === 'stop') {
+                  musikMenunggu = null;
+                  hentikanMusik('diminta user', true, false);
+                  musik.perintah({ command: 'pause' });
+                  balas({ ok: true, catatan: 'Musik dihentikan.' });
+                  return;
+              }
+              const cmd = aksi === 'lanjut' ? { command: 'play' } : aksi === 'berikutnya' ? { command: 'skip_next' } : aksi === 'sebelumnya' ? { command: 'skip_prev' } : null;
+              if (!cmd) { balas({ ok: false, alasan: 'Aksi tidak dikenal.' }); return; }
+              jadwalMusik(cmd, aksi);
+              balas({ ok: true, catatan: 'Ucapkan kalimat singkat, lalu diam. Musik lanjut otomatis setelah kamu selesai bicara.' });
+              return;
+          }
+
           if (name === TOOL_WAKTU.name) { // [Raihan]
               const teks = jamSekarangTeks();
               logger.info(`[${sessionId}]   waktu_sekarang -> ${teks}`);
@@ -1708,6 +1869,10 @@ wssXiaozhi.on('connection', (ws, req) => {
           vadState = 'diam';
           vadPreroll = [];
           vadCalon = [];
+          if (musikJalan) { // [Raihan] 15 Des: musik tetap diteruskan; sesi Gemini baru dibuka saat user memanggil lagi
+              logger.info(`[${sessionId}] Sesi Gemini tertutup saat musik diputar: sambungan perangkat dibiarkan`);
+              return;
+          }
           // [Raihan] Sesi Gemini putus sementara perangkat masih tersambung: tutup juga sambungan perangkat,
           // supaya perangkat tahu dan menyambung ulang (bukan diam tanpa jawaban).
           if (ws.readyState === WebSocket.OPEN) {
@@ -1815,6 +1980,9 @@ wssXiaozhi.on('connection', (ws, req) => {
           // You can also start gemini session strictly when client sends listen: start
         } else if (data.type === 'abort') {
           logger.info(`[${sessionId}] Received abort from device${data.reason ? ' (' + data.reason + ')' : ''}. Clearing queues.`);
+          if (musikJalan || musikMenunggu) { // [Raihan] 15 Des: wake word / tombol saat musik -> musik dijeda, lanjut ngobrol
+            hentikanMusik(`perangkat minta berhenti${data.reason ? ' (' + data.reason + ')' : ''}`, true, true);
+          }
           if (data.reason === 'wake_word_detected') { // [Raihan] rekaman wake word menyusul sebelum listen/detect
             buangWakeWord = true;
             buangWakeWordSejak = Date.now();
@@ -1844,6 +2012,8 @@ wssXiaozhi.on('connection', (ws, req) => {
 
   ws.on('close', () => {
     logger.info(`[${sessionId}] Client disconnected`);
+    if (musikTimer) { clearInterval(musikTimer); musikTimer = null; } // [Raihan] 15 Des
+    hentikanMusik('perangkat putus', true, false);
     simpanIngatan(macAddress, riwayatSesi, sessionId); // [Raihan] jalan di belakang, tidak menahan apa pun
     if (idleTimer) { clearInterval(idleTimer); idleTimer = null; }
     if (akhiriTimer) { clearInterval(akhiriTimer); akhiriTimer = null; } // [Raihan]
@@ -1863,6 +2033,8 @@ wssXiaozhi.on('connection', (ws, req) => {
 
   // startGeminiSession(); // Removed immediate start
 });
+
+musik.init(logger); // [Raihan] 15 Des 2026
 
 server.listen(PORT, HOST, () => {
   logger.info(`Parrot Server listening on ${HOST}:${PORT}`);

@@ -4,7 +4,7 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
-## 2026-12-15 (malam) — Riset Spotify: opsi A gugur, Soloist (opsi B) lolos tes, Premium Standard aktif
+## 2026-12-15 (malam) — Spotify: opsi A gugur, opsi B (Soloist) jalan — musik keluar dari Dexter
 
 - **Lingkup:** riset + rencana, firmware tidak diubah. Sumber web terkini + baca kode repo (read-only). Rincian & tabel jalur A/B/C: `teknis.md` bagian 6, *Spotify — hasil riset opsi A*.
 - **Paket:** Lite dihapus Mei 2026; Standard Rp59.900, Platinum Rp119.900 (lossless), Student Rp29.900. Connect tidak membedakan paket; semua jalur cuma butuh akun Premium → **Standard dibayar Raihan, aktif ±19.00** (promo 2 bulan). Akun Spotify Raihan dibuat **2023**.
@@ -15,9 +15,12 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 - **Tes librespot di mini PC** (`giof71/librespot`, librespot 0.8.0, Docker host network, output pipe ke file): Dexter-test baru muncul di HP setelah avahi-daemon dimatikan sementara (rebutan UDP 5353). Login OK, tapi tiap lagu `error audio key 0 1` → lagu loncat sendiri, file 0 byte → **opsi A gugur untuk akun 2023**.
 - **Tes Soloist 2.0.0.31** (build 15 Des, berlaku s.d. ±15 Mar 2027, `/usr/local/bin/soloist`): API key dari dashboard (belum disimpan di mini PC). `pactl` belum ada → pasang `pulseaudio-utils`. Speaker bayangan `dexter_test` (null sink). Soloist juga pegang UDP 5353 → avahi dimatikan selama tes. "To the Bone" (Pamungkas) jalan real-time; `parec` dari `dexter_test.monitor` → WAV 30 dtk → `scp` ke laptop → **suara asli terdengar, opsi B lolos.** Sempat Ctrl+Z (bukan Ctrl+C) di jendela Soloist → "another session is running" → `fg`.
 - **Bereskan:** speaker bayangan dilepas, avahi aktif lagi. Sisa: `soloist`, `~/tes-spotify/`, paket `pulseaudio-utils`.
-- **Berikutnya:** bagian 2 opsi B (Soloist permanen + penyadap → relay → speaker, tool `putar_lagu`), lanjut di sesi yang sama.
+- **Bagian 2 opsi B:** avahi dimatikan permanen, linger, speaker bayangan permanen `dexter_music`, `soloist.service` (perangkat **Dexter**, WebSocket 127.0.0.1:9090; baru muncul di HP setelah restart layanan). Relay `r2-musik`: `musik.js` + tambalan `app.js` (tool `putar_lagu`/`kontrol_musik`, `parec` → Opus, info lagu `#MUSIK` untuk OLED), `network_mode: host`, soket Pulse, app Spotify developer "Dexter" (Client Credentials, kunci di `relay.env`). Backup: `docker-compose.yml.r1`, `relay.r1`, image r1.
+- **Uji 22.24:** "puterin lagu honeybee" → musik keluar dari Dexter 0,5 dtk setelah pengumuman; sesi Gemini ditutup Google ±2 menit (inactivity) tanpa memutus musik; "Hi Dexter" tembus di atas musik → stop.
+- **Feedback Raihan:** volume musik masih kalah dari suara Dexter (volume penuh, GAIN ke GND) → sesi berikut: penguat digital + limiter di relay.
+- **Berikutnya:** musik lebih keras → rekam shot *before* OLED → layar musik OLED (rancangan disetujui; backup flash penuh dulu) → rekam shot Spotify EP 11 (daftar di `konten.md`).
 
-**File diubah:** `docs/catatan/teknis.md` (+ Project), devlog ini. Kode tidak diubah.
+**File diubah (commit + push Raihan 15 Des malam):** `server/relay/app.js`, `server/relay/musik.js` (baru), `server/relay/Dockerfile`, `server/docker-compose.yml`, `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini; penutup sesi (belum di-commit): catatan. **Mini PC saja:** `~/xiaozhi-server/soloist.env`, `~/.config/systemd/user/soloist.service`, `~/.config/pipewire/pipewire.conf.d/dexter-music.conf`, kunci Spotify di `relay.env`, backup `*.r1`, `/usr/local/bin/soloist`.
 
 ---
 

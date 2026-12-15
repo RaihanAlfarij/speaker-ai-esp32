@@ -4,6 +4,22 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-15 (sore) — Wake word "Hi Dexter" + brief EP 11
+
+- **Brief EP 11 dikunci (Raihan):** Spotify jadi cerita utama, wake word jadi hook, ingatan & volume jadi sisipan; Spotify opsi A (cspot di ESP32, Premium dibeli nanti); kalau mentok EP 11 = wake word + ingatan + suara; lagu viral / *Honeybee*.
+- **Backup flash penuh** sebelum mengubah apa pun: `D:\esp-backup\full-15des-sebelum-hi-dexter.bin` (16.777.216 byte, 217,8 dtk @921600).
+- **Custom Wake Word (MultiNet7 `mn7_en`)** lewat SDK Configuration Editor VS Code (Raihan sekalian belajar VS Code): `hi dexter` / `Hi Dexter`, threshold 20, model Cina None, "ting" tetap. `build.py` belum dipakai karena selalu menulis `CONFIG_USE_CUSTOM_WAKE_WORD=n`. Hasil: app 3,17 MB (sisa 23%), assets 2,89 MB / 8 MB (cuma model MultiNet; model Hi Jason tidak ikut). Log: `Command 1: hi DfKSTk`, `wakenet model not found` (wajar), RAM internal minimum ±33 KB.
+- **Tes threshold 20:** skor 0,216–0,284; ≤1 m nyaut, 2 m tidak; idle di ruangan berisik tidak nyaut sendiri (yang nyautin obrolan sekitar = relay saat sesi aktif); "Hai Dex" ikut nyaut, "Hi Jason" / "Hi ESP" / "Dexter" / "Hi Lexa" tidak. **Threshold 15:** 2 m tembus (satu deteksi 0,155), idle tetap aman → dikunci.
+- Build threshold 15 sempat gagal 5× di tahap configure (tidak ada file dikompilasi, pesan error tidak tersimpan); setelah VS Code di-restart, build penuh ±15 menit berhasil. Dugaan: file/proses kekunci.
+- **Shot hook EP 11:** *before* lewat flash balik ke backup penuh, *after* setelah flash Hi Dexter lagi (sudut & jarak sama). Klip masih di HP.
+- **Permanen:** tambalan `scripts/build.py` → `--wake-word custom` (frasa, display, threshold, model dari `main/boards/bread-compact-wifi/config.json`), disimulasikan dulu dengan fungsi asli `build.py`. `sdkconfig` hasil `build.py` = setelan manual (beda cuma model Hi Jason tidak dicentang), assets & ukuran app identik → tidak flash ulang. `index.lock` nyangkut sejak 12 Des 00.24 di `.git/modules/firmware/xiaozhi-esp32/` dihapus. Fork `speaker-ai` `4b43b84..c3961e8`, repo utama `093e54e..c8e2538` (pointer submodule + README root & `firmware/README.md`: `--wake-word custom`, catatan partisi assets, kontrol, troubleshooting).
+- **Masalah baru (belum digarap):** di ruangan ramai relay telat jawab ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit; firmware log `EspTcp send failed errno=11` + `receive failed errno=104` (speaker di WiFi lain 192.168.0.x). Persona bocor: "Kamu" dan "(Sumber: Wikipedia)" ikut diucapkan.
+- **Berikutnya:** riset Spotify opsi A di sesi baru (paket Premium yang dukung Connect; ruang cspot: flash ±940 KB, RAM internal ±33 KB), pindah klip ke `content/Footage/EP #11/`, Insight EP 10 ≥ 24 jam.
+
+**File diubah:** fork — `scripts/build.py`, `main/boards/bread-compact-wifi/config.json`; repo — `README.md`, `firmware/README.md`, pointer `firmware/xiaozhi-esp32`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, `docs/devlog.md`. **Lokal saja:** `sdkconfig` (Hi Dexter), `sdkconfig.sebelum-hi-dexter`, `sdkconfig.hi-dexter-manual`, backup `D:\esp-backup\full-15des-sebelum-hi-dexter.bin`.
+
+---
+
 ## 2026-12-15 (siang) — Firmware siap flash untuk GitHub Release v0.1.0
 
 - **Tujuan (Raihan):** orang lain cukup flash file `.bin` lewat browser, tanpa pasang ESP-IDF.

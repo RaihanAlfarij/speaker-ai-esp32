@@ -1,6 +1,6 @@
 # Catatan Proyek — Hardware, Firmware & Server
 
-**Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word masih "Hi, Jason")
+**Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des; rilis v0.1.0 masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
 **Status per:** 15 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
@@ -95,7 +95,7 @@ Mono, 1 driver 4 Ω + passive radiator, box tertutup rapat; ukuran dari paramete
 - Pin 5V devkit tidak dialiri dari USB. Kalau ada pad IN-OUT, **jangan dijembatani** selama suplai 5V eksternal dipakai bersamaan dengan USB laptop.
 
 ### Keluhan Raihan (22 Nov; diperbarui 3 Des)
-Wake word harus dekat mic · speaker terlalu kecil, belum bisa tuning, belum stereo · ~~OLED masih bawaan xiaozhi~~ (muka Dexter sejak 8 Des) · musik cuma dari katalog bawaan · smart home baru lampu yang ditanam di firmware.
+~~Wake word harus dekat mic~~ (Hi Dexter threshold 15 tembus ±2 m, 15 Des) · speaker terlalu kecil, belum bisa tuning, belum stereo · ~~OLED masih bawaan xiaozhi~~ (muka Dexter sejak 8 Des) · musik cuma dari katalog bawaan · smart home baru lampu yang ditanam di firmware.
 "Sering salah tangkap" dihapus 3 Des: Raihan menilai Jason di server resmi sudah cukup akurat & cepat.
 
 ### Ekspektasi mic yang realistis
@@ -113,6 +113,7 @@ Wake word harus dekat mic · speaker terlalu kecil, belum bisa tuning, belum ste
 - **Build ketiga 8 Des malam — muka OLED Dexter:** kelas `DexterDisplay` (turunan `OledDisplay`) + font jam `font_jam_dexter.c` di `main/boards/bread-compact-wifi/` (fork, branch `speaker-ai`), `compact_wifi_board.cc` diubah 2 baris (`#include "dexter_display.h"`, `new DexterDisplay(...)`). Kode xiaozhi asli tidak disentuh. App 2,54 MB (+6 KB), sisa partisi 38%. Rincian di catatan langkah 10b.
 - **Build keempat 9 Des dini hari — popup volume & tombol:** `DexterDisplay` + popup volume tepi kanan, ikon `font_ikon_dexter.c`; `config.h`: `TOUCH_BUTTON_GPIO` → NC, `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `TOUCH_ACTIVE_HIGH true`; `compact_wifi_board.cc`: tombol volume tekan/tahan. Flash ulang cukup `idf.py -p COM5 flash monitor` (build ulang file yang berubah otomatis; `build.py` tidak perlu diulang selama setelan sama). Rincian di catatan langkah 10c.
 - **Build kelima 9 Des — layar teknis Dexter:** UI bawaan xiaozhi tidak pernah tampil lagi; boot, setel WiFi, aktivasi, update, peringatan & notifikasi pakai mata Dexter + satu baris teks santai. Cuma `dexter_display.h/.cc` yang berubah. **Uji 1 (9 Des siang): restart terus** → Raihan balik ke `xiaozhi-app-9des-volume.bin`. **Uji 2 (13.1x) berhasil** setelah perbaikan pointer font (catatan langkah 10c). App 2,55 MB, cadangan `D:\esp-backup\xiaozhi-app-9des-layar-teknis.bin`.
+- **Build keenam 15 Des — wake word "Hi Dexter":** mode *Custom Wake Word* xiaozhi (mesin **MultiNet**, model Inggris `mn7_en`; kalimat cukup diketik dan dieja jadi bunyi otomatis → `hi DfKSTk`), bukan WakeNet. `CONFIG_USE_CUSTOM_WAKE_WORD=y`, `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, display `"Hi Dexter"`, threshold **15**, `CONFIG_SR_MN_EN_MULTINET7_QUANT=y`, model Cina None; bunyi "ting" tetap. Satu build cuma satu mesin wake word → "Hi Jason" & "Hi ESP" tidak nyaut lagi. App **3,17 MB** (sisa **23%**, +±600 KB mesin MultiNet); assets **2,89 MB** dari 8 MB, isinya model MultiNet saja (model Hi Jason **tidak** ikut). RAM internal minimum turun ke **±33 KB** saat model dimuat. Tes: threshold 20 → ≤1 m (skor 0,216–0,284); threshold 15 → **±2 m** (satu deteksi 0,155); saat idle di ruangan berisik **tidak** nyaut sendiri; "Hai Dex" ikut nyaut, "Dexter" doang / "Hi Lexa" tidak. Permanen lewat tambalan `scripts/build.py` → `--wake-word custom` (frasa dari `config.json` board) — fork `c3961e8`, repo utama `c8e2538`. Cadangan sebelum flash: `D:\esp-backup\full-15des-sebelum-hi-dexter.bin`.
 
 ### Toolchain (laptop Windows Raihan)
 - **ESP-IDF v6.1.1** di `C:\esp\v6.1.1\esp-idf`, tools di `C:\Espressif\tools`, venv `C:\Espressif\tools\python\v6.1.1\venv`. Dipasang lewat **EIM** (cara resmi sejak v6.0). Source butuh ≥ 6.0.1; IDF 5.x tidak didukung. Versi extension VS Code (v2.3.x) **bukan** versi ESP-IDF.
@@ -126,8 +127,9 @@ Wake word harus dekat mic · speaker terlalu kecil, belum bisa tuning, belum ste
 
 ### Perintah build yang terbukti jalan (PowerShell)
 ```
-python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
+python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word custom --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
 ```
+Sejak 15 Des pakai `--wake-word custom` (Hi Dexter; frasa, threshold & model di `main/boards/bread-compact-wifi/config.json`). Balik ke Hi Jason: `--wake-word wn9_hijason_tts2`. `build.py` asli selalu menulis `CONFIG_USE_CUSTOM_WAKE_WORD=n`, dan opsi CLI menang atas `config.json` board — makanya perlu tambalan `[Raihan]` di `build.py`.
 `--%` (stop-parsing) + escape `\"` **wajib** — tanpa itu PowerShell memakan tanda kutip dan JSON rusak (penyebab gagal 22 Nov). Pakai `scripts/build.py` (jalur resmi), bukan menuconfig manual.
 
 ### Config terpasang (terverifikasi di `sdkconfig`)
@@ -137,13 +139,14 @@ python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word wn9_
 | `CONFIG_LANGUAGE_ID_ID` | y |
 | `CONFIG_OLED_SH1106_128X64` | y |
 | `CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI` | y |
-| `CONFIG_SR_WN_WN9_HIJASON_TTS2` | y |
-| `CONFIG_USE_AFE_WAKE_WORD` | y |
+| `CONFIG_USE_CUSTOM_WAKE_WORD` | y (15 Des; sebelumnya `CONFIG_USE_AFE_WAKE_WORD` + `CONFIG_SR_WN_WN9_HIJASON_TTS2`) |
+| `CONFIG_CUSTOM_WAKE_WORD` / `_DISPLAY` / `_THRESHOLD` | `"hi dexter"` / `"Hi Dexter"` / 15 |
+| `CONFIG_SR_MN_EN_MULTINET7_QUANT` | y (model Cina: None) |
 | `CONFIG_SPIRAM` + `CONFIG_SPIRAM_MODE_OCT` | y |
 | `CONFIG_ESPTOOLPY_FLASHSIZE` | 16MB |
 | `CONFIG_SEND_WAKE_WORD_DATA` | **n** (8 Des, lewat `config.json` board) → bunyi "ting", rekaman wake word tidak dikirim |
 
-App 2,46 MB dari partisi 0x3f0000 → sisa 39%.
+App 3,17 MB dari partisi 0x3f0000 → sisa 23% (15 Des, Hi Dexter; build kelima 2,55 MB / 38%).
 
 Opsi yang **belum** diubah, untuk nanti:
 - `WAKE_WORD_DETECTION_IN_LISTENING` (default n) — kalau y, percakapan bisa disela (barge-in).
@@ -154,7 +157,7 @@ Opsi yang **belum** diubah, untuk nanti:
 - Cadangan: esptool-js (espressif.github.io/esptool-js), `merged-binary.bin` @ **0x0**, port CH343. Gagal Connect → tahan BOOT. Ini menimpa seluruh flash.
 - **Rilis publik [`v0.1.0`](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases/tag/v0.1.0) (15 Des):** `dexter-v0.1.0-esp32s3-n16r8.bin` = build kelima (fork `4b43b84`) digabung jadi satu image @ 0x0 (cara bikin: `firmware/README.md` → *Making a release image*; file lokal di `dist/`, di-ignore git). Dites di speaker Raihan: lancar. Flash dari 0x0 **menghapus NVS** → Wi-Fi + Custom OTA URL hilang, perangkat di dashboard relay harus di-delete lalu approve ulang (config perangkat ikut hilang → persona dari `server/relay/persona-dexter.md`, Voice Orus, centang Expose Tools). Kode aktivasi `123456` di OLED = kode tetap relay untuk perangkat belum disetujui. Versi di OLED tetap **2.6.0** (`PROJECT_VER` xiaozhi) — jangan diganti: firmware auto-upgrade kalau server OTA melapor versi lebih baru (`application.cc`), angka lebih kecil bisa memicu firmware resmi menimpa Dexter.
 - Log: `idf.py monitor` (keluar `Ctrl+]`) atau Serial Monitor 115200. `>>` = ucapan dikenali (STT), `<<` = jawaban.
-- Kontrol (sejak 9 Des): wake word **"Hi, Jason"** · **BOOT** klik = mulai/akhiri obrolan (saat masih menyambung = masuk setelan WiFi) · **touch 2** = volume +10, **touch 1** = volume −10, tahan = jalan terus · volume juga lewat suara ("turunin ke 50"). Jangan sentuh touch saat speaker baru dapat listrik (TTP223 kalibrasi).
+- Kontrol (sejak 9 Des): wake word **"Hi Dexter"** (sejak 15 Des; "Hai Dex" juga nyaut) · **BOOT** klik = mulai/akhiri obrolan (saat masih menyambung = masuk setelan WiFi) · **touch 2** = volume +10, **touch 1** = volume −10, tahan = jalan terus · volume juga lewat suara ("turunin ke 50"). Jangan sentuh touch saat speaker baru dapat listrik (TTP223 kalibrasi).
 
 ### ⚠️ JALAN PULANG
 **Sejak 6 Des speaker diarahkan ke relay lewat kolom *Custom OTA URL*** (firmware tidak diubah). Jalan pulang utama: restart speaker → tekan **BOOT sekali** saat masih "menyambung" → sambung ke AP **`Xiaozhi-XXXX`** → buka **`http://192.168.4.1`** → tab *Advanced* → **kosongkan Custom OTA URL** → Save → restart (kembali ke xiaozhi.me; perangkat masih terdaftar di sana).
@@ -162,6 +165,7 @@ Cadangan terakhir — backup firmware versi xiaozhi.me: **`D:\esp-backup\xiaozhi
 Balik ke firmware sebelum muka Dexter (build kedua, bunyi "ting"; WiFi & Custom OTA URL aman karena cuma partisi app): `python -m esptool --chip esp32s3 -p COM5 write-flash 0x20000 D:\esp-backup\xiaozhi-app-8des-ting.bin`.
 Balik ke muka Dexter sebelum popup volume (build ketiga; touch masih kebalik): sama, file **`D:\esp-backup\xiaozhi-app-8des-muka.bin`** (disalin dari `build/xiaozhi.bin` 9 Des, identik dengan `xiaozhi_flashed.bin`).
 Balik ke popup volume sebelum layar teknis (build keempat, touch sudah benar): sama, file **`D:\esp-backup\xiaozhi-app-9des-volume.bin`**.
+**Sejak 15 Des (Hi Dexter):** partisi `assets` ikut berubah (model MultiNet, tanpa model Hi Jason) → file balik yang cuma partisi app **tidak cukup** lagi. Balik ke kondisi sebelum Hi Dexter (build kelima + WiFi + Custom OTA URL): `python -m esptool --chip esp32s3 -p COM5 -b 921600 write-flash 0x0 D:\esp-backup\full-15des-sebelum-hi-dexter.bin` (16 MB, dibaca 15 Des siang; terbukti dipakai buat rekam shot before). Atau build ulang dengan `--wake-word wn9_hijason_tts2` lalu `idf.py -p COM5 flash`.
 
 ### Koreksi atas catatan lama (1 Des 2026)
 - `wn9_hijason_tts2` **ada** di source — ikut komponen ESP-SR (muncul setelah `set-target`/`reconfigure`), bukan eksklusif builder xiaozhi.me. Terbukti di `scripts/build.py --list-wake-words`. Wake word **tidak hilang** saat build sendiri.
@@ -383,6 +387,14 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - Baca backtrace dari atas ke bawah: baris paling bawah = asal (task LVGL), baris atas = tempat meledak. Fungsi "nyasar" di tengah (lambda `Application::Initialize` dipanggil dari `lv_font_get_glyph_dsc`) = tanda pointer fungsi diambil dari memori rusak, bukan bug di fungsi itu.
 - Callback dari ESP-IDF jalan di task bertumpukan kecil (event WiFi `sys_evt` 4 KB, timer `esp_timer` 3,5 KB) — kerja berat sebaiknya dipindah ke task sendiri (sekarang begitu), meski bukan penyebab boot loop 9 Des.
 - **Touch TTP223 aktif HIGH**, push button biasa aktif LOW. Polaritas salah = jari nempel dibaca "lepas" (volume lari sendiri).
+- **WakeNet vs MultiNet:** WakeNet = model yang dilatih khusus untuk satu kalimat (≈ IC dedicated); MultiNet = pengenal perintah umum yang diprogram pakai teks (≈ MCU general) — fleksibel, tapi skor deteksinya lebih tipis. WakeNet kalimat sendiri = jasa berbayar Espressif (>20 ribu rekaman).
+- **Threshold ≈ ambang komparator:** kalau skor panggilan asli cuma sedikit di atas batas, geser ambang tidak menambah SNR. Ukur dulu salah nyaut saat idle. Bedakan "kebangun sendiri saat idle" (urusan wake word) dari "nyautin obrolan sekitar saat sesi aktif" (urusan relay).
+- **Partisi `assets` berisi model suara.** Ganti wake word = assets berubah → backup/rollback harus seluruh flash, bukan cuma partisi app.
+- `build.py` menggabung setelan: `config.json` board dulu, opsi CLI belakangan dan **menang** (≈ `#define` yang ditimpa header terakhir).
+- SDK Configuration Editor VS Code sempat menulis `CONFIG_IDF_INIT_VERSION="$IDF_INIT_VERSION"`; ditulis ulang otomatis saat build. `sdkconfig.old` = cadangan otomatis editor.
+- **Build gagal tanpa satu file pun dikompilasi** = gagal di tahap configure. Restart VS Code melepas file/proses yang kekunci, tapi log error-nya hilang — ambil error pertama dulu (`Ctrl+F` → `error`), baru restart. Tutup monitor sebelum Build/Flash.
+- **`index.lock` git ≈ mutex:** dibuat saat git menulis index, dihapus saat selesai; proses mati di tengah = mutex nyangkut → semua `add`/`commit` ditolak. Cek tidak ada proses git (`Get-Process git`), baru hapus filenya.
+- `errno=11` (EAGAIN) saat kirim = buffer TCP penuh (≈ FIFO TX UART yang tidak dikuras); `errno=104` = sambungan diputus dari seberang.
 
 ---
 
@@ -412,7 +424,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Boost MT3608 dengan perbaikan modul (resistor tetap); daya 1S2P + BMS 1S + IP2312 + load sharing.
 - Bluetooth ke speaker lain ditunda.
 - **Tujuan server sendiri: kemandirian & info terkini**, bukan salah tangkap; target minimal setara server resmi + tahu harga emas hari ini (patokan Antam 1 gram) — 3 Des 2026, [ADR 0010](../decisions/0010-tujuan-server-sendiri.md).
-- **Nama asisten: Dexter** (1 Des 2026). Wake word tetap "Hi, Jason" sampai ada wake word custom.
+- **Nama asisten: Dexter** (1 Des 2026). Wake word tetap "Hi, Jason" sampai ada wake word custom → **"Hi Dexter" sejak 15 Des.**
 - Protoboard tetap jadi tahap sebelum PCB.
 - LLM sementara **`gemini-3.5-flash-lite` lewat endpoint kompatibel OpenAI** (5 Des; final di langkah 10).
 - **IP mini PC dikunci `192.168.18.79`** lewat DHCP reservation di router (sempat mau dilewati, akhirnya dipasang) — 5 Des 2026.
@@ -427,6 +439,8 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - **Kunci mikir** di relay: setelah user selesai ngomong, bunyi/ucapan baru tidak memotong jawaban yang sedang disiapkan — 8 Des 2026 malam (langkah 10b).
 - **Ingatan Dexter otomatis:** ringkasan tiap sesi ditutup, ditempel ke sesi berikutnya (dipilih dari 3 opsi; Raihan ingin Dexter ingat) — 9 Des 2026 (langkah 10c).
 - **Tombol:** BOOT = mic, touch 1 = volume turun, touch 2 = volume naik (push-to-talk dilepas); popup volume tipis di tepi kanan — 9 Des 2026 (langkah 10c).
+- **Wake word "Hi Dexter"** lewat Custom Wake Word (MultiNet7 EN), threshold 15; permanen lewat `build.py --wake-word custom` — 15 Des 2026.
+- **Spotify (EP 11): opsi A — Spotify Connect langsung di ESP32 (cspot)**; Premium dibeli Raihan nanti (cek dulu paket yang dukung Connect). Kalau mentok: EP 11 jadi wake word + ingatan + suara, Spotify digeser (keputusan Raihan). Catatan Claude: sebelum nyerah masih ada jalur resmi Spotify Soloist (Linux, Agt 2026) di mini PC — 15 Des 2026.
 
 ## 8. Belum diputuskan
 
@@ -434,7 +448,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - 1S2P vs 1S4P; driver final (speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator)
 - LLM final: `gemini-3.5-flash-lite` (500 RPD) vs `gemini-3.8-flash` (20 RPD); mode "thinking". Jeda 8–12 dtk kemungkinan di TTS (tes 8e) — TTS tetap Edge atau ganti
 - Persona Dexter (prompt): nama Dexter + gaya gue/lu sudah (8 Des); larangan mengarang aksi/ingatan + minta ulang kalau kepotong sudah jadi aturan relay (9 Des); sisa: jangan menjanjikan fitur yang belum ada
-- Wake word custom "Dexter" (kerjaan teknis tersendiri)
+- ~~Wake word custom "Dexter"~~ → **"Hi Dexter"** jalan 15 Des (MultiNet, threshold 15). Sisa: rilis v0.2.0 dengan Hi Dexter
 - Tahap 2 server: VPS vs Cloudflare Tunnel
 - Sumber berita untuk plugin (harga emas sudah: ADR 0011)
 - **Google Search grounding**: ditunda 5 Des (tidak bisa lewat endpoint kompatibel OpenAI; Gemini 3 free tier 0, berbayar $14/1.000 setelah 5.000/bulan). **Update 6 Des:** lewat Gemini Live 2.5 native audio gratis 1.500/hari, terbukti di relay & speaker.
@@ -462,9 +476,14 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Pantau: ucapan pendek ditranskrip huruf Thai ("นี่ คือ", "อืม"); kalau sering dibisukan padahal maksudnya jelas, longgarkan.
 - Jeda jawab 2–7 dtk dari akhir ucapan (digarap setelah fitur EP 10 lengkap).
 - Relay nanti: *session resumption* untuk obrolan > 10 menit; persona (jangan mengarang ingatan / menjanjikan fitur yang belum ada); patokan harga Antam yang konsisten (layanan `harga-emas` sebagai tool?).
-- Hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206` (sisa commit lama; `git push` sudah beres — `main` = `origin/main` per 8 Des).
+- ~~Hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206`~~ — sudah tidak ada (dicek 15 Des). 15 Des: `index.lock` nyangkut sejak 12 Des 00.24 di `.git/modules/firmware/xiaozhi-esp32/` → dihapus setelah cek tidak ada proses git.
 - Sapaan & wake word bawaan **server xiaozhi lama** masih Mandarin (lihat langkah 6) — hanya perlu dibereskan kalau server lama dipakai lagi (speaker sekarang lewat relay).
 - `12 updates` di mini PC: jalankan `apt upgrade` di terminal mini PC langsung, bukan lewat SSH hotspot.
+- **Relay di ruangan ramai (15 Des, speaker di WiFi lain 192.168.0.x):** jawaban telat ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit nangkep obrolan sekitar (VAD relay tidak pernah lihat hening). Bersamaan firmware log `EspTcp: Send failed ... errno=11` dan `TCP receive failed ... errno=104` — cek ulang di WiFi rumah.
+- Persona bocor (15 Des): "**Kamu** tertarik coba…" dan "(Sumber: Wikipedia)" ikut diucapkan.
+- Hapus `sdkconfig.sebelum-hi-dexter` & `sdkconfig.hi-dexter-manual` di `firmware/xiaozhi-esp32` (salinan pembanding 15 Des, tidak ikut git).
+- **Spotify opsi A:** cek paket Premium Indonesia (Lite / Standard / Platinum / Student) mana yang dukung Spotify Connect **sebelum bayar**; hitung ruang cspot: flash app sisa ±940 KB, RAM internal minimum ±33 KB.
+- Rilis `v0.2.0` (Hi Dexter): image gabungan + uji di speaker, cara di `firmware/README.md`.
 
 ## 10. Risiko
 
@@ -481,6 +500,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | VAD otomatis Gemini tidak andal (jeda acak 5–43 dtk, uji 8c) | VAD di relay (`RELAY_VAD=on`); ambang & waktu tahan diatur lewat compose |
 | Tool bawaan relay bisa menyetujui perangkat / mengganti persona lewat suara | Hanya di LAN rumah; dashboard pakai password; pantau tab perangkat |
 | Server resmi xiaozhi.me bukan untuk komersial | Fase 2 server sendiri |
+| Wake word MultiNet kurang presisi dibanding WakeNet (skor tipis, "Hai Dex" ikut nyaut) | Threshold 15 + uji idle berisik (0 salah nyaut, 15 Des); balik ke Hi Jason lewat `--wake-word wn9_hijason_tts2` |
 | Jual perangkat nirkabel di Indonesia | Sertifikasi Komdigi sebelum produksi |
 
 ---
@@ -490,7 +510,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Laptop Windows (Git Bash/MINGW64 + PowerShell). Repo **`D:\VScode\Speaker-AI-Esp32`** (pindah 22 Nov dari path berspasi), GitHub **`RaihanAlfarij/speaker-ai-esp32`** (branch main, MIT).
 - Port speaker: **COM5** (CH343).
 - Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Relay: `relay.env` (rahasia) + volume Docker `relay-data` juga hanya di mini PC. Halaman tes: `D:\digital-human`.
-- Backup firmware: `D:\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume), `xiaozhi-app-9des-volume.bin` (build keempat — popup volume, sebelum layar teknis), `xiaozhi-app-9des-layar-teknis.bin` (build kelima yang jalan — layar teknis Dexter).
+- Backup firmware: `D:\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume), `xiaozhi-app-9des-volume.bin` (build keempat — popup volume, sebelum layar teknis), `xiaozhi-app-9des-layar-teknis.bin` (build kelima — layar teknis Dexter, sebelum Hi Dexter), `full-15des-sebelum-hi-dexter.bin` (flash penuh 16 MB, 15 Des — build kelima + WiFi & Custom OTA URL; satu-satunya jalan balik penuh dari Hi Dexter).
 - Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `hardware/schematics/` (wiring.svg) · `firmware/README.md` (panduan build, EN; versi lama `docs/arsip/build-firmware-22nov.md`) · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/` + sampel suara `sampel_suara.py`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
@@ -510,4 +530,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda. Malam: **relay Gemini Live** jalan di mini PC (port 3000) lewat halaman tes; jeda acak 5–43 dtk ditelusuri 4 putaran → VAD Gemini; VAD di relay → **1,7–3,8 dtk**; lanjut putaran E–H2: saring bunyi lewat transkrip, tool jam, tutup sesi diam 120 dtk (batas sambungan Live ±10 mnt) → **speaker asli tersambung ke relay** lewat *Custom OTA URL* (tanpa flash); uji pertama jawaban batal oleh bunyi pendek → syarat 400 ms saat menunggu jawaban → uji kedua mulus |
 | 8 Des | EP 09 tayang (7 Des). Langkah 10 di speaker: suara **Orus** (audisi 16 suara), persona **Dexter gue/lu**, tidur 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus (fix 1007), rekaman wake word dibuang, aturan bisu dipersempit; **build firmware kedua** (`SEND_WAKE_WORD_DATA=n` → bunyi "ting"). Malam: **muka OLED Dexter** (build ketiga: jam gulir, mata dengerin/mikir/ngomong/senyum) + relay kirim emosi muka + kunci mikir |
 | 9 Des | Dini hari (langkah 10c): **ingatan Dexter** (ringkasan otomatis per sesi), aturan percakapan di relay, suara pelan/jauh tertangkap (derau persentil 20); **build keempat**: popup volume tipis di tepi kanan, touch jadi tombol volume (ternyata TTP223 aktif HIGH — sempat terbaca kebalik), BOOT = mic; **volume & lampu lewat suara** (tool MCP perangkat); **layar teknis Dexter** (mata bangun pelan-pelan saat boot, teks santai): siang sempat boot loop (pointer font menggantung), diperbaiki, jalan 13.1x |
-| 15 Des | **Repo dirapihin (checkpoint):** semua README jadi bahasa Inggris (root jadi pintu depan: fitur, wiring, langkah build, dua pilihan otak: server resmi / relay sendiri), README baru di `docs/`, `docs/decisions/`, `docs/sessions/`, `content/`; skematik wiring `hardware/schematics/wiring.svg`; panduan build pindah ke `firmware/README.md`; `pinout.md` disamakan dengan firmware 9 Des; kode Kotlin Artharium dihapus; catatan uji relay dipisah ke `server/relay/TUNING-LOG.md`. Siang: **rilis firmware `v0.1.0`** di GitHub (image siap flash lewat browser, tanpa ESP-IDF; README *Option A prebuilt*), persona Dexter disusun ulang & disimpan di repo, About repo diisi (deskripsi, link IG, 8 topic) |
+| 15 Des | **Repo dirapihin (checkpoint):** semua README jadi bahasa Inggris (root jadi pintu depan: fitur, wiring, langkah build, dua pilihan otak: server resmi / relay sendiri), README baru di `docs/`, `docs/decisions/`, `docs/sessions/`, `content/`; skematik wiring `hardware/schematics/wiring.svg`; panduan build pindah ke `firmware/README.md`; `pinout.md` disamakan dengan firmware 9 Des; kode Kotlin Artharium dihapus; catatan uji relay dipisah ke `server/relay/TUNING-LOG.md`. Siang: **rilis firmware `v0.1.0`** di GitHub (image siap flash lewat browser, tanpa ESP-IDF; README *Option A prebuilt*), persona Dexter disusun ulang & disimpan di repo, About repo diisi (deskripsi, link IG, 8 topic). Sore: **wake word "Hi Dexter"** (Custom Wake Word MultiNet7, threshold 15, ±2 m) — backup flash penuh, build & tes di speaker, shot before/after hook EP 11, permanen lewat `build.py --wake-word custom` (fork `c3961e8`, repo `c8e2538`), README diperbarui |

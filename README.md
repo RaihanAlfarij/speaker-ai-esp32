@@ -12,7 +12,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 
 **Working today (December 2026)**
 
-- On-device wake word **"Hi, Jason"** (ESP-SR WakeNet). You can also press BOOT to talk.
+- On-device wake word **"Hi Dexter"** (a custom phrase on ESP-SR MultiNet; release v0.1.0 still uses "Hi, Jason"). You can also press BOOT to talk.
 - Natural voice conversation in Indonesian and English.
 - **Dexter's face** on a 1.3" OLED: an idle clock, plus listening, thinking, talking and smiling eyes. Boot, Wi-Fi setup and update screens use the same face.
 - Volume control with two touch pads or by voice, with an on-screen volume popup.
@@ -99,18 +99,18 @@ More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md
 
 Prefer the command line? `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.1.0-esp32s3-n16r8.bin`
 
-The prebuilt firmware has an Indonesian UI and the "Hi, Jason" wake word. For English or another wake word, build from source.
+The prebuilt v0.1.0 firmware has an Indonesian UI and the "Hi, Jason" wake word. "Hi Dexter" is already in the source (branch `speaker-ai`) and will be in the next release. For English or another wake word, build from source.
 
 **Option B: build from source.** Use this if you want to change the code or the options. You need **ESP-IDF v6.1.1** (v6.0.1 or newer; 5.x is not supported).
 
 ```bash
 git clone --recurse-submodules https://github.com/RaihanAlfarij/speaker-ai-esp32.git
 cd speaker-ai-esp32/firmware/xiaozhi-esp32
-python scripts/build.py bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
+python scripts/build.py bread-compact-wifi --language id-ID --wake-word custom --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
 idf.py -p <PORT> flash monitor
 ```
 
-When `build.py` asks for a variant, choose `bread-compact-wifi`. Use `--language en-US` for an English UI. The firmware lives in the `firmware/xiaozhi-esp32` submodule (fork `RaihanAlfarij/xiaozhi-esp32`, branch `speaker-ai`). The Windows PowerShell command, backup tips and troubleshooting are in [`firmware/README.md`](firmware/README.md).
+When `build.py` asks for a variant, choose `bread-compact-wifi`. `--wake-word custom` gives the "Hi Dexter" wake word; use `--wake-word wn9_hijason_tts2` for "Hi, Jason". Use `--language en-US` for an English UI. The firmware lives in the `firmware/xiaozhi-esp32` submodule (fork `RaihanAlfarij/xiaozhi-esp32`, branch `speaker-ai`). The Windows PowerShell command, backup tips and troubleshooting are in [`firmware/README.md`](firmware/README.md).
 
 ### 2. Connect to Wi-Fi
 
@@ -125,7 +125,7 @@ On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `
 
 | Action | How |
 |---|---|
-| Start talking | Say "Hi, Jason", or click **BOOT** |
+| Start talking | Say "Hi Dexter" ("Hi, Jason" on v0.1.0), or click **BOOT** |
 | End the conversation | Click **BOOT**, or just say goodbye (self-hosted relay) |
 | Volume | Touch 2 = +10, Touch 1 = −10, hold to repeat. Or ask: "set the volume to 50" |
 | Wi-Fi setup | Press **BOOT** once while the speaker is connecting at startup |

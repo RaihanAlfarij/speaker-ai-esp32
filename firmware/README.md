@@ -12,7 +12,7 @@ The firmware is a fork of [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32
 
 ## What's changed from upstream
 
-All changes are in `main/boards/bread-compact-wifi/`. The upstream core code is untouched, so merging new upstream releases stays simple.
+Almost all changes are in `main/boards/bread-compact-wifi/`. The only change outside it is a small patch in `scripts/build.py` (marked `[Raihan]`) that adds `--wake-word custom`. The rest of the upstream code is untouched, so merging new upstream releases stays simple.
 
 | File | Change |
 |---|---|
@@ -20,7 +20,8 @@ All changes are in `main/boards/bread-compact-wifi/`. The upstream core code is 
 | `font_jam_dexter.c`, `font_ikon_dexter.c` (new) | Clock font (Inter, 20×24) and icons |
 | `compact_wifi_board.cc` | Uses `DexterDisplay`. The volume buttons step ±10 per press and auto-repeat when held |
 | `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `TOUCH_ACTIVE_HIGH true` |
-| `config.json` | `CONFIG_SEND_WAKE_WORD_DATA=n`: plays a "ting" when ready to listen and doesn't upload the wake-word audio |
+| `config.json` | `CONFIG_SEND_WAKE_WORD_DATA=n`: plays a "ting" when ready to listen and doesn't upload the wake-word audio. Custom wake word "Hi Dexter": `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, threshold 15, English MultiNet7 model (`CONFIG_SR_MN_EN_MULTINET7_QUANT`) |
+| `scripts/build.py` | New `--wake-word custom` value. It turns on the MultiNet custom wake word and takes the phrase from `config.json`. Upstream `build.py` always forces the custom wake word off |
 
 The thinking and smiling faces react to `llm` emotion messages from the server. The self-hosted relay sends these on purpose (see [`../server/relay/`](../server/relay/README.md)).
 
@@ -38,6 +39,8 @@ The image covers the whole flash from `0x0`, so it **erases saved Wi-Fi settings
 | Release | Firmware commit | Base | UI / wake word |
 |---|---|---|---|
 | v0.1.0 | `4b43b84` (branch `speaker-ai`) | xiaozhi-esp32 v2.6.0 | Indonesian / "Hi, Jason" |
+
+Since `c3961e8` the `speaker-ai` branch uses the custom wake word "Hi Dexter". It isn't in a release yet.
 
 ### Making a release image
 
@@ -74,21 +77,22 @@ cd firmware/xiaozhi-esp32
 **Linux / macOS / Git Bash**
 
 ```bash
-python scripts/build.py bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
+python scripts/build.py bread-compact-wifi --language id-ID --wake-word custom --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
 ```
 
 **Windows PowerShell.** The `--%` and the escaped quotes are required. Without them PowerShell eats the quotes and the JSON breaks.
 
 ```powershell
-python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
+python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word custom --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
 ```
 
 - When asked for a variant, choose **`bread-compact-wifi`**. The OLED type comes from `display_model`, not from the variant name.
+- `--wake-word custom` gives the "Hi Dexter" wake word. The phrase is `CONFIG_CUSTOM_WAKE_WORD` in `main/boards/bread-compact-wifi/config.json` (lowercase English, no digits or punctuation). `CONFIG_CUSTOM_WAKE_WORD_THRESHOLD` sets the sensitivity: lower reaches further but may wake on its own. For "Hi, Jason", use `--wake-word wn9_hijason_tts2`.
 - `--language en-US` gives an English UI. `python scripts/build.py --list-languages` shows all locales.
 - To list wake words, run `idf.py set-target esp32s3` and `idf.py reconfigure` once, then `python scripts/build.py --list-wake-words`.
 - After the first build, `idf.py build` (or `flash`) rebuilds only the files that changed. Rerun `build.py` only when you change these options.
 
-Resulting key options in `sdkconfig`: `CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI`, `CONFIG_OLED_SH1106_128X64`, `CONFIG_LANGUAGE_ID_ID`, `CONFIG_USE_AFE_WAKE_WORD`, `CONFIG_SR_WN_WN9_HIJASON_TTS2`, octal PSRAM, 16 MB flash.
+Resulting key options in `sdkconfig`: `CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI`, `CONFIG_OLED_SH1106_128X64`, `CONFIG_LANGUAGE_ID_ID`, `CONFIG_USE_CUSTOM_WAKE_WORD`, `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, `CONFIG_SR_MN_EN_MULTINET7_QUANT`, octal PSRAM, 16 MB flash.
 
 ## Flash
 
@@ -106,6 +110,7 @@ idf.py -p <PORT> flash monitor
 
 - `<PORT>` is e.g. `COM5` on Windows or `/dev/ttyACM0` on Linux.
 - `idf.py flash` writes per partition. Wi-Fi credentials and the custom OTA URL (stored in NVS) are kept.
+- The speech models live in the `assets` partition. Switching between "Hi, Jason" and "Hi Dexter" rewrites it, so flashing only the app partition is not enough.
 - If it fails to connect, hold **BOOT** while flashing starts.
 - Exit the monitor with `Ctrl+]`. In the log, `>>` is what the speaker heard and `<<` is the reply.
 - To restore the backup: `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 backup-full.bin`. This overwrites the whole flash, Wi-Fi settings included.
@@ -123,7 +128,7 @@ To get back to the setup page later, restart the speaker and press **BOOT** once
 
 | Input | Action |
 |---|---|
-| "Hi, Jason" | Wake word |
+| "Hi Dexter" | Wake word ("Hi, Jason" on v0.1.0) |
 | BOOT (GPIO 0), click | Start / stop a conversation. While connecting at boot: open Wi-Fi setup |
 | Touch 2 (GPIO 40) | Volume +10, hold to repeat |
 | Touch 1 (GPIO 47) | Volume −10, hold to repeat |
@@ -152,4 +157,4 @@ If `upstream` isn't set yet: `git remote add upstream https://github.com/78/xiao
 | JSON error from `build.py` in PowerShell | Missing `--%` or unescaped quotes |
 | `Connect` fails when flashing | Hold BOOT during connect |
 | Odd build errors after changing options | `idf.py fullclean`, then build again |
-| Wake word only works up close | Expected with a single INMP441: about 2–3 m in a quiet room |
+| Wake word only works up close | Expected with a single INMP441. "Hi Dexter" at threshold 15 reaches about 2 m in a quiet room. Lower `CONFIG_CUSTOM_WAKE_WORD_THRESHOLD` for more range, raise it if the speaker wakes up on its own |

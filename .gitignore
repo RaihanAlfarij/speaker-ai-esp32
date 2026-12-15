@@ -43,3 +43,7 @@ content/_analisis-claude/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Claude Code (lokal) ---
+.claude/settings.local.json
+.claude/worktrees/

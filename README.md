@@ -1,34 +1,150 @@
-# Speaker AI ESP32
+# Speaker AI ESP32: meet Dexter
 
-Speaker pintar portable berbasis **ESP32-S3-N16R8** yang bisa diajak ngobrol (AI, Bahasa Indonesia & Inggris), memutar musik, dan mengontrol perangkat smart home. Hardware dirakit dari nol; firmware berbasis [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) (MIT) yang dimodifikasi; otak AI di server sendiri ([xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server)).
+A DIY, portable AI voice assistant built on the **ESP32-S3-N16R8**. You can talk to it in Indonesian or English, ask it anything, and use it to switch simple smart-home devices on and off. The hardware is hand-wired from off-the-shelf modules. The firmware is a fork of [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32). For the AI "brain", you can use either the official xiaozhi cloud or your own self-hosted server.
 
-📌 **Mulai dari [`CLAUDE.md`](CLAUDE.md) dan [`docs/catatan/`](docs/catatan/)** — status & progres terkini.
-📄 Spesifikasi: [`docs/PRD.md`](docs/PRD.md)
+The build is documented in public as the Instagram series **"Asisten Pintar"** ([@raihan.alfarij](https://www.instagram.com/raihan.alfarij/)).
+
+<p align="center">
+  <img src="hardware/photos/breadboard-dexter.jpg" width="600" alt="Dexter on the breadboard: ESP32-S3 devkit, OLED face, microphone, amplifier and speaker">
+</p>
+
+## Features
+
+**Working today (December 2026)**
+
+- On-device wake word **"Hi, Jason"** (ESP-SR WakeNet). You can also press BOOT to talk.
+- Natural voice conversation in Indonesian and English.
+- **Dexter's face** on a 1.3" OLED: an idle clock, plus listening, thinking, talking and smiling eyes. Boot, Wi-Fi setup and update screens use the same face.
+- Volume control with two touch pads or by voice, with an on-screen volume popup.
+- Voice control of a demo lamp over MCP (the Model Context Protocol, which lets the AI call device functions).
+- With the self-hosted server: real-time Gemini Live voice, Google Search for live information (e.g. today's gold price), a custom persona and voice, and memory of past conversations.
+
+**Planned**
+
+- WS2812 LED ring as a status light.
+- Battery power (1S2P 18650) and a 3D-printed enclosure.
+- Music, MQTT and Home Assistant integrations.
+- Bluetooth output to other speakers. This is postponed because the ESP32-S3 has no Bluetooth Classic.
 
 ## Status
 
-| Fase | Status |
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Parts, repository, product spec | ✅ Done (17 Nov 2026) |
+| 1 | Breadboard + stock xiaozhi firmware | ✅ Done (19 Nov 2026) |
+| 2 | Self-built firmware + self-hosted AI server | 🟡 Firmware ✅ (1 Dec). Gemini Live relay running since 6 Dec, now tuning |
+| 3 | Firmware mods: OLED face, touch, LED ring | 🟡 OLED face ✅, touch volume ✅, LED ring pending |
+| 4 | Music & IoT plugins | ⚪ Not started |
+| 5 | Battery power + enclosure | ⚪ Not started |
+| 6 | v1.0 release | ⚪ Not started |
+
+Day-to-day progress is logged in [`docs/devlog.md`](docs/devlog.md) (in Indonesian).
+
+## How it works
+
+```
+┌────────── Speaker (ESP32-S3) ──────────┐          ┌──────── Brain: pick one ─────────┐
+│ INMP441 mic ─► wake word (on device)   │          │ A. Official xiaozhi cloud        │
+│ MAX98357A amp ─► 4 Ω speaker           │ ◄─WiFi─► │    (default, nothing to host)    │
+│ SH1106 OLED face · touch volume · lamp │          │ B. Self-hosted relay ─► Gemini   │
+└────────────────────────────────────────┘          │    Live + Google Search + memory │
+                                                    └──────────────────────────────────┘
+```
+
+**The firmware is the same for both brains.** The speaker reads a server address (the "OTA URL") from its Wi-Fi setup page. Leave it empty to use the official cloud, or point it at your own server.
+
+## Hardware
+
+| Part | Notes |
 |---|---|
-| 0 — Persiapan (komponen, repo, PRD) | ✅ selesai (17 Nov 2026) |
-| 1 — Breadboard + firmware siap pakai | ✅ selesai (18–19 Nov 2026) |
-| 2 — Server AI sendiri + build firmware sendiri | 🟡 berjalan — build firmware sendiri ✅ (1 Des), server 4 dari 11 langkah (per 3 Des) |
-| 3 — Modifikasi firmware (LED, touch, OLED) | ⚪ belum |
-| 4 — Plugin musik & IoT | ⚪ belum |
-| 5 — Daya portable + casing | ⚪ belum |
-| 6 — Rilis v1.0 | ⚪ belum |
+| ESP32-S3-N16R8 devkit | 16 MB flash, 8 MB octal PSRAM. Pin layout of the ESP32-S3-DevKitC-1 |
+| INMP441 | I2S MEMS microphone |
+| MAX98357A | I2S class-D amplifier, 3.2 W into 4 Ω at 5 V |
+| Speaker | 4 Ω, 5–10 W |
+| SH1106 OLED | 1.3", 128×64, I2C |
+| TTP223 × 2 | Capacitive touch pads (volume) |
+| LED + 470 Ω | IoT demo lamp |
+| 5 V supply | External; see the note below |
 
-Log progres: [`docs/devlog.md`](docs/devlog.md)
+Full bill of materials, including the planned battery parts: [`docs/hardware/bom.md`](docs/hardware/bom.md).
 
-## Struktur repo
+![Breadboard wiring](hardware/schematics/wiring.svg)
+
+| Module | Module pin | ESP32-S3 GPIO | Power |
+|---|---|---|---|
+| INMP441 | WS / SCK / SD | 4 / 5 / 6 | 3V3 (L/R → GND) |
+| MAX98357A | DIN / BCLK / LRC | 7 / 15 / 16 | 5V (GAIN, SD unconnected) |
+| SH1106 OLED | SDA / SCL | 41 / 42 | 3V3 |
+| TTP223 #1 (volume −) | I/O | 47 | 3V3 |
+| TTP223 #2 (volume +) | I/O | 40 | 3V3 |
+| Demo lamp | via 470 Ω to LED | 18 | — |
+| BOOT button | onboard | 0 | — |
+
+> **5 V note:** on the clone devkit used here, the 5V pin is not powered from USB. A separate 5 V supply feeds the devkit's 5V pin and the amplifier. Never connect that supply to your computer's USB 5 V.
+
+More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md) · power design [`docs/hardware/power.md`](docs/hardware/power.md).
+
+## Getting started
+
+### 1. Get the code
+
+```bash
+git clone --recurse-submodules https://github.com/RaihanAlfarij/speaker-ai-esp32.git
+```
+
+The firmware lives in the `firmware/xiaozhi-esp32` submodule (fork `RaihanAlfarij/xiaozhi-esp32`, branch `speaker-ai`).
+
+### 2. Build and flash the firmware
+
+You need **ESP-IDF v6.1.1** (v6.0.1 or newer; 5.x is not supported). From an ESP-IDF terminal:
+
+```bash
+cd firmware/xiaozhi-esp32
+python scripts/build.py bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
+idf.py -p <PORT> flash monitor
+```
+
+When `build.py` asks for a variant, choose `bread-compact-wifi`. Use `--language en-US` for an English UI. The Windows PowerShell version of this command, backup tips and troubleshooting are in [`firmware/README.md`](firmware/README.md).
+
+### 3. Connect to Wi-Fi
+
+On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `http://192.168.4.1`, and pick your Wi-Fi network. To reopen this page later, press **BOOT** once while the speaker is still connecting at startup.
+
+### 4. Choose a brain
+
+- **A. Official xiaozhi cloud (quick start).** Leave *Custom OTA URL* empty. The speaker shows and speaks a 6-digit activation code. Add the device with that code in the console at [xiaozhi.me](https://xiaozhi.me). You get Dexter's face, the Indonesian UI, the wake word and the volume controls. The persona and voice are set in the xiaozhi console.
+- **B. Your own server (full Dexter).** Run the Gemini Live relay with Docker on a PC at home, then set *Custom OTA URL* (Advanced tab of the Wi-Fi page) to `http://<server-ip>:3000/xiaozhi/ota/`. You'll need your own Gemini API key. See [`server/README.md`](server/README.md).
+
+### Controls
+
+| Action | How |
+|---|---|
+| Start talking | Say "Hi, Jason", or click **BOOT** |
+| End the conversation | Click **BOOT**, or just say goodbye (self-hosted relay) |
+| Volume | Touch 2 = +10, Touch 1 = −10, hold to repeat. Or ask: "set the volume to 50" |
+| Wi-Fi setup | Press **BOOT** once while the speaker is connecting at startup |
+
+## Repository layout
 
 ```
-docs/        catatan status (catatan/), PRD, hardware (pinout, BOM, power), keputusan (ADR), devlog, arsip
-hardware/    skema & desain casing
-firmware/    fork xiaozhi-esp32 (git submodule)
-server/      konfigurasi xiaozhi-esp32-server + plugin buatan sendiri
-content/     rencana konten (plan.md) + arsip; media besar di-ignore git
+firmware/        xiaozhi-esp32 fork (git submodule) + build guide
+hardware/        wiring schematic, photos, enclosure (planned)
+server/          self-hosted brain: Gemini Live relay, xiaozhi-esp32-server config, gold-price service
+docs/            status notes, product spec, hardware design, decision records, devlog
+content/         planning for the "Asisten Pintar" video series (raw media is git-ignored)
+.claude/skills/  Claude Code skill used to edit the series' videos
+CLAUDE.md        working notes for Claude Code (AI assistant)
 ```
 
-## Lisensi
+Each folder has its own README. Internal notes, decision records and the devlog are written in **Indonesian**. READMEs are in English.
 
-MIT — lihat [`LICENSE`](LICENSE). Firmware turunan xiaozhi-esp32 tetap mengikuti lisensi MIT proyek aslinya.
+## Credits
+
+- [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32): firmware base (MIT)
+- [xinnan-tech/xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server): open-source xiaozhi server (MIT)
+- [5ch4um1/xiaozhi-server-nodejs](https://github.com/5ch4um1/xiaozhi-server-nodejs): the "Xiaozhi Universal Relay" that the Gemini Live relay is based on (MIT)
+- Espressif [ESP-IDF](https://github.com/espressif/esp-idf) and [ESP-SR](https://github.com/espressif/esp-sr)
+
+## License
+
+MIT. See [`LICENSE`](LICENSE). Code derived from the projects above keeps their original MIT licenses.

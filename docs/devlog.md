@@ -4,6 +4,22 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-15 — Repo dirapihin (checkpoint): README bahasa Inggris, skematik wiring
+
+- **Cek firmware:** xiaozhi-esp32 resmi (`78/xiaozhi-esp32`) masih **v2.6.0** (rilis 13 Nov; `PROJECT_VER` di main juga 2.6.0) = sama dengan fork.
+- **Skematik wiring** kondisi breadboard (tanpa ring WS2812 & rangkaian baterai; lampu demo GPIO18 → R 470 Ω → LED): `hardware/schematics/wiring.svg` + `wiring.png`, digambar `gen_wiring.py` (bahasa Inggris). Posisi pin ikut ESP32-S3-DevKitC-1.
+- **Audit repo** (GitHub + laptop): submodule nunjuk `4b43b84` = ujung branch `speaker-ai` (semua perubahan Dexter sudah di-push); default OTA fork tetap server resmi → orang lain bisa ikut tanpa server sendiri.
+- **Keputusan Raihan:** repo dibuat rapi & profesional; semua README bahasa Inggris; satu firmware dengan dua pilihan otak (A. server resmi xiaozhi, B. relay sendiri); kode Kotlin Artharium dibuang.
+- **Dipindah/rename:** wiring → `hardware/schematics/`; foto → `hardware/photos/breadboard-dexter.jpg`; brief → `docs/sessions/brief-plugin-harga-emas.md` & `brief-artharium-lapor-harga.md`; `docs/build-firmware.md` → `docs/arsip/build-firmware-22nov.md` (diganti `firmware/README.md`).
+- **Dihapus:** `docs/sessions/HargaEmas.kt`, `BacaWebView.kt`; folder kosong `content/fase`, `content/vlog`, `.claude/worktrees`; `.gitkeep` di `hardware/photos` & `hardware/schematics`.
+- **README ditulis ulang (EN):** root (pintu depan: fitur, status, wiring, tabel pin, clone → build → flash → Wi-Fi → pilih otak), `firmware/` (perubahan fork, build bash & PowerShell, flash, backup, kontrol, troubleshooting), `server/`, `server/relay/` (catatan uji asli dipindah utuh ke `server/relay/TUNING-LOG.md`), `server/harga-emas/`, `hardware/`, `docs/arsip/`, `content/arsip/`. **README baru (EN):** `docs/`, `docs/decisions/` (indeks ADR), `docs/sessions/` (peta nama lama → baru), `content/`.
+- **Update:** `docs/hardware/pinout.md` (touch 1 = vol − aktif HIGH, GPIO 39 kosong, `display_model`, lampu 470 Ω, WS2812 belum terpasang); link di `CLAUDE.md`, `PRD.md`, `teknis.md` (+ baris kronologi 15 Des, disalin ke Project claude.ai); `.gitignore` (+ `.claude/settings.local.json`, `.claude/worktrees/`). Cek link relatif 16 file: 0 rusak.
+- **Belum:** panduan build `firmware/README.md` belum dicoba orang lain dari nol; ADR 0011 & devlog lama masih menyebut nama brief lama (sengaja, ADR tidak diedit). Commit + tag checkpoint dikerjakan Raihan.
+
+**File baru:** `docs/README.md`, `docs/decisions/README.md`, `docs/sessions/README.md`, `content/README.md`, `server/relay/TUNING-LOG.md`, `hardware/schematics/wiring.svg`, `wiring.png`, `gen_wiring.py`, `hardware/photos/breadboard-dexter.jpg`. **File diubah:** `README.md`, `firmware/README.md`, `server/README.md`, `server/relay/README.md`, `server/harga-emas/README.md`, `hardware/README.md`, `docs/arsip/README.md`, `content/arsip/README.md`, `docs/hardware/pinout.md`, `CLAUDE.md`, `docs/PRD.md`, `docs/catatan/teknis.md`, `.gitignore`, devlog ini. Belum di-commit.
+
+---
+
 ## 2026-12-15 — EP 10 tayang, Insight ±19 jam dicatat
 
 - **EP 10 tayang 14 Des** di IG (jam ±16.00 dibaca dari grafik Insight, bukan catatan Raihan).

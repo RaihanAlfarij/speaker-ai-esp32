@@ -71,6 +71,8 @@ ESP32-S3-N16R8 devkit · INMP441 (mic I2S) · MAX98357A (amp I2S 3,2 W/4 Ω) · 
 
 ### Pinout (ikut board `bread-compact-wifi` xiaozhi)
 
+Diagram wiring: `hardware/schematics/wiring.svg` (15 Des; tanpa ring LED & rangkaian baterai). Tabel lengkap: `docs/hardware/pinout.md`.
+
 | Fungsi | GPIO |
 |---|---|
 | Mic INMP441 WS / SCK / SD | 4 / 5 / 6 |
@@ -79,7 +81,7 @@ ESP32-S3-N16R8 devkit · INMP441 (mic I2S) · MAX98357A (amp I2S 3,2 W/4 Ω) · 
 | Touch 1 (vol −) / Touch 2 (vol +) — TTP223, **aktif HIGH** | 47 / 40 (sejak 9 Des; dulu touch 1 = push-to-talk, vol − di GPIO 39 tanpa kabel) |
 | Tombol BOOT (mic: klik = mulai/akhiri obrolan) | 0 |
 | WS2812 data | 21 (modifikasi) |
-| Lampu demo IoT | 18 |
+| Lampu demo IoT (R 470 Ω → LED → GND) | 18 |
 
 ### Daya (rencana)
 1S2P 18650 → BMS 1S → IP2312 (RICHG 68k, charge ~2 A) → load sharing (Schottky + P-MOSFET) → MT3608 boost 5,0–5,1 V (**resistor tetap 75k/10k**, induktor Isat ≥ 3 A, kapasitor bulk) → amp + devkit. Detail: `docs/hardware/power.md`.
@@ -255,7 +257,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - Plugin **`server/plugins/get_gold_price.py`** (di-mount ke `plugins_func/functions/`): memanggil `http://harga-emas:8090/harga`, mengirim kalimat siap ucap lewat `Action.RESPONSE` (tanpa LLM kedua; angka tidak bisa dikarang; dibaca "dua juta lima ratus…").
 - Perbaikan atas Artharium: berat "1,000 gr" terbaca 1000 g (bukan 1 g); baris tabel dicocokkan dengan spasi apa pun (tab/baris baru).
 - **Tes 8e ✅ (5 Des, halaman tes):** "Harga emas Antam satu gram hari ini berapa?" → `get_gold_price {'gram': 1, 'merek': 'antam'}` dalam ±1 dtk → jawaban cadangan Galeri24 (Rp2.579.000) lewat `Action.RESPONSE`, tanpa LLM kedua.
-- Menunggu: Artharium `POST /lapor` (brief `docs/sessions/Brief Artharium - lapor harga ke server Speaker AI.md`).
+- Menunggu: Artharium `POST /lapor` (brief `docs/sessions/brief-artharium-lapor-harga.md`).
 
 **Langkah 8b — uji Gemini Live (6 Des; arah baru)**
 - Pemicu: komentar penonton EP 08 — Silent Project (Gemini + `google_search` "1 baris"; Gemini Live langsung di ESP32) dan itsobliv.ian (SearXNG lokal). Raihan ingin **kemandirian server**, jadi laporan HP Artharium **ditunda**.
@@ -488,7 +490,7 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 - Port speaker: **COM5** (CH343).
 - Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Relay: `relay.env` (rahasia) + volume Docker `relay-data` juga hanya di mini PC. Halaman tes: `D:\digital-human`.
 - Backup firmware: `D:\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume), `xiaozhi-app-9des-volume.bin` (build keempat — popup volume, sebelum layar teknis), `xiaozhi-app-9des-layar-teknis.bin` (build kelima yang jalan — layar teknis Dexter).
-- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `docs/build-firmware.md` · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/` + sampel suara `sampel_suara.py`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
+- Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `hardware/schematics/` (wiring.svg) · `firmware/README.md` (panduan build, EN; versi lama `docs/arsip/build-firmware-22nov.md`) · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/` + sampel suara `sampel_suara.py`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
 
@@ -507,3 +509,4 @@ Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan s
 | 6 Des | EP 08 tayang (IG + TikTok). Saran penonton → tes **Gemini Live**: suara pertama 1,9–2,6 dtk (dulu ±10), Google Search gratis jalan, Rp2.540.000 = situs Logam Mulia; suara Achird; laporan HP Artharium ditunda. Malam: **relay Gemini Live** jalan di mini PC (port 3000) lewat halaman tes; jeda acak 5–43 dtk ditelusuri 4 putaran → VAD Gemini; VAD di relay → **1,7–3,8 dtk**; lanjut putaran E–H2: saring bunyi lewat transkrip, tool jam, tutup sesi diam 120 dtk (batas sambungan Live ±10 mnt) → **speaker asli tersambung ke relay** lewat *Custom OTA URL* (tanpa flash); uji pertama jawaban batal oleh bunyi pendek → syarat 400 ms saat menunggu jawaban → uji kedua mulus |
 | 8 Des | EP 09 tayang (7 Des). Langkah 10 di speaker: suara **Orus** (audisi 16 suara), persona **Dexter gue/lu**, tidur 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus (fix 1007), rekaman wake word dibuang, aturan bisu dipersempit; **build firmware kedua** (`SEND_WAKE_WORD_DATA=n` → bunyi "ting"). Malam: **muka OLED Dexter** (build ketiga: jam gulir, mata dengerin/mikir/ngomong/senyum) + relay kirim emosi muka + kunci mikir |
 | 9 Des | Dini hari (langkah 10c): **ingatan Dexter** (ringkasan otomatis per sesi), aturan percakapan di relay, suara pelan/jauh tertangkap (derau persentil 20); **build keempat**: popup volume tipis di tepi kanan, touch jadi tombol volume (ternyata TTP223 aktif HIGH — sempat terbaca kebalik), BOOT = mic; **volume & lampu lewat suara** (tool MCP perangkat); **layar teknis Dexter** (mata bangun pelan-pelan saat boot, teks santai): siang sempat boot loop (pointer font menggantung), diperbaiki, jalan 13.1x |
+| 15 Des | **Repo dirapihin (checkpoint):** semua README jadi bahasa Inggris (root jadi pintu depan: fitur, wiring, langkah build, dua pilihan otak: server resmi / relay sendiri), README baru di `docs/`, `docs/decisions/`, `docs/sessions/`, `content/`; skematik wiring `hardware/schematics/wiring.svg`; panduan build pindah ke `firmware/README.md`; `pinout.md` disamakan dengan firmware 9 Des; kode Kotlin Artharium dihapus; catatan uji relay dipisah ke `server/relay/TUNING-LOG.md` |

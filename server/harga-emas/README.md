@@ -1,29 +1,44 @@
-# harga-emas — layanan harga emas pribadi Speaker AI
+# harga-emas: gold-price service
 
-Container kecil di mini PC yang membaca harga emas batangan, menyimpannya di SQLite, dan
-menyediakannya lewat HTTP untuk plugin `get_gold_price` (xiaozhi-esp32-server).
+A small container on the home server that reads Indonesian gold-bar prices, stores them in SQLite, and serves them over HTTP. The legacy server's `get_gold_price` plugin reads from it. *Harga emas* is Indonesian for "gold price".
 
-| Sumber | Cara baca | Peran |
+Since 6 Dec 2026 the main voice path (the [Gemini Live relay](../relay/README.md)) gets live prices through Google Search instead. This service keeps running as a price history and as a backup source.
+
+## Sources
+
+| Source | How it's read | Role |
 |---|---|---|
-| `logammulia.com/harga-emas` + `/simulasi` | **Dilaporkan HP** (Artharium, `POST /lapor`). Situs menolak server (Akamai 403, uji 5 Des 2026); pembaca Chromium di server tetap ada untuk tes manual | **Utama** Antam (kolom Harga Dasar + buyback/gram) |
-| `galeri24.co.id/harga-emas` | HTML biasa | **Cadangan** Antam ("harga Antam di Galeri24") + merek Galeri24 & UBS |
+| `logammulia.com/harga-emas` + `/simulasi` (Antam's official site) | **Reported by a phone** (the Artharium app, `POST /lapor`). The site blocks servers (Akamai 403, tested 5 Dec 2026). A server-side Chromium reader is kept for manual tests | **Primary** for Antam (base price + buyback per gram) |
+| `galeri24.co.id/harga-emas` | Plain HTML | **Backup** for Antam ("Antam price at Galeri24") + the Galeri24 and UBS brands |
 
-Aturan sumber (warisan Artharium): identitas jujur (`SpeakerAI/<versi>`), tidak menembus blokir,
-jeda minimal 10 menit per situs (tombol manual 60 dtk). Kalau situs menolak, berhenti dan pakai cadangan.
+Source rules (inherited from Artharium): an honest User-Agent (`SpeakerAI/<version>`), never bypass a block, and at least 10 minutes between reads per site (manual button: 60 s). A site that refuses (e.g. Akamai 403) is not retried automatically for 12 hours. The manual button still works.
 
-Situs yang menolak (mis. Akamai 403) tidak dicoba ulang otomatis selama 12 jam; tombol manual tetap bisa.
+**Schedule (WIB, UTC+7):** 06–10 every 10 min until today's price is found. 10–18 every 30 min if still missing, or every 2 h once found (to catch midday changes). Quiet at night. The scheduler starts after the first successful read.
 
-Jadwal: 06–10 WIB tiap 10 mnt sampai dapat harga hari ini; 10–18 WIB tiap 30 mnt bila belum dapat,
-tiap 2 jam bila sudah (perubahan siang); malam diam. Penjadwal baru aktif setelah pembacaan pertama.
+## API
 
-Alamat: dari laptop lewat hotspot `http://10.42.0.1:8090/`, dari HP di WiFi rumah `http://<IP LAN mini PC>:8090/`.
-- `GET /` halaman · `GET /harga?merek=antam&gram=1` jawaban siap ucap (plugin) · `GET /status`
-- `GET /harga/semua[?sumber=&merek=&sejak=YYYY-MM-DD]` data lengkap untuk Artharium (versi_api 1)
-- `POST /lapor` laporan harga Logam Mulia dari HP, header `Authorization: Bearer <LAPOR_TOKEN>`
-- `GET /ambil?sumber=logammulia|galeri24&paksa=1` baca manual
+Base URL: `http://<server-ip>:8090/`
 
-Token: `~/xiaozhi-server/harga-emas.env` di mini PC (`LAPOR_TOKEN=...`), tidak pernah masuk repo/chat.
-Format laporan & kontrak data: `docs/sessions/Brief Artharium - lapor harga ke server Speaker AI.md`.
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | Status page |
+| `GET /harga?merek=antam&gram=1` | Ready-to-speak answer (used by the plugin) |
+| `GET /harga/semua[?sumber=&merek=&sejak=YYYY-MM-DD]` | Full data for Artharium (`versi_api` 1) |
+| `POST /lapor` | Logam Mulia price report from the phone. Header `Authorization: Bearer <LAPOR_TOKEN>` |
+| `GET /ambil?sumber=logammulia\|galeri24&paksa=1` | Manual read |
+| `GET /status` | Service status |
 
-Tes tanpa jaringan: `python3 -m unittest -v tes.tes_dasar` (dari folder ini).
-Rujukan cara kerja: `docs/sessions/` (brief + `HargaEmas.kt`, `BacaWebView.kt` dari Artharium).
+The token lives only on the server in `~/xiaozhi-server/harga-emas.env` (`LAPOR_TOKEN=...`). It never goes into the repo. Without that file the service still runs, but `/lapor` is disabled.
+
+Report format and data contract: [`docs/sessions/brief-artharium-lapor-harga.md`](../../docs/sessions/brief-artharium-lapor-harga.md) (Indonesian). Decision record: [ADR 0011](../../docs/decisions/0011-sumber-harga-emas-hp-lapor.md).
+
+## Layout
+
+```
+hargaemas/      app.py (HTTP), layanan.py (scheduler), db.py, model.py, teks.py (spoken text),
+                sumber_antam.py, sumber_galeri24.py (source readers)
+tes/            offline unit tests
+Dockerfile      Python + Playwright (Chromium)
+```
+
+Offline tests: `python3 -m unittest -v tes.tes_dasar` (run from this folder).

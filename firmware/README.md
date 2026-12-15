@@ -1,28 +1,132 @@
 # Firmware
 
-Firmware berbasis [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) (MIT) yang dimodifikasi.
+The firmware is a fork of [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) (MIT), included here as a git submodule:
 
-## Setup (sekali saja)
-1. Fork `78/xiaozhi-esp32` ke akun GitHub kamu.
-2. Dari root repo ini (folder ini masih berisi README saja):
-   ```bash
-   git submodule add https://github.com/<akun-kamu>/xiaozhi-esp32.git firmware/xiaozhi-esp32
-   cd firmware/xiaozhi-esp32
-   git remote add upstream https://github.com/78/xiaozhi-esp32.git
-   ```
-3. Buat branch kerja, mis. `speaker-ai`, untuk semua modifikasi.
+| | |
+|---|---|
+| Submodule path | `firmware/xiaozhi-esp32` |
+| Fork | [RaihanAlfarij/xiaozhi-esp32](https://github.com/RaihanAlfarij/xiaozhi-esp32) |
+| Working branch | `speaker-ai` |
+| Upstream base | xiaozhi-esp32 **v2.6.0** |
+| Board profile | `bread-compact-wifi` (ESP32-S3) |
 
-## Build (ESP-IDF ≥ 5.4)
+## What's changed from upstream
+
+All changes are in `main/boards/bread-compact-wifi/`. The upstream core code is untouched, so merging new upstream releases stays simple.
+
+| File | Change |
+|---|---|
+| `dexter_display.h/.cc` (new) | `DexterDisplay`, a subclass of `OledDisplay`. It draws Dexter's full-screen face: an idle clock with scrolling digits (dimmed, shifted 2 px a minute against burn-in), eyes for listening, thinking and talking, and a smile. The boot, Wi-Fi setup, activation and update screens use Dexter's eyes plus one line of text. Volume changes show a popup on the right edge |
+| `font_jam_dexter.c`, `font_ikon_dexter.c` (new) | Clock font (Inter, 20×24) and icons |
+| `compact_wifi_board.cc` | Uses `DexterDisplay`. The volume buttons step ±10 per press and auto-repeat when held |
+| `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `TOUCH_ACTIVE_HIGH true` |
+| `config.json` | `CONFIG_SEND_WAKE_WORD_DATA=n`: plays a "ting" when ready to listen and doesn't upload the wake-word audio |
+
+The thinking and smiling faces react to `llm` emotion messages from the server. The self-hosted relay sends these on purpose (see [`../server/relay/`](../server/relay/README.md)).
+
+Wiring: [`../hardware/schematics/wiring.svg`](../hardware/schematics/wiring.svg) · pin table: [`../docs/hardware/pinout.md`](../docs/hardware/pinout.md)
+
+## Requirements
+
+| | |
+|---|---|
+| ESP-IDF | **v6.1.1** (v6.0.1 or newer; ESP-IDF 5.x is not supported). Install it with **EIM**, the ESP-IDF Installation Manager (the official installer since v6.0) |
+| Target | `esp32s3` |
+| Repository path | No spaces in the path |
+| Windows | `git config --global core.longpaths true` |
+| Disk | ≥ 15 GB free |
+
+> The ESP-IDF VS Code extension has its own version number (v2.3.x). That is not the ESP-IDF version.
+
+Before you build xiaozhi, it's worth building the `hello_world` example once. That way any problem shows up as a toolchain problem first.
+
+## Build
+
+Open an ESP-IDF terminal (VS Code: `F1` → *ESP-IDF: Open ESP-IDF Terminal*) and go to the submodule:
+
 ```bash
-idf.py set-target esp32s3
-idf.py menuconfig   # Board: bread-compact-wifi, OLED: SH1106 128x64, bahasa, server URL
-idf.py build flash monitor
+cd firmware/xiaozhi-esp32
 ```
 
-## Rencana modifikasi
-- Ring WS2812 (GPIO 21) sebagai indikator mendengar/berpikir/bicara
-- Touch 2: tap = Vol+, tahan = Vol−
-- UI OLED versi sendiri
-- Server URL → server sendiri (fase 2)
+**Linux / macOS / Git Bash**
 
-Pinout: [`../docs/hardware/pinout.md`](../docs/hardware/pinout.md)
+```bash
+python scripts/build.py bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
+```
+
+**Windows PowerShell.** The `--%` and the escaped quotes are required. Without them PowerShell eats the quotes and the JSON breaks.
+
+```powershell
+python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
+```
+
+- When asked for a variant, choose **`bread-compact-wifi`**. The OLED type comes from `display_model`, not from the variant name.
+- `--language en-US` gives an English UI. `python scripts/build.py --list-languages` shows all locales.
+- To list wake words, run `idf.py set-target esp32s3` and `idf.py reconfigure` once, then `python scripts/build.py --list-wake-words`.
+- After the first build, `idf.py build` (or `flash`) rebuilds only the files that changed. Rerun `build.py` only when you change these options.
+
+Resulting key options in `sdkconfig`: `CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI`, `CONFIG_OLED_SH1106_128X64`, `CONFIG_LANGUAGE_ID_ID`, `CONFIG_USE_AFE_WAKE_WORD`, `CONFIG_SR_WN_WN9_HIJASON_TTS2`, octal PSRAM, 16 MB flash.
+
+## Flash
+
+Back up whatever is on the board before flashing your own build for the first time:
+
+```bash
+python -m esptool --chip esp32s3 -p <PORT> read-flash 0 0x1000000 backup-full.bin
+```
+
+Then flash and open the serial monitor:
+
+```bash
+idf.py -p <PORT> flash monitor
+```
+
+- `<PORT>` is e.g. `COM5` on Windows or `/dev/ttyACM0` on Linux.
+- `idf.py flash` writes per partition. Wi-Fi credentials and the custom OTA URL (stored in NVS) are kept.
+- If it fails to connect, hold **BOOT** while flashing starts.
+- Exit the monitor with `Ctrl+]`. In the log, `>>` is what the speaker heard and `<<` is the reply.
+- To restore the backup: `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 backup-full.bin`. This overwrites the whole flash, Wi-Fi settings included.
+
+## First boot
+
+1. The speaker opens a hotspot `Xiaozhi-XXXX`. Join it and open `http://192.168.4.1`.
+2. Pick your Wi-Fi network.
+3. Optional: in the **Advanced** tab, set **Custom OTA URL** to use your own server. Leave it empty for the official xiaozhi cloud.
+4. Official cloud: add the device at [xiaozhi.me](https://xiaozhi.me) with the 6-digit activation code. Self-hosted: approve the device in the relay dashboard.
+
+To get back to the setup page later, restart the speaker and press **BOOT** once while it's still connecting.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| "Hi, Jason" | Wake word |
+| BOOT (GPIO 0), click | Start / stop a conversation. While connecting at boot: open Wi-Fi setup |
+| Touch 2 (GPIO 40) | Volume +10, hold to repeat |
+| Touch 1 (GPIO 47) | Volume −10, hold to repeat |
+| Voice | "Set the volume to 50", "turn on the lamp" |
+
+Don't touch the TTP223 pads while the speaker powers up. They calibrate at power-on.
+
+## Keeping up with upstream
+
+```bash
+cd firmware/xiaozhi-esp32
+git fetch upstream
+git log --oneline speaker-ai..upstream/main
+git merge upstream/main
+```
+
+If `upstream` isn't set yet: `git remote add upstream https://github.com/78/xiaozhi-esp32.git`.
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| "Path too long" errors | `core.longpaths` not enabled, or the repo path is too deep / has spaces |
+| Component download fails | `components.espressif.com` is blocked on that network |
+| OLED shows random dots ("snow") | Wrong `display_model`. The default is `OLED_SSD1306_128X32` |
+| JSON error from `build.py` in PowerShell | Missing `--%` or unescaped quotes |
+| `Connect` fails when flashing | Hold BOOT during connect |
+| Odd build errors after changing options | `idf.py fullclean`, then build again |
+| Wake word only works up close | Expected with a single INMP441: about 2–3 m in a quiet room |

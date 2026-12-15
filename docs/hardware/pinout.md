@@ -1,25 +1,28 @@
 # Pinout — ESP32-S3-N16R8 DevKit
 
-Mengikuti board profile `bread-compact-wifi` di xiaozhi-esp32 (`main/boards/bread-compact-wifi/config.h`), supaya firmware siap pakai langsung jalan. Baris bertanda **(mod)** adalah tambahan kita yang belum ada di config asli.
+![Wiring breadboard](../../hardware/schematics/wiring.svg)
+
+Mengikuti board profile `bread-compact-wifi` di xiaozhi-esp32 (`main/boards/bread-compact-wifi/config.h`, fork `RaihanAlfarij/xiaozhi-esp32` branch `speaker-ai`). Baris bertanda **(mod)** adalah perubahan kita dari config asli. Status: 15 Des 2026 (setelan touch berlaku sejak 9 Des).
 
 | Modul | Pin modul | GPIO | Daya | Catatan |
 |---|---|---|---|---|
 | INMP441 | WS | 4 | 3V3 | |
 | INMP441 | SCK | 5 | | |
 | INMP441 | SD | 6 | | L/R → GND (kanal kiri) |
-| MAX98357A | DIN | 7 | 5V | GAIN & SD dibiarkan (default) |
+| MAX98357A | DIN | 7 | 5V | GAIN & SD dibiarkan kosong (default, gain 9 dB) |
 | MAX98357A | BCLK | 15 | | |
 | MAX98357A | LRC | 16 | | |
-| OLED SH1106 | SDA | 41 | 3V3 | Pilih `OLED_SH1106_128X64` di menuconfig |
+| OLED SH1106 | SDA | 41 | 3V3 | I2C 0x3C. Pilih `display_model` = `OLED_SH1106_128X64` (opsi board, tidak perlu menuconfig) |
 | OLED SH1106 | SCL | 42 | | |
-| Tombol BOOT | — | 0 | — | Onboard |
-| Touch 1 (TTP223) | OUT | 47 | 3V3 | "Talk/interrupt". Jumper pad **A** → aktif LOW |
-| Touch 2 (TTP223) | OUT | 40 | 3V3 | Sementara Vol+. (mod) tap = Vol+, tahan = Vol− |
-| (cadangan) Vol− | — | 39 | — | Ada di config asli |
-| WS2812B ring 16 | DIN | 21 **(mod)** | 5V | Resistor seri 330 Ω, elco 470–1000 µF di 5V, brightness ≤ 20 % |
-| Lampu demo IoT | — | 18 | — | `LAMP_GPIO` di config asli (demo MCP) |
+| Tombol BOOT | — | 0 | — | Onboard. Klik = mulai/akhiri obrolan; saat masih menyambung = masuk setelan WiFi |
+| Touch 1 (TTP223) | I/O | 47 **(mod)** | 3V3 | Volume −. Aktif HIGH (`TOUCH_ACTIVE_HIGH`). Tekan = −10, tahan = jalan terus |
+| Touch 2 (TTP223) | I/O | 40 | 3V3 | Volume +. Aktif HIGH. Tekan = +10, tahan = jalan terus |
+| Lampu demo IoT | — | 18 | — | GPIO18 → R 470 Ω → LED → GND. `LAMP_GPIO` di config asli (demo MCP) |
 | LED onboard | — | 48 | — | Dipakai config asli, jangan dipakai lagi |
+| WS2812B ring 16 | DIN | 21 **(mod, rencana)** | 5V | **Belum terpasang.** Resistor seri 330 Ω, elco 470–1000 µF di 5V, brightness ≤ 20 % |
 | ADC baterai | — | TBD **(mod)** | — | Pembagi 100k/100k + 100 nF (fase 5) |
+
+**(mod) di config.h:** `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk pindah ke tombol BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → 47, `TOUCH_ACTIVE_HIGH true`. GPIO 39 sekarang kosong.
 
 ## Pin yang TIDAK boleh dipakai (N16R8)
 - GPIO 26–32: flash SPI

@@ -4,6 +4,52 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-16 (dini hari) — Musik dikeraskan + layar musik OLED, shot Spotify EP 11 lengkap
+
+- **Relay r3-keras** (`musik.js`, `app.js`, compose):
+  - Penguat `MUSIK_GAIN_DB=6` + limiter look-ahead 5 ms (batas −1 dBFS, lepas 200 ms), setelan lewat compose.
+  - Log baru: `MUSIK level` tiap 30 dtk dan `suara Dexter` per giliran (rms "aktif" + puncak).
+  - Uji sinyal buatan 6/6.
+  - Deploy: backup `relay.r2` + `docker-compose.yml.r2` → staging `baru-r3` → diff → build → up.
+- **Hasil ukur:**
+  - Suara Dexter rms −13 s/d −20 dBFS.
+  - Musik sebelum dikuatkan −15 s/d −27 dBFS (pantes kalah); sesudah −11 s/d −21, puncak −1,0.
+  - Limiter menekan maks 4,4 dB, rata-rata ≤ 1,4 dB.
+  - Raihan: "udah lebih kedengeran", tidak pecah. Harganya Dexter agak budeg di musik keras (diterima).
+- **Shot 1** (muka senyum lama saat musik) direkam sebelum flash: 3 lagu × 2 angle.
+- **Firmware build ketujuh — layar musik OLED** (fork `ac78a2f`):
+  - Isi: `dexter_musik.h/.cc` baru, `font_musik_dexter` (angka 5×7 + ikon ⏮ ⏸ ▶ ⏭ digambar per piksel), muka `kMusik` dari subtitle `#MUSIK`.
+  - Ide Raihan di tengah sesi: dua mode. Tahan BOOT = playlist ↔ senyum. Tahan vol+ bentrok dengan volume naik terus; lewat suara ditunda karena wake word menjeda musik.
+  - Cek sebelum build: 13 uji + pratinjau render LVGL native (`content/_analisis-claude/layar-musik-15des/`), kompilasi 0 error/warning.
+  - Backup flash penuh `D:\esp-backup\full-16des-hi-dexter-sebelum-layar-musik.bin` (16.777.216 byte).
+  - Build lewat `build.py` (file baru butuh reconfigure): app 3.172.576 B.
+  - Flash → **tes 1–6 lolos**: layar muncul ±1,5 dtk setelah lagu mulai, posisi/durasi cocok, tahan BOOT, popup volume, Hi Dexter di atas musik keras, ganti lagu dari HP.
+- **Shot Spotify 2–5 terekam** (2 = rekam layar HP; 3–5 di footage), dibedah sesi Claude Code. **Kerangka EP 11** ditulis: `content/episodes/ep-11.md` (Story Spine, adegan, VO dasar polos, 5 keputusan Raihan).
+- **Mini PC:**
+  - `soloist.wav` diselamatkan ke `content/Footage/EP #11/`. Log librespot ternyata tidak tersimpan.
+  - Dihapus: `~/tes-spotify`, image `giof71/librespot`, `baru-r3`, `docker-compose.yml.baru`.
+  - `docker stats`: `harga-emas` 42 MiB, server xiaozhi lama 106 MiB, CPU 0% → **dibiarkan jalan** (keputusan Raihan; rapikan di sesi lain).
+- **README relay** bagian *Music (Spotify)* + placeholder Spotify di `.env.example`.
+- **Salah langkah kecil:** `scp` dan `diff` sempat dijalankan di terminal yang salah (mini PC vs PowerShell). Tidak ada yang rusak; pelajaran "baca prompt" masuk `teknis.md`.
+- **Berikutnya:** sesi Claude Code bedah footage EP 11 + 5 keputusan di `ep-11.md`. Ide relay: musik lanjut otomatis setelah disela + ganti tampilan lewat suara. Ganti build Soloist sebelum ±15 Mar 2027.
+
+**File diubah:**
+- Fork (commit `ac78a2f`, push): `main/boards/bread-compact-wifi/` → `dexter_musik.h/.cc` (baru), `dexter_display.h/.cc`, `font_ikon_dexter.c`, `compact_wifi_board.cc`.
+- Repo (commit `89bb2c9`, push): `server/relay/musik.js`, `server/relay/app.js`, `server/relay/README.md`, `server/relay/.env.example`, `server/docker-compose.yml`, submodule firmware.
+- Penutup sesi (belum di-commit): `docs/catatan/teknis.md` + `konten.md` (+ Project), `content/episodes/ep-11.md` (baru), devlog ini.
+- Mini PC: `relay.r2`, `docker-compose.yml.r2`, image `e60ce48-r3-keras`.
+
+---
+
+## 2026-12-16 (dini hari) — Insight EP 10 setelah lewat 24 jam
+
+- **EP 10 di ±32 jam (0.11):** 2.851 tayangan, 2.219 pemirsa, suka 109, komentar 22, simpan 48, bagikan 8, posting ulang 5, **follow 10** (dari 4 di ±19 jam). Skip 45,1%, sekarang di atas reel biasa (jelek).
+- **Profil:** 463 follower, 19,2 rb tayangan/30 hari. Nama & bio IG lagi dibahas, belum diputuskan.
+
+**File diubah:** `docs/catatan/konten.md` (bagian 2, 4.1), `content/episodes/ep-10.md`, devlog ini. Screenshot di `content/Hasil/EP 10 + Claude Edit/` (tidak ikut git).
+
+---
+
 ## 2026-12-15 (malam) — Spotify: opsi A gugur, opsi B (Soloist) jalan — musik keluar dari Dexter
 
 - **Lingkup:** riset + rencana, firmware tidak diubah. Sumber web terkini + baca kode repo (read-only). Rincian & tabel jalur A/B/C: `teknis.md` bagian 6, *Spotify — hasil riset opsi A*.

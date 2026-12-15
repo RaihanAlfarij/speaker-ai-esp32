@@ -2,7 +2,7 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 15 Des 2026
+**Status per:** 16 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4.
 
@@ -55,25 +55,25 @@
 | **EP 07 · FASE 2** | **4 Des** | VO dokumenter, draft CapCut free via Claude Code | **2.580** (±10 jam; simpan & komentar di atas rata-rata, 23 follow) · IG **3.140** per 8 Des 11.32 |
 | **EP 08 · FASE 2** | **6 Des** | VO dokumenter (naskah & VO Raihan), CapCut free | TikTok **749** (per 6 Des 14.55; 28 suka, 7 komentar — 2 penonton kasih saran teknis) · IG **2.336** per 8 Des 11.32 |
 | **EP 09 · FASE 2** | **7 Des 10.00** | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, finishing Raihan ±2 jam, 49 dtk | IG **1.630** per 8 Des 11.32 (±25 jam) |
-| **EP 10 · FASE 2** | **14 Des** (±16.00, dibaca dari grafik) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code + 4 kali tambal, finishing Raihan, 51 dtk | IG **1.940** per 15 Des 10.57 (±19 jam, masih naik) |
+| **EP 10 · FASE 2** | **14 Des** (±16.00, dibaca dari grafik) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code + 4 kali tambal, finishing Raihan, 51 dtk | IG **2.851** per 16 Des 0.11 (±32 jam) · 1.940 di ±19 jam |
 
 - Follower 405 per 22 Nov → **447 per 8 Des** (+42); konversi follower ±0,28% → yang mau dinaikkan. Dasbor IG 8 Des: **15,5 rb tayangan dalam 30 hari**.
 - **Insight IG EP 07–09 (8 Des 11.40, dari layar *Insight reel*; screenshot di `content/Hasil/<folder EP>/Insight IG EP NN - 8 Des 2026.png`):**
 
 | | EP 07 (38 dtk) | EP 08 (43 dtk) | EP 09 (49 dtk) | EP 10 (51 dtk) |
 |---|---|---|---|---|
-| Umur saat dicatat | ±4 hari | ±2 hari | ±25 jam | ±19 jam (15 Des) |
-| Tayangan | 3.140 | 2.336 (IG 2.084 + FB 252) | 1.630 (IG 1.384 + FB 246) | 1.940 (IG 1.939 + FB 1) |
-| Pemirsa | 2.358 | 1.593 | 1.126 | 1.512 |
+| Umur saat dicatat | ±4 hari | ±2 hari | ±25 jam | ±32 jam (16 Des) |
+| Tayangan | 3.140 | 2.336 (IG 2.084 + FB 252) | 1.630 (IG 1.384 + FB 246) | **2.851** (IG 2.849 + FB 2) |
+| Pemirsa | 2.358 | 1.593 | 1.126 | 2.219 |
 | Waktu menonton rata-rata | 19 dtk (±50%) | 17 dtk (±40%) | 20 dtk (±41%) | 19 dtk (±37%) |
-| Lewati (skip) | 38,7% | 43,5% | 40,4% | 43,6% |
-| Suka | 100 (4,2%) | 55 (3,2%) | 29 (2,6%) | **72 (4,6%)** |
-| Simpan | 37 (1,6%, **lebih tinggi** dari reel biasa) | 18 (1,1%) | 10 (0,9%) | **30 (1,9%)** |
-| Komentar | 14 (0,6%) | 5 (0,3%) | 3 (0,3%) | **13 (0,8%)** |
-| Bagikan / posting ulang | 2 / 4 | 2 / 2 | 0 / 0 | **5 (0,4%) / 3 (0,2%)** |
-| **Mengikuti dari reel ini** | **26** (23 di antaranya dalam ±10 jam pertama) | **4** | **0** | **4** |
-| Grafik vs reel biasa | jauh di atas | di atas | sedikit di bawah, lalu menyusul | di bawah sampai ±14 jam (±430), lalu melonjak lewat garis biasa |
-| Sumber teratas | Tab Reels 67,6% · Jelajahi 17,0% · Kabar 11,3% · Profil 2,8% | Tab Reels 62,0% · Jelajahi 17,4% | Tab Reels 64,9% | Tab Reels 73,4% · Jelajahi 16,3% |
+| Lewati (skip) | 38,7% | 43,5% | 40,4% | 45,1% |
+| Suka | 100 (4,2%) | 55 (3,2%) | 29 (2,6%) | **109 (4,8%)** |
+| Simpan | 37 (1,6%, **lebih tinggi** dari reel biasa) | 18 (1,1%) | 10 (0,9%) | **48 (2,1%)** |
+| Komentar | 14 (0,6%) | 5 (0,3%) | 3 (0,3%) | **22 (1,0%)** |
+| Bagikan / posting ulang | 2 / 4 | 2 / 2 | 0 / 0 | **8 (0,4%) / 5 (0,2%)** |
+| **Mengikuti dari reel ini** | **26** (23 di antaranya dalam ±10 jam pertama) | **4** | **0** | **10** |
+| Grafik vs reel biasa | jauh di atas | di atas | sedikit di bawah, lalu menyusul | di bawah sampai ±14 jam (±430), lalu melonjak; sekarang ±2× garis biasa |
+| Sumber teratas | Tab Reels 67,6% · Jelajahi 17,0% · Kabar 11,3% · Profil 2,8% | Tab Reels 62,0% · Jelajahi 17,4% | Tab Reels 64,9% | Tab Reels 73,8% · Jelajahi 16,7% |
 
   Kurva retensi (dibaca dari grafik, kira-kira): bentuknya sama di ketiga EP — lebih dari separuh penonton pergi di ±5 dtk pertama, lalu landai sampai akhir; bagian landai EP 07 paling tinggi. Di ketiga EP skip tercatat "lebih rendah" dari reel biasa (bagus), tapi suka/bagikan/posting ulang/komentar juga "lebih rendah" (kurang bagus); satu-satunya "lebih tinggi" = simpan EP 07.
 - **Temuan (3 post saja, umur beda — dibaca sebagai petunjuk, bukan kesimpulan):**
@@ -89,7 +89,12 @@
   3. **Skip 43,6% = "umumnya"**, paling tinggi dari EP 07–10 (beda tipis dengan EP 08).
   4. **Retensi (diukur dari piksel grafik, kira-kira):** 3 dtk 61% · 5 dtk 51% · 7 dtk 42% · 10 dtk 34% · 14 dtk 28% · 28 dtk 24% · 48 dtk 19%. Yang hilang ada di **14 dtk pertama**; sesudah itu cuma turun ±9 poin dalam 34 dtk. Di 5 dtk sama dengan EP 07 (±50%), tapi EP 07 lalu bertahan ±40% → ±30%; EP 10 masih kehilangan ±23 poin lagi di dtk 5–14 (VO 1–2, animasi HP, klip Jason). Reveal `DEXTER` (28 dtk) dan jawaban emas (36 dtk) cuma dilihat ±seperempat penonton.
   5. Tayangan telat naik: ±430 di jam ke-14, lalu 1.940 di jam ke-19. Jangan menilai EP dari angka belasan jam pertama. Facebook cuma 1 tayangan (EP 08–09 ±250), jadi pembanding yang adil = angka IG saja.
-  - **Usulan untuk EP 11 (dipakai di brief 15 Des: hook wake word ≤ 5 dtk, cliffhanger EP 12):** satu hasil yang kelihatan/kedengeran sudah muncul di ±10 dtk pertama; penutup kasih alasan follow yang konkret. **Catat ulang Insight EP 10 setelah ≥ 24 jam** sebelum dibandingkan.
+  - **Usulan untuk EP 11 (dipakai di brief 15 Des: hook wake word ≤ 5 dtk, cliffhanger EP 12):** satu hasil yang kelihatan/kedengeran sudah muncul di ±10 dtk pertama; penutup kasih alasan follow yang konkret.
+- **EP 10 setelah lewat 24 jam (16 Des 0.11, ±32 jam; memperbarui poin di atas):** 2.851 tayangan, 2.219 pemirsa.
+  1. **Follow naik 4 → 10**, jadi nomor dua setelah EP 07 (26). Per pemirsa: EP 07 1,1% · EP 08 0,25% · EP 09 0% · **EP 10 0,45%** (EP 07–09 dicatat 8 Des di umur yang beda). Ukuran sukses tercapai terhadap EP 08–09, belum terhadap EP 07.
+  2. Suka 4,8%, simpan 2,1%, komentar 1,0% ikut naik waktu penontonnya melebar; tetap tertinggi dari EP 07–10.
+  3. **Skip 45,1%, sekarang "lebih tinggi" dari reel biasa** (= jelek) dan tertinggi dari EP 07–10 → detik-detik awal tetap PR utama EP 11. Retensi praktis sama dengan ±19 jam (5 dtk ±50%, 14 dtk ±29%, 48 dtk ±20%).
+- **Profil 16 Des 0.11:** follower **463** (447 per 8 Des, +16), dasbor **19,2 rb** tayangan/30 hari. Tayangan di grid: EP 07 3.347 · EP 08 2.437 · EP 09 1.710 · EP 10 2.851.
 - **Temuan penting:** post aesthetic yang hampir tanpa edit **mengalahkan** EP 06 yang makan berjam-jam. Baru satu data, tapi cukup untuk menjadikan jalur pengisi jalur utama penjaga konsistensi.
 - Penonton India hampir pasti tidak follow akun berbahasa gue/lu → yang dipantau di Insights adalah **jumlah follow per post**, bukan views.
 - **EP 07 tayang 4 Des** (IG + TikTok). Rincian Insights + kurva retensi: `content/episodes/ep-07.md` bagian *Performa*. Separuh penonton pergi di 5 detik pertama; yang lewat itu hampir semua nonton sampai habis.
@@ -192,7 +197,7 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 | **08** | Server AI jalan (langkah 5–7) | Ngomong lewat laptop ke otak baru, dijawab suara baru. Cliffhanger: ditanya harga emas → kemungkinan masih nggak tahu (plugin belum ada) |
 | **09** | Otak bisa googling (langkah 8, arah 6 Des: Gemini Live) | Payoff duluan (angka server = situs resmi, bertanggal) → janji EP 08 "gue bikinin plugin" → plugin ditolak situs Antam (**Access Denied**) → komentar penonton → panel spek EP 08 dicoret jadi **Gemini Live** → gagal 404 → jawab 2,6 dtk sambil googling → Rp2.540.000 = situs Logam Mulia → "baru di terminal, speakernya belum ikut pinter". Alur final: `content/episodes/ep-09.md` |
 | **10** | Dexter pindah otak (langkah 9–10; speaker tersambung ke relay 6 Des malam) | Speaker ditanya harga emas → jawab benar, bertanggal; **before/after pakai klip Jason EP 07** ("cek sendiri di situs Antam") — menutup cerita EP 07; harga beda dari EP 09 jadi bukti info hari ini (hanya kalau harganya memang berubah); nama **Dexter** + suara baru (**Orus**, ganti dari Achird 8 Des) diumumkan, humor "masih nyaut dipanggil Jason" |
-| **11** | Sekuel 1 lanjutan (arah 11 Des, brief dikunci 15 Des): **Spotify** jadi cerita utama (opsi A cspot **gugur** 15 Des — Spotify menolak klien tidak resmi; **jalan lewat opsi B**: Soloist resmi di mini PC → relay → speaker, Premium Standard aktif); **wake word "Hi Dexter"** jadi hook; ingatan & volume/lampu lewat suara jadi sisipan | Hook ≤ 5 dtk: "Hi Jason" → diam, "Hi Dexter" → *ting* (nutup humor EP 10). Inti: "Dexter, puterin [lagu]" → muka mikir → lagu keluar dari speaker. Cliffhanger: musiknya cempreng di speaker breadboard → EP 12 ganti komponen. Lagu: yang lagi viral atau *Honeybee*, potongan 2–3 dtk di bawah VO (hak cipta; kalau dibisukan IG, segmen ditimpa musik IG). Kalau Spotify mentok: EP 11 = wake word + ingatan + suara, Spotify digeser |
+| **11** | Sekuel 1 lanjutan (arah 11 Des, brief dikunci 15 Des): **Spotify** jadi cerita utama (opsi A cspot **gugur** 15 Des — Spotify menolak klien tidak resmi; **jalan lewat opsi B**: Soloist resmi di mini PC → relay → speaker, Premium Standard aktif); **wake word "Hi Dexter"** jadi hook; ingatan & volume/lampu lewat suara jadi sisipan | Hook ≤ 5 dtk: "Hi Jason" → diam, "Hi Dexter" → *ting* (nutup humor EP 10). Inti: "Dexter, puterin [lagu]" → muka mikir → lagu keluar dari speaker. Cliffhanger: musiknya cempreng di speaker breadboard → EP 12 ganti komponen. Lagu: yang lagi viral atau *Honeybee*, potongan 2–3 dtk di bawah VO (hak cipta; kalau dibisukan IG, segmen ditimpa musik IG). Kalau Spotify mentok: EP 11 = wake word + ingatan + suara, Spotify digeser. **Kerangka 16 Des:** `content/episodes/ep-11.md` |
 
 Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naskah, status): **`content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`, `ep-10.md`**.
 **Status 4 Des:** **EP 07 tayang** (IG + TikTok, posting ulang setelah suara dinaikkan) — `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master HP.mp4` (38,6 dtk, −11,9 LUFS; **master EP berikutnya −12 LUFS**, −14 kerasa pelan di HP), sampul `sampul-v2-otak-sendiri-EP07.jpg` (pilihan Raihan: mini PC bikin penasaran), caption IG & TikTok bahasa awam di `content/episodes/ep-07.md`. EP 08 & 09: daftar shot siap, direkam sambil sesi server langkah 5–8. Pertanyaan emas di EP 07–10 selalu kalimat yang sama: *"Harga emas Antam satu gram hari ini berapa?"* (persis, tanpa "ya" — di EP 08 sempat terucap "…berapa ya"). Hindari pertanyaan "kamu siapa?" di EP 08–09 (nama Dexter baru diumumkan EP 10; persona server menjawab "namaku masih rahasia").
@@ -213,13 +218,20 @@ Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naska
 **Status 15 Des sore — brief EP 11 dikunci** (baris EP 11 di tabel 4.1): Raihan setuju lingkup (Spotify utama, wake word hook, ingatan & volume sisipan), Spotify opsi A, cadangan kalau Spotify mentok, lagu viral / *Honeybee*. **Wake word "Hi Dexter" jalan** (`teknis.md` build keenam, ±2 m). **Shot hook terekam** dengan sudut & jarak sama: *before* (flash balik ke backup penuh: "Hi Jason" nyaut, "Hi Dexter" diam, opsional "puterin lagu di Spotify" → belum bisa) dan *after* ("Hi Jason" diam, "Hi Dexter" *ting*, opsional "Hai Dex" ikut nyaut / panggilan dari ±2 m). Klip masih di HP → pindah ke `content/Footage/EP #11/` (folder belum ada). **Privasi:** di uji 15 Des Dexter menyebut lokasi tempat tinggal dari ingatannya — kalimat semacam itu jangan masuk video. **Berikutnya:** riset Spotify opsi A (sesi baru), Insight EP 10 ≥ 24 jam.
 **Status 15 Des malam — tes Spotify (tidak direkam):** opsi A (cspot) gugur — librespot di mini PC ditolak Spotify (`error audio key`, lagu loncat sendiri); opsi B (Soloist resmi di mini PC → relay → speaker) lolos tes, lanjut dikerjakan. Bahan yang ada: log librespot (lagu loncat + `error audio key`; **blur username akun** di baris `Authenticated as`) dan `soloist.wav` 30 dtk (lagu berhak cipta, jangan diunggah utuh). Calon beat EP 11: *ditolak Spotify → pindah ke jalur resmi*. Isi EP 11 final menunggu Raihan.
 **Status 15 Des 22.24 — musik keluar dari Dexter (belum direkam):** "Hi Dexter, puterin lagu honeybee" → Dexter "Sip, putar honeybee…" → lagu keluar dari speaker; "Hi Dexter" di atas musik → berhenti. Volume musik masih kalah dari suara Dexter (dibenahi sesi berikut). Layar musik OLED (judul, penyanyi, garis waktu + bulatan, ⏮ ⏸ ⏭, posisi/durasi) dikerjakan sesi berikut.
-**Daftar shot Spotify EP 11** (maks 5; 1080p 30 fps, cutting mat, AC mati kalau suara speaker ikut dipakai):
+**Status 16 Des dini hari:** Insight EP 10 ±32 jam dicatat (bagian 2): 2.851 tayangan, follow 10.
+**Status 16 Des dini hari — shot Spotify EP 11 lengkap (sesi teknis):**
+- Musik **dikeraskan**, sekarang setara suara Dexter. Harganya: di musik keras Dexter agak budeg.
+- **Layar musik OLED** jadi: judul (bergulir), penyanyi, garis waktu + bulatan, ⏮ ⏸ ⏭, posisi/durasi. Tahan BOOT = balik ke muka senyum.
+- Shot 1–5 terekam: 1 = 3 lagu × 2 angle sebelum flash; 2 = rekam layar HP; 3–5 di footage 16 Des. Dibedah sesi Claude Code.
+- `soloist.wav` di `content/Footage/EP #11/`. Log librespot **tidak tersimpan** (dulu cuma keluaran container, sudah dibuang).
+- Kerangka EP 11 (Story Spine, adegan, VO dasar, 5 keputusan Raihan): `content/episodes/ep-11.md`.
+**Daftar shot Spotify EP 11** (maks 5; 1080p 30 fps, cutting mat, AC mati kalau suara speaker ikut dipakai). **Semua terekam 16 Des dini hari.**
 1. **Before — rekam SEBELUM flash layar musik:** close-up OLED saat musik jalan (muka senyum lama), 10 dtk.
 2. **Dexter muncul di Spotify:** rekam layar HP — lembar Connect → "Dexter" muncul & dipilih, 5–8 dtk (bukti jalur resmi, kayak speaker beneran). Boleh kapan saja.
 3. **Payoff — setelah volume & layar musik beres:** tripod depan, speaker + OLED: "Hi Dexter" → *ting* → "puterin lagu honeybee" → muka mikir → Dexter jawab → lagu keluar + layar musik, 20–30 dtk.
 4. **Nyela — lanjutan take 3:** lagu jalan → "Hi Dexter" → musik berhenti → "lanjutin lagunya" / "lagu berikutnya", 15–20 dtk.
 5. **After — close-up layar musik baru** (judul bergeser, bulatan jalan), 10 dtk.
-Sudah ada, tidak perlu direkam: log librespot (lagu loncat + `error audio key`; blur username), `soloist.wav`. Tes librespot **jangan direkam ulang** seolah kejadian pertama — ceritakan lewat VO + log. Lagu di video maks 2–3 dtk di bawah VO (hak cipta). Saat take jangan ngobrol hal pribadi (ingatan Dexter bisa menyebut lokasi).
+Sudah ada, tidak perlu direkam: `soloist.wav` (di `content/Footage/EP #11/`). Log librespot ternyata **tidak tersimpan** (cek 16 Des). Kalau ada screenshot di HP/laptop, pakai (blur username); kalau tidak, lihat keputusan 5 di `ep-11.md`. Tes librespot **jangan direkam ulang** seolah kejadian pertama — ceritakan lewat VO + log. Lagu di video maks 2–3 dtk di bawah VO (hak cipta). Saat take jangan ngobrol hal pribadi (ingatan Dexter bisa menyebut lokasi).
 
 ### 4.2 Patokan info terkini: harga emas
 **Harga emas Antam 1 gram**, dicocokkan dengan situs resmi Logam Mulia pada hari yang sama. Berubah tiap hari → bukti jujur bahwa Dexter tahu info terkini. Berita menyusul setelah harga emas jalan.
@@ -323,7 +335,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 - `content/plan.md` — rencana konten ringkas versi 3 Des (rujukan utamanya dokumen ini).
 - `content/kit-audio/` — kit audio tetap (dicari Raihan, belum ada).
 - `.claude/skills/vo-dokumenter-capcut/` — skill edit lewat draft CapCut (gaya EP 6). Style pack bebas Pro: `assets/style-free.json` (dari `scripts/make_style_free.py`).
-- `content/episodes/` — brief per EP (daftar shot, hasil rekam, naskah, serah terima edit): `ep-07.md`, `ep-08.md`, `ep-09.md`, `ep-10-inventaris.md`, `ep-10-naskah.md`.
+- `content/episodes/` — brief per EP (daftar shot, hasil rekam, naskah, serah terima edit): `ep-07.md`, `ep-08.md`, `ep-09.md`, `ep-10.md`, `ep-10-inventaris.md`, `ep-10-naskah.md`, `ep-11.md` (kerangka 16 Des).
 - `.claude/skills/claude-editing-kit/` — kit edit render pihak ketiga, cadangan (lihat 3.8). Setup aslinya untuk macOS — jangan dijalankan apa adanya.
 - `docs/decisions/0005`, `0006`, `0008`, `0009` — riwayat keputusan format konten (**0009 = 1 progress 1 EP, yang berlaku**).
 - `content/arsip/` — **jangan dipakai sebagai acuan**: rencana v2 (VO per fase, blok A/B/C), capture brief fase 2 (EP 07–12), brief EP 06, template carousel/episode/capture brief, naskah Vlog #1–#4.
@@ -334,7 +346,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 ## 10. Yang masih terbuka
 
 1. ~~Posting EP 07~~ — tayang 4 Des. Untuk EP 08: poles **5 detik pertama**; resep suara Raihan **VO +5 dB, BGM +2 s.d. +4 dB, SFX ikut BGM** (dari mix EP 07 lama), lalu wajib `master_loudness.py` (ekspor pasti lewat 0 dB). Target master: EP 07 tayang −11,9 LUFS; default `master_loudness.py`/`SKILL.md` masih −14 — ubah kalau Raihan setuju. Draft EP 08 sudah pakai resep ini (VO +5 dB, BGM 0,283, SFX +3 dB); master tetap jalankan dengan target −12.
-2. ~~Rekam EP 08 & 09 sambil sesi server~~ · ~~Edit & posting EP 08~~ (6 Des) · ~~EP 09~~ — tayang 7 Des 10.00 ( arah Gemini Live; payoff lewat Artharium tidak dipakai). Insight IG EP 07–09 dicatat 8 Des (bagian 2: follow per post 26 → 4 → 0, usulan untuk EP 10). **Berikutnya:** brief + rekam EP 10. → 11 Des: footage + VO EP 10 lengkap; tinggal analisis VO, brief `ep-10.md`, edit. → ~~EP 10~~ tayang 14 Des; Insight ±19 jam dicatat 15 Des (bagian 2). **Berikutnya:** Insight EP 10 ≥ 24 jam, lalu brief EP 11. → 15 Des sore: brief EP 11 dikunci + shot hook wake word terekam; berikutnya riset Spotify.
+2. ~~Rekam EP 08 & 09 sambil sesi server~~ · ~~Edit & posting EP 08~~ (6 Des) · ~~EP 09~~ — tayang 7 Des 10.00 ( arah Gemini Live; payoff lewat Artharium tidak dipakai). Insight IG EP 07–09 dicatat 8 Des (bagian 2: follow per post 26 → 4 → 0, usulan untuk EP 10). **Berikutnya:** brief + rekam EP 10. → 11 Des: footage + VO EP 10 lengkap; tinggal analisis VO, brief `ep-10.md`, edit. → ~~EP 10~~ tayang 14 Des; Insight ±19 jam dicatat 15 Des (bagian 2). **Berikutnya:** Insight EP 10 ≥ 24 jam, lalu brief EP 11. → 15 Des sore: brief EP 11 dikunci + shot hook wake word terekam; berikutnya riset Spotify. → 16 Des: semua shot Spotify terekam, kerangka `ep-11.md`. **Berikutnya:** sesi Claude Code bedah footage EP 11 + 5 keputusan Raihan di `ep-11.md`.
 3. ~~Perbarui `SKILL.md`~~ — selesai 4 Des (`style-free.json`, `caption_free`, whisper, catatan CapCut 9.9).
 4. Kit audio — Raihan cari, taruh di `content/kit-audio/` (EP 07 masih pakai SFX library EP 6 yang gratis).
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.

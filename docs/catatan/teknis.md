@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des; rilis v0.1.0 masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 15 Des 2026
+**Status per:** 16 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -60,7 +60,7 @@ Ide tambahan (28 Nov): **kamera** sebagai "mata" — ESP32-CAM terpisah dulu (2 
                               ├ Galeri24: dibaca server                Galeri24 (harga emas)
                               └ Logam Mulia: dilaporkan HP Artharium   Musik / MQTT / HA (nanti)
 ```
-Sejak 6 Des malam speaker dilayani **relay Gemini Live** (`server/relay/`, port 3000): satu model langsung dengar & ngomong + Google Search, menggantikan rantai STT → LLM → TTS. Server xiaozhi lama tetap jalan di sampingnya (catatan 8c & langkah 9). Sejak 15 Des malam **musik Spotify**: Soloist (klien resmi, layanan user di mini PC) → speaker bayangan PipeWire `dexter_music` → relay (`parec` → Opus 24 kHz) → speaker, lewat tool `putar_lagu` / `kontrol_musik` (bagian 6, *Spotify*).
+Sejak 6 Des malam speaker dilayani **relay Gemini Live** (`server/relay/`, port 3000): satu model langsung dengar & ngomong + Google Search, menggantikan rantai STT → LLM → TTS. Server xiaozhi lama tetap jalan di sampingnya (catatan 8c & langkah 9). Sejak 15 Des malam **musik Spotify**: Soloist (klien resmi, layanan user di mini PC) → speaker bayangan PipeWire `dexter_music` → relay (`parec` → penguat + limiter → Opus 24 kHz) → speaker, lewat tool `putar_lagu` / `kontrol_musik`. Sejak 16 Des OLED menampilkan **layar musik** selama lagu jalan (bagian 6, *Spotify*).
 
 ---
 
@@ -114,6 +114,14 @@ Mono, 1 driver 4 Ω + passive radiator, box tertutup rapat; ukuran dari paramete
 - **Build keempat 9 Des dini hari — popup volume & tombol:** `DexterDisplay` + popup volume tepi kanan, ikon `font_ikon_dexter.c`; `config.h`: `TOUCH_BUTTON_GPIO` → NC, `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `TOUCH_ACTIVE_HIGH true`; `compact_wifi_board.cc`: tombol volume tekan/tahan. Flash ulang cukup `idf.py -p COM5 flash monitor` (build ulang file yang berubah otomatis; `build.py` tidak perlu diulang selama setelan sama). Rincian di catatan langkah 10c.
 - **Build kelima 9 Des — layar teknis Dexter:** UI bawaan xiaozhi tidak pernah tampil lagi; boot, setel WiFi, aktivasi, update, peringatan & notifikasi pakai mata Dexter + satu baris teks santai. Cuma `dexter_display.h/.cc` yang berubah. **Uji 1 (9 Des siang): restart terus** → Raihan balik ke `xiaozhi-app-9des-volume.bin`. **Uji 2 (13.1x) berhasil** setelah perbaikan pointer font (catatan langkah 10c). App 2,55 MB, cadangan `D:\esp-backup\xiaozhi-app-9des-layar-teknis.bin`.
 - **Build keenam 15 Des — wake word "Hi Dexter":** mode *Custom Wake Word* xiaozhi (mesin **MultiNet**, model Inggris `mn7_en`; kalimat cukup diketik dan dieja jadi bunyi otomatis → `hi DfKSTk`), bukan WakeNet. `CONFIG_USE_CUSTOM_WAKE_WORD=y`, `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, display `"Hi Dexter"`, threshold **15**, `CONFIG_SR_MN_EN_MULTINET7_QUANT=y`, model Cina None; bunyi "ting" tetap. Satu build cuma satu mesin wake word → "Hi Jason" & "Hi ESP" tidak nyaut lagi. App **3,17 MB** (sisa **23%**, +±600 KB mesin MultiNet); assets **2,89 MB** dari 8 MB, isinya model MultiNet saja (model Hi Jason **tidak** ikut). RAM internal minimum turun ke **±33 KB** saat model dimuat. Tes: threshold 20 → ≤1 m (skor 0,216–0,284); threshold 15 → **±2 m** (satu deteksi 0,155); saat idle di ruangan berisik **tidak** nyaut sendiri; "Hai Dex" ikut nyaut, "Dexter" doang / "Hi Lexa" tidak. Permanen lewat tambalan `scripts/build.py` → `--wake-word custom` (frasa dari `config.json` board) — fork `c3961e8`, repo utama `c8e2538`. Cadangan sebelum flash: `D:\esp-backup\full-15des-sebelum-hi-dexter.bin`.
+- **Build ketujuh 16 Des dini hari — layar musik OLED** (fork `ac78a2f`, repo `89bb2c9`):
+  - **Kode:** file baru `dexter_musik.h/.cc` (kelas `LayarMusik`, cuma LVGL + std) + font kedua `font_musik_dexter` di `font_ikon_dexter.c` (angka 5×7, `-`, `:`, ikon 9 px ⏮ ⏸ ▶ ⏭ digambar per piksel; font popup volume tidak diubah). Muka baru `kMusik` di `DexterDisplay`: subtitle `#MUSIK` dari relay ditangkap (tidak diteruskan ke UI bawaan) lalu dipasang di task LVGL. Info yang datang saat perangkat bukan `speaking` diabaikan; keluar dari `speaking` = layar musik selesai.
+  - **Tata letak:** judul y 1 (font teks tema 14 px, bergulir kalau > 124 px); penyanyi y 18 (dipotong "…"); garis waktu 1 px di y 42, x 4–123, + bulatan 5×5; baris bawah y 51: posisi kiri · ⏮ ⏸/▶ ⏭ · durasi kanan (`-:--` kalau belum tahu). Posisi maju sendiri dari `lv_tick` di antara info relay (tiap 10 dtk + saat berubah).
+  - **Tahan BOOT ±1,5 dtk saat musik** = ganti playlist ↔ mode senyum (muka senyum mantul), diingat sampai mati. Klik BOOT tetap mulai/akhiri obrolan: `SINGLE_CLICK` tidak terpicu setelah long press (dicek di `iot_button.c`). Tahan vol+ ditolak karena sudah dipakai untuk volume naik terus.
+  - **Ukuran:** app **3.172.576 B** (+3,3 KB, sisa ±23%).
+  - **Cek sebelum build:** 13 uji + pratinjau render LVGL 9.5 native (`content/_analisis-claude/layar-musik-15des/`), kompilasi `dexter_display.cc` + `dexter_musik.cc` 0 error/warning. File baru di folder board → **wajib lewat `scripts/build.py`** (reconfigure); `idf.py flash` saja tidak memungut file baru.
+  - **Tes di speaker 6/6 lolos:** layar muncul ±1,5 dtk setelah lagu mulai, posisi/durasi cocok, tahan BOOT, popup volume di atasnya, Hi Dexter di atas musik keras, ganti lagu dari HP.
+  - Cadangan sebelum flash: `D:\esp-backup\full-16des-hi-dexter-sebelum-layar-musik.bin`.
 
 ### Toolchain (laptop Windows Raihan)
 - **ESP-IDF v6.1.1** di `C:\esp\v6.1.1\esp-idf`, tools di `C:\Espressif\tools`, venv `C:\Espressif\tools\python\v6.1.1\venv`. Dipasang lewat **EIM** (cara resmi sejak v6.0). Source butuh ≥ 6.0.1; IDF 5.x tidak didukung. Versi extension VS Code (v2.3.x) **bukan** versi ESP-IDF.
@@ -146,7 +154,7 @@ Sejak 15 Des pakai `--wake-word custom` (Hi Dexter; frasa, threshold & model di 
 | `CONFIG_ESPTOOLPY_FLASHSIZE` | 16MB |
 | `CONFIG_SEND_WAKE_WORD_DATA` | **n** (8 Des, lewat `config.json` board) → bunyi "ting", rekaman wake word tidak dikirim |
 
-App 3,17 MB dari partisi 0x3f0000 → sisa 23% (15 Des, Hi Dexter; build kelima 2,55 MB / 38%).
+App 3,17 MB dari partisi 0x3f0000 → sisa 23% (15 Des, Hi Dexter; build kelima 2,55 MB / 38%). 16 Des (layar musik): 3.172.576 B, sisa ±23%.
 
 Opsi yang **belum** diubah, untuk nanti:
 - `WAKE_WORD_DETECTION_IN_LISTENING` (default n) — kalau y, percakapan bisa disela (barge-in).
@@ -166,6 +174,7 @@ Balik ke firmware sebelum muka Dexter (build kedua, bunyi "ting"; WiFi & Custom 
 Balik ke muka Dexter sebelum popup volume (build ketiga; touch masih kebalik): sama, file **`D:\esp-backup\xiaozhi-app-8des-muka.bin`** (disalin dari `build/xiaozhi.bin` 9 Des, identik dengan `xiaozhi_flashed.bin`).
 Balik ke popup volume sebelum layar teknis (build keempat, touch sudah benar): sama, file **`D:\esp-backup\xiaozhi-app-9des-volume.bin`**.
 **Sejak 15 Des (Hi Dexter):** partisi `assets` ikut berubah (model MultiNet, tanpa model Hi Jason) → file balik yang cuma partisi app **tidak cukup** lagi. Balik ke kondisi sebelum Hi Dexter (build kelima + WiFi + Custom OTA URL): `python -m esptool --chip esp32s3 -p COM5 -b 921600 write-flash 0x0 D:\esp-backup\full-15des-sebelum-hi-dexter.bin` (16 MB, dibaca 15 Des siang; terbukti dipakai buat rekam shot before). Atau build ulang dengan `--wake-word wn9_hijason_tts2` lalu `idf.py -p COM5 flash`.
+**Sejak 16 Des (layar musik):** balik ke Hi Dexter tanpa layar musik (build keenam + WiFi + Custom OTA URL): `python -m esptool --chip esp32s3 -p COM5 -b 921600 write-flash 0x0 D:\esp-backup\full-16des-hi-dexter-sebelum-layar-musik.bin` (16 MB, dibaca 16 Des ±00.3x).
 
 ### Koreksi atas catatan lama (1 Des 2026)
 - `wn9_hijason_tts2` **ada** di source — ikut komponen ESP-SR (muncul setelah `set-target`/`reconfigure`), bukan eksklusif builder xiaozhi.me. Terbukti di `scripts/build.py --list-wake-words`. Wake word **tidak hilang** saat build sendiri.
@@ -210,7 +219,7 @@ Sudah dicek: RAM dibersihkan (alkohol 99%), CMOS > 3 V, kapasitor dekat jack DC 
 | SSH | `ssh ai-server@10.42.0.1` dari PowerShell laptop (cadangan: `ssh ai-server@192.168.18.79` via LAN) |
 | Suspend | dimatikan total: `systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target` |
 | Docker | Docker Engine via `get.docker.com`, user di grup `docker`, `hello-world` lolos |
-| Container | `xiaozhi-esp32-server` (8000 WebSocket, 8003 OTA) + `harga-emas` (8090) sejak 5 Des; **`xiaozhi-relay`** (3000: dashboard + OTA + WebSocket, relay Gemini Live) sejak 6 Des. Sejak 15 Des malam relay `network_mode: host` (image `e60ce48-r2-musik`; `r1` disimpan) + soket `/run/user/1000/pulse`. Folder `~/xiaozhi-server/`, `restart: always` |
+| Container | `xiaozhi-esp32-server` (8000 WebSocket, 8003 OTA) + `harga-emas` (8090) sejak 5 Des; **`xiaozhi-relay`** (3000: dashboard + OTA + WebSocket, relay Gemini Live) sejak 6 Des. Sejak 15 Des malam relay `network_mode: host` + soket `/run/user/1000/pulse`. Image sejak 16 Des **`e60ce48-r3-keras`**; `r2-musik` & `r1` disimpan, folder `relay.r1`/`relay.r2` + `docker-compose.yml.r1`/`.r2`. Folder `~/xiaozhi-server/`, `restart: always` |
 | Soloist (musik) | layanan user `soloist.service` (`~/.config/systemd/user/`), key di `~/xiaozhi-server/soloist.env` (600), data `~/.local/share/soloist`, WebSocket `127.0.0.1:9090`, perangkat Spotify **Dexter**; speaker bayangan `dexter_music` (`~/.config/pipewire/pipewire.conf.d/dexter-music.conf`); `loginctl enable-linger ai-server`; **avahi-daemon dimatikan permanen** (bentrok UDP 5353) |
 | Dari HP di WiFi rumah | `http://192.168.18.79:8090` bisa (tidak ada AP isolation); dari data seluler tidak (Tahap 2) |
 
@@ -402,6 +411,13 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 - **Dua pengumum mDNS di satu IP rebutan UDP 5353** (avahi-daemon vs pengumum bawaan librespot/Soloist) → perangkat tidak muncul di HP (≈ dua master di satu bus).
 - **Layanan user butuh linger.** PipeWire & Soloist milik user `ai-server`; tanpa `loginctl enable-linger` keduanya mati begitu SSH ditutup (≈ task yang ikut mati saat serial monitor ditutup).
 - **Sesi Gemini Live ditutup Google kalau ±2 menit tanpa input** (`1008 client inactivity`) — wajar saat musik; relay membuka sesi baru saat user memanggil lagi.
+- **Limiter look-ahead ≈ current limit + FIFO:** sinyal ditunda 5 ms, jadi puncak sudah kelihatan sebelum keluar dan gain diturunkan halus duluan, bukan dipotong (clipping = pecah). Limiter cuma menjaga sisi digital; amp, speaker, dan suplai tetap bisa pecah atau brownout kalau musik keras terus-terusan.
+- **Bandingkan kenyaringan pakai rms "aktif"** (hening tidak dihitung). Bicara banyak jedanya, musik rapat: rms biasa bikin suara bicara kelihatan lebih pelan dari aslinya.
+- **Font LVGL kedua di file yang sama** lebih aman daripada menambah glyph ke font yang sudah dipakai: `line_height`/`base_line` font lama tidak berubah, jadi popup volume tidak bergeser.
+- **Modul layar yang cuma bergantung ke LVGL bisa dirender di PC** (LVGL dikompilasi native + buffer RGB565 → PNG) ≈ uji modul di breadboard sebelum masuk PCB: tata letak dan bit font dicek sebelum flash.
+- **`file(GLOB)` CMake dibaca saat configure.** File sumber baru → harus reconfigure (`scripts/build.py`); `idf.py flash` saja tidak memungutnya (link error).
+- **Prompt terminal = tanda lagi di mana:** `ai-server@ai-server:~$` = mini PC (SSH), `PS C:\...>` = laptop. `diff` di PowerShell = alias `Compare-Object` (membandingkan teks argumen, bukan isi file); `scp` yang dijalankan dari mini PC menganggap `D:` nama host.
+- **`docker stats --no-stream`** = task manager sekali foto per container (RAM/CPU). Dasar memutuskan mau dimatikan atau tidak.
 
 ---
 
@@ -455,6 +471,27 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Uji 22.24:** "Muterin lagu Hanidi" (salah transkrip) → `putar_lagu` → honeybee – Olivia Rodrigo → "Sip, putar honeybee…" → musik mulai 0,5 dtk setelah suara Dexter. Sesi Gemini ditutup Google ±2 menit (`1008 client inactivity`) → sambungan perangkat dibiarkan, musik jalan terus. **"Hi Dexter" tembus di atas musik** → musik berhenti → sesi Gemini baru → "Stop music" → `kontrol_musik stop`.
 - **Feedback Raihan:** di volume penuh + GAIN MAX98357A ke GND, **musik masih lebih pelan dari suara Dexter** → minta musik dibuat full. Dugaan: Spotify menormalkan kenyaringan lagu dan `parec` men-downmix stereo → mono, sedangkan suara Gemini lebih keras. Rencana: penguat digital di relay (mis. `MUSIK_GAIN_DB` + limiter supaya tidak pecah), dites telinga.
 
+**Bagian 3 — musik dikeraskan + layar musik (16 Des dini hari):**
+- **Relay r3-keras** (`musik.js`: `buatPengeras`/`buatMeter`; `app.js` 3 tempat kecil):
+  - Penguat digital `MUSIK_GAIN_DB` (6) + limiter look-ahead 5 ms (`MUSIK_BATAS_DBFS` −1, `MUSIK_LEPAS_MS` 200). Setelan lewat compose, tanpa build.
+  - Log `MUSIK level 30 dtk` (masuk/keluar, tekanan limiter) + `GILIRAN … | suara Dexter rms … dBFS`. Rms "aktif": blok 50 ms di bawah −50 dBFS tidak dihitung.
+  - Uji sinyal buatan 6/6: puncak −1,00 dBFS, potongan byte ganjil identik, CPU ±0,5% satu core.
+  - Deploy: backup `relay.r2` + `docker-compose.yml.r2` → staging `baru-r3` → diff (musik.js 124 baris, app.js 5 potongan, compose 1+3 baris) → build → up. Jalan pulang: `cp docker-compose.yml.r2 docker-compose.yml` lalu `docker compose up -d relay`.
+- **Hasil ukur (log 15 Des 23.44 – 16 Des 00.07):**
+  - Suara Dexter rms −13,0 s/d −19,7 dBFS (umumnya −15 s/d −18), puncak ±0.
+  - Musik sebelum dikuatkan −15 s/d −27 dBFS (puncak −2,5 s/d −9) → itu sebabnya kalah keras.
+  - Sesudah +6 dB: −11 s/d −21 dBFS, puncak −1,0. Limiter menekan maks 4,4 dB, rata-rata ≤ 1,4 dB.
+  - Raihan: musik "udah lebih kedengeran", tidak pecah.
+- **Harga yang dibayar:** di musik keras Dexter "agak budeg" (wake word bersaing dengan musik lewat udara, SNR turun). Diterima Raihan. Kompromi cepat: `MUSIK_GAIN_DB` 3–4. Proper: AEC dengan jalur referensi (EP 12).
+- **Layar musik** = build ketujuh (bagian 4). Tes 1–6 lolos, termasuk Hi Dexter tembus di atas musik volume tinggi.
+- **Konten:** shot Spotify EP 11 1–5 terekam → dibedah sesi Claude Code. Kerangka di `content/episodes/ep-11.md`.
+- **Bersih-bersih mini PC:**
+  - Dihapus: `~/tes-spotify` (`soloist.wav` diselamatkan ke `content/Footage/EP #11/`; log librespot tidak tersimpan), image `giof71/librespot`, `baru-r3`, `docker-compose.yml.baru`.
+  - `docker stats` 16 Des: relay 85 MiB, `xiaozhi-esp32-server` 106 MiB, `harga-emas` 42 MiB, keduanya CPU 0% → dua yang tidak dipakai **dibiarkan jalan** (keputusan Raihan; riwayat harga Galeri24 tetap terkumpul).
+  - Mematikan permanen nanti lewat `profiles` di compose. `docker compose stop` saja kalah oleh `restart: always` setelah reboot.
+- **Ide Raihan (belum dikerjakan):** ganti tampilan musik lewat suara + musik lanjut otomatis setelah disela (seperti Nest Mini saat ditanya di tengah lagu). Butuh relay melanjutkan Soloist setelah giliran selesai kalau musik dijeda karena wake word.
+- **Pantau di log:** dua giliran tercatat `jeda` 14,5 dan 28,8 dtk padahal "dari akhir ucapan" 11,3 dan 3,0 dtk. Kemungkinan `jeda` (diukur dari suara mic terakhir) meleset di sekitar musik, karena mic tidak dikirim selama musik. Satu giliran memang lambat ±11 dtk.
+
 ---
 
 ## 7. Keputusan yang sudah diambil
@@ -482,6 +519,9 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Tombol:** BOOT = mic, touch 1 = volume turun, touch 2 = volume naik (push-to-talk dilepas); popup volume tipis di tepi kanan — 9 Des 2026 (langkah 10c).
 - **Wake word "Hi Dexter"** lewat Custom Wake Word (MultiNet7 EN), threshold 15; permanen lewat `build.py --wake-word custom` — 15 Des 2026.
 - **Spotify (EP 11): opsi A — Spotify Connect langsung di ESP32 (cspot)**; Premium dibeli Raihan nanti (cek dulu paket yang dukung Connect). Kalau mentok: EP 11 jadi wake word + ingatan + suara, Spotify digeser (keputusan Raihan). Catatan Claude: sebelum nyerah masih ada jalur resmi Spotify Soloist (Linux, Agt 2026) di mini PC — 15 Des 2026. **Riset 15 Des malam** (bagian 6, *Spotify — hasil riset opsi A*): rekomendasi Claude **A no-go untuk EP 11**, vonis akhir setelah tes librespot di mini PC. **Premium Standard aktif 15 Des ±19.00** (akun Raihan dibuat 2023). **Tes malam:** A gugur (librespot: audio key ditolak), B lolos (Soloist di mini PC); Raihan lanjut ke B sampai musik keluar dari Dexter. **Jalan 15 Des 22.24** (relay r2-musik, Soloist layanan user, avahi dimatikan permanen, relay `network_mode: host`).
+- **Musik dikeraskan di relay** (penguat `MUSIK_GAIN_DB=6` + limiter, r3); Dexter agak budeg di musik keras diterima — 16 Des dini hari.
+- **Layar musik OLED** (rancangan disetujui Raihan) jadi tampilan bawaan saat musik. **Tahan BOOT** = mode senyum: tahan vol+ bentrok dengan volume naik terus, dan lewat suara ditunda karena wake word menjeda musik — 16 Des dini hari.
+- `harga-emas` & server xiaozhi lama **dibiarkan jalan** (±150 MiB, CPU 0%) — 16 Des.
 
 ## 8. Belum diputuskan
 
@@ -496,6 +536,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - Model Live final: 2.5 native audio (search gratis, berhenti 31 Mar 2027) vs 3.8 / 4 Live (search berbayar setelah billing) · ~~relay: Xiaozhi Universal Relay vs tulis sendiri~~ (dipilih Universal Relay, 6 Des) · SearXNG lokal sebagai cadangan search
 - "Colek" HP tiap pagi lewat FCM (Artharium sudah pakai FCM via Supabase) — opsional
 - Muka OLED tambahan: ekspresi sedih & kesel (ide Raihan 8 Des, nanti); mata mantul ikut level suara asli (sekarang berirama); `WAKE_WORD_DETECTION_IN_LISTENING` = bisa nyela pakai wake word saat Dexter mikir (perlu build)
+- Musik lanjut otomatis setelah disela + ganti tampilan musik lewat suara (ide Raihan 16 Des, perlu relay)
 
 ## 9. Menunggu / to-do kecil
 
@@ -510,7 +551,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - ~~**Muka OLED Dexter**~~ ✓ 8 Des malam (langkah 10b; before/after & take mikir/senyum sudah direkam).
 - ~~Commit langkah 10b~~ ✓ (`32a2b97`). Langkah 10c + layar teknis di-commit & **di-push** 9 Des (fork `4b43b84`, repo utama `39a5a8a`; dicek 12 Des).
 - Usulan persona (12 Des, opsional): kalau ditanya harga emas Antam, arahkan cari di **logammulia.com** (F02 11 Des sudah nyebut logammulia.com; rekaman lain sempat dari emasantam.id — tidak salah, cuma beda sumber).
-- **Deploy relay kecil** ke mini PC: gumaman `嗯` + timer peringatan MCP (sudah di repo, belum di container).
+- ~~**Deploy relay kecil** ke mini PC: gumaman `嗯` + timer peringatan MCP~~ ✓ ikut ter-deploy di r2-musik (15 Des malam).
 - ~~Flash & uji layar teknis Dexter~~ ✓ 9 Des 13.1x (setelah perbaikan pointer font). Belum dicek khusus: layar setel WiFi (BOOT saat menyambung) dan layar peringatan. Catatan lama: cek urutan bangun, layar setel WiFi (BOOT saat menyambung), dan peringatan (mis. matikan relay sebentar). Jalan pulang: **`D:\esp-backup\xiaozhi-app-9des-volume.bin`** (build keempat yang sedang jalan — popup volume, touch sudah benar; disalin dari `build/xiaozhi.bin` = `xiaozhi_flashed.bin`), `write-flash 0x20000`.
 - Relay kecil: hapus kiriman `abort` ke perangkat (firmware tidak kenal); subtitle pamitan jangan ikut dibuang aturan bisu.
 - ~~Persona: larang mengarang aksi & ingatan, "kurang jelas → minta diulang"~~ → aturan relay 9 Des; pantau di uji berikutnya.
@@ -523,7 +564,11 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Relay di ruangan ramai (15 Des, speaker di WiFi lain 192.168.0.x):** jawaban telat ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit nangkep obrolan sekitar (VAD relay tidak pernah lihat hening). Bersamaan firmware log `EspTcp: Send failed ... errno=11` dan `TCP receive failed ... errno=104` — cek ulang di WiFi rumah.
 - Persona bocor (15 Des): "**Kamu** tertarik coba…" dan "(Sumber: Wikipedia)" ikut diucapkan.
 - Hapus `sdkconfig.sebelum-hi-dexter` & `sdkconfig.hi-dexter-manual` di `firmware/xiaozhi-esp32` (salinan pembanding 15 Des, tidak ikut git).
-- **Spotify (opsi B, musik jalan 15 Des 22.24) — sisa, urut:** (1) **musik lebih keras** (feedback Raihan: masih kalah dari suara Dexter di volume penuh + GAIN ke GND) → penguat digital + limiter di relay; (2) rekam shot *before* (OLED senyum saat musik) **sebelum flash**; (3) **layar musik OLED** (rancangan disetujui Raihan: judul, penyanyi, garis waktu 1 px + bulatan kecil, ikon ⏮ ⏸/▶ ⏭ digambar sendiri di `font_ikon_dexter.c`, posisi/durasi; data dari subtitle `#MUSIK`) → **backup flash penuh kondisi Hi Dexter dulu** (`full-15des-sebelum-hi-dexter.bin` = sebelum Hi Dexter), lalu build + flash; (4) uji wake word di atas musik pada volume tinggi; (5) README relay bagian musik; (6) bersihkan `~/tes-spotify` + image `giof71/librespot`; (7) ganti build Soloist sebelum ±15 Mar 2027.
+- **Spotify — selesai 16 Des dini hari:** ~~(1) musik lebih keras~~ (r3) · ~~(2) shot before~~ · ~~(3) layar musik OLED~~ (build ketujuh) · ~~(4) Hi Dexter di atas musik keras~~ (tembus, agak budeg) · ~~(5) README relay musik~~ · ~~(6) bersihkan tes~~.
+- **Spotify — sisa:**
+  1. **Ganti build Soloist sebelum ±15 Mar 2027.**
+  2. Relay: musik lanjut otomatis setelah disela + ganti tampilan musik lewat suara (ide Raihan).
+  3. Sesi lain: rapikan mini PC (`harga-emas` & server xiaozhi lama → `profiles`; `relay.r1` + image r1 kalau r3 sudah stabil).
 - Rilis `v0.2.0` (Hi Dexter): image gabungan + uji di speaker, cara di `firmware/README.md`.
 
 ## 10. Risiko
@@ -547,6 +592,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 | WebSocket Soloist tanpa autentikasi; relay sekarang `network_mode: host` | Soloist cuma di `127.0.0.1:9090`; relay tetap cuma port 3000; dashboard pakai password |
 | avahi-daemon dimatikan permanen (nama `ai-server.local` hilang) | Semua akses lewat IP; jalan pulang `sudo systemctl enable --now avahi-daemon.socket avahi-daemon.service` (Soloist dimatikan dulu, rebutan UDP 5353) |
 | Spotify memutus klien tidak resmi (audio key ditolak di akun baru, login berubah — 2025–2026) / melanggar ToS | Tes di mini PC sebelum port apa pun; jalur resmi Soloist (B) atau Dexter sebagai remote (C) |
+| Musik dikeraskan: wake word kalah oleh musik ("budeg"); amp, speaker, dan suplai bekerja keras terus-terusan | Turunkan `MUSIK_GAIN_DB` (3–4) lewat compose. Limiter menjaga puncak digital di −1 dBFS. Proper: AEC + jalur referensi (EP 12). Speaker restart saat lagu keras = curigai brownout suplai |
 
 ---
 
@@ -555,7 +601,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - Laptop Windows (Git Bash/MINGW64 + PowerShell). Repo **`D:\VScode\Speaker-AI-Esp32`** (pindah 22 Nov dari path berspasi), GitHub **`RaihanAlfarij/speaker-ai-esp32`** (branch main, MIT).
 - Port speaker: **COM5** (CH343).
 - Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Relay: `relay.env` (rahasia) + volume Docker `relay-data` juga hanya di mini PC. Halaman tes: `D:\digital-human`.
-- Backup firmware: `D:\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume), `xiaozhi-app-9des-volume.bin` (build keempat — popup volume, sebelum layar teknis), `xiaozhi-app-9des-layar-teknis.bin` (build kelima — layar teknis Dexter, sebelum Hi Dexter), `full-15des-sebelum-hi-dexter.bin` (flash penuh 16 MB, 15 Des — build kelima + WiFi & Custom OTA URL; satu-satunya jalan balik penuh dari Hi Dexter).
+- Backup firmware: `D:\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume), `xiaozhi-app-9des-volume.bin` (build keempat — popup volume, sebelum layar teknis), `xiaozhi-app-9des-layar-teknis.bin` (build kelima — layar teknis Dexter, sebelum Hi Dexter), `full-15des-sebelum-hi-dexter.bin` (flash penuh 16 MB, 15 Des — build kelima + WiFi & Custom OTA URL; satu-satunya jalan balik penuh dari Hi Dexter), `full-16des-hi-dexter-sebelum-layar-musik.bin` (flash penuh 16 MB, 16 Des — build keenam Hi Dexter + WiFi & Custom OTA URL, sebelum layar musik).
 - Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `hardware/schematics/` (wiring.svg) · `firmware/README.md` (panduan build, EN; versi lama `docs/arsip/build-firmware-22nov.md`) · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0011) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/` + sampel suara `sampel_suara.py`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
@@ -576,3 +622,4 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 | 8 Des | EP 09 tayang (7 Des). Langkah 10 di speaker: suara **Orus** (audisi 16 suara), persona **Dexter gue/lu**, tidur 60 dtk, tutup mic lewat ucapan, nyela pakai wake word tanpa putus (fix 1007), rekaman wake word dibuang, aturan bisu dipersempit; **build firmware kedua** (`SEND_WAKE_WORD_DATA=n` → bunyi "ting"). Malam: **muka OLED Dexter** (build ketiga: jam gulir, mata dengerin/mikir/ngomong/senyum) + relay kirim emosi muka + kunci mikir |
 | 9 Des | Dini hari (langkah 10c): **ingatan Dexter** (ringkasan otomatis per sesi), aturan percakapan di relay, suara pelan/jauh tertangkap (derau persentil 20); **build keempat**: popup volume tipis di tepi kanan, touch jadi tombol volume (ternyata TTP223 aktif HIGH — sempat terbaca kebalik), BOOT = mic; **volume & lampu lewat suara** (tool MCP perangkat); **layar teknis Dexter** (mata bangun pelan-pelan saat boot, teks santai): siang sempat boot loop (pointer font menggantung), diperbaiki, jalan 13.1x |
 | 15 Des | **Repo dirapihin (checkpoint):** semua README jadi bahasa Inggris (root jadi pintu depan: fitur, wiring, langkah build, dua pilihan otak: server resmi / relay sendiri), README baru di `docs/`, `docs/decisions/`, `docs/sessions/`, `content/`; skematik wiring `hardware/schematics/wiring.svg`; panduan build pindah ke `firmware/README.md`; `pinout.md` disamakan dengan firmware 9 Des; kode Kotlin Artharium dihapus; catatan uji relay dipisah ke `server/relay/TUNING-LOG.md`. Siang: **rilis firmware `v0.1.0`** di GitHub (image siap flash lewat browser, tanpa ESP-IDF; README *Option A prebuilt*), persona Dexter disusun ulang & disimpan di repo, About repo diisi (deskripsi, link IG, 8 topic). Sore: **wake word "Hi Dexter"** (Custom Wake Word MultiNet7, threshold 15, ±2 m) — backup flash penuh, build & tes di speaker, shot before/after hook EP 11, permanen lewat `build.py --wake-word custom` (fork `c3961e8`, repo `c8e2538`), README diperbarui. Malam: **riset Spotify opsi A** → rekomendasi no-go untuk EP 11 (audio key ditolak di akun baru, cspot induk tidak dirawat, IDF 6 / Mbed TLS 4, RAM internal); **Premium Standard aktif**; tes di mini PC: librespot ditolak audio key (A gugur), **Soloist muter lagu asli lewat speaker bayangan (B lolos)**; 22.24 **musik Spotify keluar dari Dexter** ("puterin lagu honeybee", relay r2-musik) |
+| 16 Des | Dini hari: **musik dikeraskan** (relay r3: penguat +6 dB + limiter, level musik & suara Dexter di log; musik setara suara Dexter, Dexter agak budeg di musik keras) · shot Spotify EP 11 1–5 terekam · **layar musik OLED** (build ketujuh: judul, penyanyi, garis waktu, ⏮ ⏸ ⏭, posisi/durasi; tahan BOOT = mode senyum) · README relay musik · bersih-bersih mini PC · kerangka EP 11 |

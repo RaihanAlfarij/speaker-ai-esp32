@@ -59,8 +59,11 @@ def anims(seg):
 
 
 def kfs(seg):
+    # CapCut menyimpan waktu keyframe = detik di file sumber; plan = detik dari awal klip.
+    # Nilai negatif = titik di luar klip (draft lama yang ditulis builder sebelum 16 Des 2026).
+    src, speed = (seg.get("source_timerange") or {}).get("start", 0), float(seg.get("speed") or 1)
     return [{"prop": c["property_type"],
-             "points": [[round(k["time_offset"] / 1e6, 4), *[round(v, 5) for v in k["values"]]]
+             "points": [[round((k["time_offset"] - src) / speed / 1e6, 4), *[round(v, 5) for v in k["values"]]]
                         for k in c["keyframe_list"]]} for c in seg.get("common_keyframes") or []]
 
 

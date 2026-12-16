@@ -51,11 +51,12 @@ def fpath(f):
 def main_mat(seg, new, cat):
     return next(m for m in new[cat] if m["id"] == seg["material_id"])
 
-def kf(prop, pts):
+def kf(prop, pts, src=0.0, speed=1.0):
+    # plan: detik dari awal klip; CapCut: detik di FILE SUMBER (terbukti 16 Des 2026, EP 10/11)
     return {"id": uid(), "material_id": "", "property_type": prop,
             "keyframe_list": [{"id": uid(), "curveType": "Line", "graphID": "",
                                "left_control": {"x": 0.0, "y": 0.0}, "right_control": {"x": 0.0, "y": 0.0},
-                               "time_offset": int(round(p[0] * 1e6)), "values": [float(v) for v in p[1:]],
+                               "time_offset": int(round((src + p[0] * speed) * 1e6)), "values": [float(v) for v in p[1:]],
                                "string_value": ""} for p in pts]}
 
 def set_time(seg, t, end, src=None, speed=1.0):
@@ -94,7 +95,7 @@ def video_seg(it, overlay=False):
     sc = float(it.get("scale", 1.0))
     seg["clip"]["scale"] = {"x": sc, "y": sc}
     seg["clip"]["transform"] = {"x": float(it.get("x", 0.0)), "y": float(it.get("y", 0.0))}
-    seg["common_keyframes"] = [kf(k["prop"], k["points"]) for k in it.get("keyframes", [])]
+    seg["common_keyframes"] = [kf(k["prop"], k["points"], 0.0 if photo else float(it.get("src", 0)), speed) for k in it.get("keyframes", [])]
     seg["keyframe_refs"] = []
     if overlay:
         seg["render_index"] = PACK["video"]["overlay_plain"]["segment"].get("render_index", 2)
@@ -182,6 +183,9 @@ def audio_seg(it, bundle, path=None):
     if path:
         mat.update(path=path, name=os.path.basename(path), duration=int(round(info(path)["dur"] * 1e6)),
                    music_id=str(uuid.uuid4()), wave_points=[], local_material_id="")
+    # style pack membawa "Isolate voice" dari EP 6: di klip lagu instrumennya hilang (EP 11) -> selalu dimatikan
+    for v in new.get("vocal_separations", []):
+        v.update(choice=0, removed_sounds=[], time_range=None, production_path="", final_algorithm="", enter_from="")
     set_time(seg, it["t"], it["end"], it.get("src", 0))
     if seg["source_timerange"]["start"] + seg["source_timerange"]["duration"] > mat["duration"] + 40_000:
         problems.append(f"audio {mat['name']} @{it.get('src')}: lewat durasi file")
@@ -192,7 +196,10 @@ def audio_seg(it, bundle, path=None):
         seg["extra_material_refs"].append(fade_ref(it.get("fade_in", 0), it.get("fade_out", 0)))
     return seg
 
-vo = [audio_seg(i, PACK["audio"]["vo"], fpath(i["file"])) for i in PLAN["vo"]]
+# "track" opsional per item VO (mis. "vo1"/"vo2" bergantian supaya klip bisa ditarik); tanpa itu semua di satu track
+vo_tracks = {}
+for i in PLAN["vo"]:
+    vo_tracks.setdefault(i.get("track", "vo1"), []).append(audio_seg(i, PACK["audio"]["vo"], fpath(i["file"])))
 def lib(kind, name):
     if name not in PACK[kind]:
         problems.append(f"{kind} '{name}' tidak ada di style pack. Tersedia: {sorted(PACK[kind])}")
@@ -202,7 +209,7 @@ sfx = [audio_seg(i, lib("sfx", i["name"])) for i in PLAN.get("sfx", []) if lib("
 mus = [audio_seg(i, lib("music", i["name"])) for i in PLAN.get("music", []) if lib("music", i["name"])]
 
 # urutan track mengikuti EP 6: video, overlay, teks label, audio, teks utama, caption
-tracks += ttracks[:2] + [track("audio", vo)] + ([track("audio", sfx)] if sfx else []) \
+tracks += ttracks[:2] + [track("audio", v) for _, v in sorted(vo_tracks.items())] + ([track("audio", sfx)] if sfx else []) \
     + ([track("audio", mus)] if mus else []) + ttracks[2:] + cap_track
 for n, t in enumerate(tracks):
     for s in t["segments"]:
@@ -232,6 +239,10 @@ for m in M.get("videos", []) + [a for a in M.get("audios", []) if a.get("type") 
 durs = [s["target_timerange"]["duration"] / 1e6 for s in vs]
 print(json.dumps({"shots": len(vs), "avg_shot": round(sum(durs) / len(durs), 2), "max_shot": round(max(durs), 2),
                   "timeline_s": round(end / 1e6, 2), "tracks": [(t["type"], len(t["segments"])) for t in tracks]}))
+# aturan Raihan 16 Des 2026: tiap caption punya kata kunci kuning (peringatan saja, tidak menggagalkan)
+for it in PLAN.get("texts", []):
+    if it.get("role") == "caption_free" and not any(r[1] and r[1][0] > .9 and r[1][2] < .3 for r in it.get("runs") or []):
+        print(f"PERINGATAN caption tanpa kata kuning: {it['t']:.2f} {it.get('text') or ''.join(r[0] for r in it.get('runs', []))!r}")
 if problems:
     print("MASALAH:\n  " + "\n  ".join(problems)); sys.exit(1)
 

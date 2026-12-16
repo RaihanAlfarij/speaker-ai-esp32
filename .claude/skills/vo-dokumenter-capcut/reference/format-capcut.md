@@ -22,7 +22,12 @@ dibuka normal.
 - `clip.transform` x/y dalam satuan setengah kanvas; y positif = atas. `clip.scale` relatif
   terhadap ukuran fit.
 - Keyframe ada di `segment.common_keyframes[]`: `property_type` dan `keyframe_list[]` berisi
-  `time_offset` (µs dari awal segmen) dan `values`.
+  `time_offset` dan `values`. **`time_offset` = µs di FILE SUMBER** (awal klip = `source_timerange.start`), **bukan**
+  dari awal segmen. Terbukti 16 Des 2026: keyframe buatan Raihan di EP 6/8/9/10/11 semuanya begitu, dan 7 dari 7 zoom
+  EP 10 yang ditulis builder lama (dari awal segmen) **diam di nilai akhir** di hasil ekspor. Builder sudah diperbaiki.
+  Klip dengan speed ≠ 1 belum diuji (builder memakai `src + t × speed`).
+- Keyframe volume: `KFTypeVolume`, `values` = volume linear, aturan waktunya sama (ducking lagu EP 11,
+  terbukti jalan di hasil ekspor 16 Des 2026).
 
 ## Material dan rujukan
 

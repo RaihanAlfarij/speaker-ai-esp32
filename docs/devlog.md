@@ -4,6 +4,47 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-16 (malam) — EP 11 selesai: bedah footage → draft CapCut → master
+
+- **Footage:** 20 klip dibedah dan di-rename (skema A01…D04, bisa dibalik), inventaris di `ep-11-inventaris.md`.
+- **Naskah & VO:** versi Raihan, 13 kalimat satu take. VO 11 ("masih cempreng") dibuang.
+- **Edit:** draft v1 → v3 (52 → 64,5 dtk). Revisi Raihan: musik & VO gantian, suara dari file utuh per rekaman, lagu kedua ikut kedengeran, lagu mengecil di bawah VO, klip landscape digeser, caption kuning.
+- **Temuan penting:** CapCut menyimpan waktu keyframe = detik di file sumber, bukan dari awal klip. Zoom tulisan `build_draft.py` selama ini diam di nilai akhir (7 dari 7 di ekspor EP 10). Builder, `draft_to_plan.py`, dan dokumen skill diperbaiki. Keyframe volume terbukti jalan di ekspor EP 11.
+- **Masalah di ekspor:** skrip menyalin setelan pemisah vokal CapCut dari EP 6 ke semua klip suara, jadi instrumen lagu hilang. Ketahuan waktu QC spektrum; bagian lagu di master disusun ulang dari file asli (video tidak di-encode ulang), builder diperbaiki.
+- **Perintah suara di D01:** "ganti musik" pertama dijawab "musik sudah dihentikan", baru berhasil di perintah kedua → yang dipakai yang kedua.
+- **Hasil:** master −12,0 LUFS / TP −1,4, 64,6 dtk; 2 varian sampul; caption IG + TikTok di `ep-11.md`.
+- **Berikutnya:** posting, Insight ≥ 24 jam, brief EP 12 (ganti speaker).
+
+**File diubah:** `content/episodes/ep-11.md`, `content/episodes/ep-11-inventaris.md` (baru), `docs/catatan/konten.md` (+ Project), skill `vo-dokumenter-capcut` (`SKILL.md`, `format-plan.md`, `format-capcut.md`, `build_draft.py`, `draft_to_plan.py`), devlog ini.
+
+---
+
+## 2026-12-16 (01.46) — Gambaran: Dexter jadi produk siap jual ke umum
+
+Peta sederhana untuk Raihan (belum ada keputusan): (1) otak pindah dari mini PC rumah ke server online + Gemini berbayar; perkiraan kasar biaya suara Gemini Live ±$5/orang/bulan untuk 15 menit ngobrol per hari (harga pihak ketiga Okt 2026: ±$0,005/mnt masuk, ±$0,018/mnt keluar; tagihan nyata lebih besar karena konteks ditagih ulang tiap giliran) → perlu langganan atau harga yang menutup biaya; model sekarang berhenti 31 Mar 2027 → server harus gampang ganti model. (2) Setup tanpa terminal/dashboard: setel WiFi dari HP, update firmware otomatis, musik versi aman. (3) Badan barang: PCB, casing, modul ESP32 bersertifikat, 2 mic + peredam gema, keamanan baterai, QC per unit. (4) Legal Indonesia: badan usaha + NIB, sertifikasi Komdigi per merek/tipe (uji WiFi di lab dalam negeri/MRA sejak 15 Jan 2026), manual & kartu garansi bahasa Indonesia, UU PDP (rekaman suara & ingatan Dexter), cek merek di DJKI, atribusi MIT. (5) Purna jual: garansi, servis, server harus nyala terus (kalau usaha berhenti, unit pembeli ikut mati → pertimbangkan jalan self-host open-source).
+
+**File diubah:** devlog ini.
+
+---
+
+## 2026-12-16 (01.38) — Riset: musik kalau Dexter dijual
+
+Jalur Soloist + Web API + perintah suara tidak bisa ikut dijual (key Soloist per pengguna, binary tidak boleh disebar). Jalur resmi Spotify (Commercial Hardware) hanya untuk perusahaan, wajib sertifikasi, dan partner pun dilarang bikin suara/pencarian sendiri (suara cuma lewat Alexa/Google). Modul pre-certified: Linkplay, StreamUnlimited. Opsi (kit + bawa akun sendiri / unit jadi + modul resmi / radio-podcast-file lokal) dicatat di `teknis.md` (bawah Developer Policy). Arah menunggu Raihan.
+
+**File diubah:** `docs/catatan/teknis.md` (+ Project), devlog ini.
+
+---
+
+## 2026-12-16 (01.33) — Riset: udah ada belum speaker AI yang muter Spotify?
+
+Jawaban: sudah (Echo/Nest; DIY terdekat Home Assistant Voice PE + Music Assistant sebagai Spotify Connect + perintah LLM lewat script). Di ekosistem ESP32: penerima Spotify Connect tanpa AI (squeezelite-esp32/cspot, StreamCore32), fork xiaozhi pemutar musik non-Spotify. Belum ketemu xiaozhi + Soloist + perintah suara, tapi itu bukan bukti tidak ada → EP 11 jangan klaim "pertama".
+
+**Temuan penting:** Developer Policy Spotify III.3 melarang kontrol Spotify lewat suara / asisten AI (berlaku juga tier Personal, versi 7 Jan 2027). Tool `putar_lagu` masuk kategori ini. Dicatat di `teknis.md` (bawah ToS) dan `konten.md` (status EP 11). Keputusan adegan perintah suara di EP 11: Raihan.
+
+**File diubah:** `docs/catatan/teknis.md`, `docs/catatan/konten.md` (+ Project keduanya), devlog ini.
+
+---
+
 ## 2026-12-16 (dini hari) — Musik dikeraskan + layar musik OLED, shot Spotify EP 11 lengkap
 
 - **Relay r3-keras** (`musik.js`, `app.js`, compose):

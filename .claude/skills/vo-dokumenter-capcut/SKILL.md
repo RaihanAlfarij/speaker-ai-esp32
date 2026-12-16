@@ -43,6 +43,11 @@ Baca dulu:
 4. Subtitle **dua warna**: putih + kata kunci kuning, sepertiga bawah, **tanpa emoji**
    (gaya template `逐词高亮-黄`). Auto caption & template itu **Pro** di CapCut free (tes 3 Des) → caption
    dibuat Claude Code sebagai teks native peran `caption_free`, teksnya **sesuai ucapan di VO** (bukan naskah).
+   **Setiap potongan caption wajib punya kata kunci kuning** (`[1, 0.863, 0]`), termasuk yang pendek dan suara
+   asli/jawaban Dexter (keputusan Raihan 16 Des, EP 11 — dia mewarnai sendiri yang terlewat). Pilih kata yang membawa
+   isi: benda, nama, angka, hasil (`ASISTEN RAKITAN`, `WAKE WORD`, `OLIVIA RODRIGO`, `HP`), bukan kata sambung.
+   **Satu kata saja** per potongan (Raihan: `MODE PERTAMA,` → `PERTAMA`; tanda baca tetap putih), kecuali nama orang/judul
+   yang memang satu kesatuan → kuning penuh (`OLIVIA RODRIGO`, `STOP THE WEDDING`). Kalimat panjang boleh dipecah dua baris (`\n`) sebelum kata kuningnya.
 5. Durasi target **30–45 dtk** untuk EP progress (EP 6 = ±60 dtk).
 6. Kanvas **1080×1920, 30 fps**.
 7. **CapCut free, jangan update lagi** (sekarang 9.9.0; draft versi baru bisa terenkripsi — matikan auto-update).
@@ -179,6 +184,22 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
 - Versi pilihan Raihan EP 10: `ASISTEN RAKITAN GUE` / `PUNYA NAMA BARU` + punchline kecil `GUE AJA DIINGETIN.`
   (salinan peran `alert_label`) yang muncul **tepat saat suaranya** ngoreksi + pop. Bahasa omongan ("aja") >
   bahasa tulisan ("bahkan"). Jangan lebay ("ngambek/marah") kalau di footage nadanya sopan.
+
+## Pelajaran EP 11 (16 Des 2026)
+
+- **Keyframe = waktu file sumber** (lihat `reference/format-capcut.md`). Semua zoom tulisan builder sebelum 16 Des diam di
+  nilai akhir; sejak EP 12 zoom beneran bergerak, jadi pakai seperlunya dan bilang ke Raihan.
+- **Lagu yang jadi isi cerita tidak ditumpuk VO:** lagunya sendirian ±2–3 dtk, lalu turun ±0,4 dtk ke ±13 dB di bawah VO
+  dan tetap kedengeran tipis. Musik latar berhenti selama lagu itu main.
+- **Pemisah vokal CapCut (`vocal_separations`, `choice` 2) dulu ikut tersalin dari style pack EP 6** ke semua klip `vo`
+  (EP 7–11). Di VO hampir tidak terasa, di klip lagu instrumennya hilang (bass −20 dB) dan klipnya diunggah CapCut untuk
+  diproses. Builder sekarang selalu mematikannya. **QC ekspor: bandingkan spektrum klip lagu dengan file aslinya**, bukan
+  cuma levelnya. Penyelamatan tanpa ekspor ulang: `content/Footage/EP #11/_backup-draft/pulihkan_musik_ep11.py`.
+- Ukur level dengan kanal asli atau `pan=mono|c0=0.5*c0+0.5*c1`; `-ac 1` di jalur float terbaca 3 dB lebih keras.
+- **Suara = file utuh per rekaman** (`Suara utuh - *.wav`, detik di file = detik di rekaman, level sudah rata), bukan
+  potongan pendek: Raihan mau bisa narik klip ke bagian mana pun. Contoh: `content/Footage/EP #11/_backup-draft/suara_utuh_ep11.py`.
+- **Cek perintah suara vs jawabannya** di transkrip sebelum dipasangkan (EP 11: perintah pertama dijawab "musik sudah dihentikan").
+- Footage landscape bisa digeser (pan) di kanvas 9:16: tegakkan dulu jadi 1920×1080, skala ±3,7, keyframe posisi X.
 
 ## Batasan yang perlu dikatakan ke user
 

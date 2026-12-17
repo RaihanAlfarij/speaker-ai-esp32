@@ -18,12 +18,13 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 - Volume control with two touch pads or by voice, with an on-screen volume popup.
 - Voice control of a demo lamp over MCP (the Model Context Protocol, which lets the AI call device functions).
 - With the self-hosted server: real-time Gemini Live voice, Google Search for live information (e.g. today's gold price), a custom persona and voice, and memory of past conversations.
+- With the self-hosted server: **Spotify music from the speaker itself** (Premium required). Soloist, Spotify's official headless Connect client, runs on the server, and the relay streams its audio to the speaker. The OLED shows the title, artist and progress. Starting a song from the Spotify app alone doesn't reach the speaker. See [how playback works](server/relay/README.md#music-spotify).
 
 **Planned**
 
 - WS2812 LED ring as a status light.
 - Battery power (1S2P 18650) and a 3D-printed enclosure.
-- Music, MQTT and Home Assistant integrations.
+- MQTT and Home Assistant integrations.
 - Bluetooth output to other speakers. This is postponed because the ESP32-S3 has no Bluetooth Classic.
 
 ## Status
@@ -34,7 +35,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 | 1 | Breadboard + stock xiaozhi firmware | ✅ Done (19 Nov 2026) |
 | 2 | Self-built firmware + self-hosted AI server | 🟡 Firmware ✅ (1 Dec). Gemini Live relay running since 6 Dec, now tuning |
 | 3 | Firmware mods: OLED face, touch, LED ring | 🟡 OLED face ✅, touch volume ✅, LED ring pending |
-| 4 | Music & IoT plugins | ⚪ Not started |
+| 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), IoT pending |
 | 5 | Battery power + enclosure | ⚪ Not started |
 | 6 | v1.0 release | ⚪ Not started |
 

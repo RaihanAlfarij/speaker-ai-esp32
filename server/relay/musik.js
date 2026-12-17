@@ -6,6 +6,7 @@
 // Client Credentials; cuma katalog publik, tanpa login user).
 const WebSocket = require('ws');
 const { spawn } = require('child_process');
+const suara = require('./suara'); // [Raihan] 17 Des: tuning suara (EQ + volume) sebelum limiter
 
 const AKTIF = ['on', 'true', '1'].includes((process.env.RELAY_MUSIK || '').trim().toLowerCase());
 const SOLOIST_WS = (process.env.SOLOIST_WS || 'ws://127.0.0.1:9090').trim();
@@ -19,6 +20,8 @@ let sock = null;
 let tersambungDicatat = false;
 let gagalDicatat = false;
 const status = { logged_in: false, is_active: false, status: 'idle', judul: '' };
+// [Raihan] 17 Des 2026: kapan relay terakhir mengirim pause ke Soloist. Event 'playing' sesaat setelahnya bukan dari HP.
+let terakhirJedaRelay = 0;
 // Info lagu untuk layar OLED: dari hasil cari (perkiraan awal), lalu ditimpa event Soloist
 const kini = { uri: '', judul: '', artis: '', durasi_ms: 0, posisi_ms: 0, posisi_at: 0, speed: 1 };
 const pendengar = new Set();
@@ -80,6 +83,8 @@ function sambung() {
   s.on('message', (data) => {
     let m;
     try { m = JSON.parse(data.toString()); } catch (e) { return; }
+    const statusSebelum = status.status;
+    const aktifSebelum = status.is_active;
     if (m.type === 'auth_state') {
       status.logged_in = !!m.logged_in;
       status.is_active = !!m.is_active;
@@ -101,9 +106,18 @@ function sambung() {
     } else if (m.type === 'error') {
       logger.warn(`[musik] Soloist menolak perintah: ${m.message}`);
     }
-    for (const fn of pendengar) {
-      try { fn(m); } catch (e) { logger.warn(`[musik] pendengar error: ${e.message}`); }
+    // [Raihan] 17 Des 2026: satu baris per event Soloist (kecuali posisi lagu yang rutin), supaya urutan event saat
+    // Dexter dipilih / diputar dari HP kelihatan di log. Perubahan status dikirim ke pendengar sebagai 'status_berubah'.
+    if (m.type !== 'position_sync' && !(m.type === 'playback_state' && status.status === statusSebelum && status.is_active === aktifSebelum)) {
+      logger.info(`[musik] Soloist ${m.type}: status ${statusSebelum}${status.status !== statusSebelum ? ' -> ' + status.status : ''}, aktif ${status.is_active ? 'ya' : 'tidak'}${m.type === 'track_changed' ? ', lagu "' + status.judul + '"' : ''}`);
     }
+    const kirim = (ev) => {
+      for (const fn of pendengar) {
+        try { fn(ev); } catch (e) { logger.warn(`[musik] pendengar error: ${e.message}`); }
+      }
+    };
+    kirim(m);
+    if (status.status !== statusSebelum) kirim({ type: 'status_berubah', dari: statusSebelum, ke: status.status });
   });
   s.on('error', (e) => {
     if (!gagalDicatat) logger.warn(`[musik] Soloist belum bisa dihubungi (${SOLOIST_WS}): ${e.message}. Dicoba ulang tiap 5 dtk.`);
@@ -133,8 +147,14 @@ function siap() {
 
 function perintah(obj) {
   if (!sock || sock.readyState !== WebSocket.OPEN) return false;
+  if (obj && obj.command === 'pause') terakhirJedaRelay = Date.now(); // [Raihan] 17 Des
   sock.send(JSON.stringify(Object.assign({ type: 'command' }, obj)));
   return true;
+}
+
+// [Raihan] 17 Des 2026: true kalau relay sendiri yang mengirim pause dalam `ms` terakhir
+function baruDijedaRelay(ms) {
+  return Date.now() - terakhirJedaRelay < ms;
 }
 
 function onEvent(fn) {
@@ -219,8 +239,11 @@ function buatMeter() {
   };
 }
 
-function buatPengeras() {
-  const gain = Math.pow(10, GAIN_DB / 20);
+// [Raihan] 17 Des: opsi.pre = pemroses tuning suara (EQ + volume, suara.js) sebelum penguat; opsi.gainDb = penguat lain
+// (suara Dexter: 0 dB, cuma limiter); opsi.lapor(ringkasan) dipanggil tiap 1 dtk untuk meter di dashboard.
+function buatPengeras(opsi = {}) {
+  const gain = Math.pow(10, (opsi.gainDb === undefined ? GAIN_DB : opsi.gainDb) / 20);
+  const pre = opsi.pre || null;
   const batas = Math.pow(10, BATAS_DBFS / 20);
   const batasPagar = batas * Math.pow(10, 0.1 / 20);
   const L = Math.round(RATE * 0.005);            // look-ahead 5 ms = 120 sampel (musik telat 5 ms, tidak terasa)
@@ -232,6 +255,7 @@ function buatPengeras() {
   const keluar = buatMeter();
   let i = 0, g = 1, sisa = null;
   let gMin = 1, jmlTekan = 0, nTekan = 0, nAktif = 0, nPagar = 0;
+  let dN = 0, dGMin = 1, dAktif = 0, dPuncakMasuk = 0, dPuncakDorong = 0, dPuncakKeluar = 0; // ringkasan 1 dtk
   return {
     proses(buf) {
       if (sisa) { buf = Buffer.concat([sisa, buf]); sisa = null; }
@@ -241,7 +265,7 @@ function buatPengeras() {
       for (let k = 0; k < n; k++) {
         const asli = buf.readInt16LE(k * 2) / 32768;
         masuk.isiSampel(asli);
-        const x = asli * gain;
+        const x = (pre ? pre.proses(asli) : asli) * gain;
         const ax = x < 0 ? -x : x;
         const s = tunda[i];
         let target = butuh[i];                   // gain yang dibutuhkan sampel yang sedang keluar
@@ -258,6 +282,20 @@ function buatPengeras() {
         if (g < gMin) gMin = g;
         jmlTekan += g; nTekan++;
         if (g < 0.989) nAktif++;                 // menekan > 0,1 dB
+        if (opsi.lapor) {
+          const am = asli < 0 ? -asli : asli;
+          if (am > dPuncakMasuk) dPuncakMasuk = am;
+          if (ax > dPuncakDorong) dPuncakDorong = ax;
+          const ay2 = y < 0 ? -y : y;
+          if (ay2 > dPuncakKeluar) dPuncakKeluar = ay2;
+          if (g < dGMin) dGMin = g;
+          if (g < 0.989) dAktif++;
+          if (++dN >= RATE) {
+            opsi.lapor({ puncakMasukDb: keDb(dPuncakMasuk), puncakSebelumLimiterDb: keDb(dPuncakDorong), puncakKeluarDb: keDb(dPuncakKeluar),
+              tekanMaksDb: -keDb(dGMin), aktifPersen: Math.round(100 * dAktif / dN), batasDb: BATAS_DBFS });
+            dN = 0; dGMin = 1; dAktif = 0; dPuncakMasuk = 0; dPuncakDorong = 0; dPuncakKeluar = 0;
+          }
+        }
       }
       return out;
     },
@@ -275,7 +313,9 @@ function buatPengeras() {
 // Rekam monitor speaker bayangan: PCM 16-bit, 24 kHz, mono (format yang dimakan encoder Opus relay).
 // [Raihan] 15 Des malam: lewat penguat + limiter (kalau MUSIK_GAIN_DB > 0), level dicatat tiap 30 dtk dengan label sesi.
 function mulaiTangkap(onPcm, label) {
-  const pengeras = GAIN_DB > 0 ? buatPengeras() : null;
+  // [Raihan] 17 Des: dengan tuning suara aktif, musik selalu lewat pengeras (EQ -> penguat -> limiter), juga saat MUSIK_GAIN_DB=0,
+  // supaya boost EQ tidak memotong kasar
+  const pengeras = (GAIN_DB > 0 || suara.AKTIF) ? buatPengeras({ pre: suara.AKTIF ? suara.buatPemroses('musik') : null, lapor: (r) => suara.laporMeter('musik', r) }) : null;
   const meter = pengeras ? null : buatMeter();
   const p = spawn('parec', ['-d', MUSIK_SUMBER, '--raw', '--format=s16le', '--rate=24000', '--channels=1', '--latency-msec=60']);
   p.stdout.on('data', (d) => {
@@ -285,7 +325,7 @@ function mulaiTangkap(onPcm, label) {
   });
   const tag = label ? `[${label}]` : '[musik]';
   const t = setInterval(() => {
-    if (pengeras) logger.info(`${tag} MUSIK level 30 dtk (penguat +${GAIN_DB} dB, batas ${BATAS_DBFS} dBFS): ${pengeras.laporan()}`);
+    if (pengeras) logger.info(`${tag} MUSIK level 30 dtk (penguat +${GAIN_DB} dB, batas ${BATAS_DBFS} dBFS, tuning ${suara.AKTIF ? suara.ringkas() : 'mati'}): ${pengeras.laporan()}`);
     else { logger.info(`${tag} MUSIK level 30 dtk (penguat mati): ${meter.teks()}`); meter.reset(); }
   }, 30000);
   const selesai = () => clearInterval(t);
@@ -296,4 +336,4 @@ function mulaiTangkap(onPcm, label) {
   return p;
 }
 
-module.exports = { AKTIF, init, siap, perintah, onEvent, cariLagu, mulaiTangkap, status, setPerkiraan, infoLagu, buatMeter, buatPengeras };
+module.exports = { AKTIF, init, siap, perintah, baruDijedaRelay, onEvent, cariLagu, mulaiTangkap, status, setPerkiraan, infoLagu, buatMeter, buatPengeras };

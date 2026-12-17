@@ -23,6 +23,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY package*.json ./
 COPY app.js ./
 COPY musik.js ./
+COPY suara.js ./
 COPY providers ./providers
 COPY public ./public
 COPY sessions/.gitkeep ./sessions/.gitkeep

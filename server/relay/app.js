@@ -28,6 +28,7 @@ const QwenOmniProvider = require('./providers/qwen_omni');
 const LlamaLiquidLfm3Provider = require('./providers/llama-liquid-lfm3');
 const providersConfig = require('./providers/config');
 const musik = require('./musik'); // [Raihan] 15 Des 2026: musik Spotify lewat Soloist
+const suara = require('./suara'); // [Raihan] 17 Des 2026: tuning suara speaker (EQ, low cut, volume musik & suara)
 
 // Configuration
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -117,6 +118,18 @@ const RELAY_END_WAIT_MS = Number(process.env.RELAY_END_WAIT_MS || 6000);
 const RELAY_END_GAP_MS = Number(process.env.RELAY_END_GAP_MS || 500);
 const RELAY_END_FORCE_MS = Number(process.env.RELAY_END_FORCE_MS || 500);
 const RELAY_BUILTIN_TOOLS = ['on', 'true', '1'].includes((process.env.RELAY_BUILTIN_TOOLS || '').trim().toLowerCase());
+// [Raihan] 17 Des 2026: musik lanjut sendiri & musik dari HP (lihat "musik tertunda" di sesi perangkat)
+//  MUSIK_LANJUT          : musik yang disela "Hi Dexter" / BOOT lanjut sendiri setelah obrolan. off = dijeda sampai diminta (r3)
+//  MUSIK_LANJUT_HENING_S : musik tertunda dilanjut setelah hening sekian detik (dari suara terakhir user / Dexter, atau
+//                          dari saat disela / mulai mendengar kalau tidak ada yang ngomong)
+//  MUSIK_DARI_HP         : lagu yang dimulai dari aplikasi Spotify (pilih Dexter) ikut keluar dari speaker: langsung kalau
+//                          Dexter sedang bangun, atau setelah Dexter dipanggil kalau sedang siaga. off = seperti r3
+const MUSIK_LANJUT = !['off', 'false', '0'].includes((process.env.MUSIK_LANJUT || 'on').trim().toLowerCase());
+const MUSIK_LANJUT_HENING_MS = (() => {
+  const v = parseFloat(String(process.env.MUSIK_LANJUT_HENING_S || '').trim().replace(',', '.'));
+  return Math.round(Math.max(0, Math.min(30, Number.isFinite(v) ? v : 3)) * 1000);
+})();
+const MUSIK_DARI_HP = !['off', 'false', '0'].includes((process.env.MUSIK_DARI_HP || 'on').trim().toLowerCase());
 
 // [Raihan] Muka OLED Dexter (8 Des 2026): relay mengirim pesan xiaozhi {type:'llm', emotion} ke perangkat.
 //  thinking = mikir (user selesai ngomong s/d suara jawaban keluar, termasuk saat googling)
@@ -217,7 +230,7 @@ const TOOL_PUTAR = {
 };
 const TOOL_KONTROL = {
   name: 'kontrol_musik',
-  description: 'Kontrol musik Spotify di speaker Dexter. aksi: "lanjut" (lanjutkan lagu yang dijeda), "berikutnya" (lagu selanjutnya), "sebelumnya" (lagu sebelumnya), "stop" (hentikan musik). Musik otomatis dijeda saat user memanggil "Hi Dexter" atau menekan tombol.',
+  description: 'Kontrol musik Spotify di speaker Dexter. aksi: "lanjut" (lanjutkan lagu yang dijeda), "berikutnya" (lagu selanjutnya), "sebelumnya" (lagu sebelumnya), "stop" (hentikan musik). Musik otomatis dijeda saat user memanggil "Hi Dexter" atau menekan tombol, lalu lanjut sendiri setelah obrolan selesai: jangan panggil "lanjut" kecuali user memintanya, dan panggil "stop" hanya kalau user minta musiknya berhenti.',
   parameters: { type: 'object', properties: { aksi: { type: 'string', enum: ['lanjut', 'berikutnya', 'sebelumnya', 'stop'] } }, required: ['aksi'], additionalProperties: false }
 };
 
@@ -774,6 +787,20 @@ function handleOta(req, res) {
   }
 }
 
+// [Raihan] 17 Des 2026: tuning suara speaker (tab Suara di dashboard). Perubahan langsung berlaku; simpan = DATA_DIR/suara.json
+function apiSuara(fn) {
+  return (req, res) => {
+    if (!suara.AKTIF) return res.status(404).json({ error: 'Tuning suara mati (RELAY_TUNING=off)' });
+    try { res.json(fn(req)); } catch (e) { logger.warn(`[suara] ${e.message}`); res.status(500).json({ error: e.message }); }
+  };
+}
+app.get('/api/suara', requireAuth, apiSuara(() => suara.keadaan()));
+app.post('/api/suara', requireAuth, apiSuara((req) => suara.atur(req.body || {})));
+app.post('/api/suara/simpan', requireAuth, apiSuara(() => suara.simpan()));
+app.post('/api/suara/reset', requireAuth, apiSuara(() => suara.reset()));
+app.post('/api/suara/kembalikan', requireAuth, apiSuara(() => suara.kembalikan()));
+app.get('/api/suara/meter', requireAuth, apiSuara(() => suara.bacaMeter()));
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', passenger: true, pid: process.pid });
 });
@@ -1024,8 +1051,12 @@ wssXiaozhi.on('connection', (ws, req) => {
   // sampai Dexter selesai mengumumkan; lalu suara speaker bayangan direkam (parec) dan dikirim seperti suara jawaban.
   // Selama musik, perangkat dalam keadaan "bicara" (mic tidak dikirim, wake word tetap aktif). Wake word / tombol
   // (abort dari perangkat) = musik dijeda dan ngobrol lagi.
-  let musikMenunggu = null;     // { cmd, keterangan } perintah Soloist yang menunggu Dexter selesai bicara
-  let musikMenungguSejak = 0;
+  // [Raihan] 17 Des: musikMenunggu = "musik tertunda", satu antrean untuk semua jalan masuk musik:
+  //   { cmd, keterangan, otomatis, minMs, sejak, bukaUlang }
+  //   otomatis=false: perintah user (putar_lagu, kontrol_musik, play dari HP) -> mulai begitu Dexter selesai bicara
+  //   otomatis=true : musik disela Hi Dexter / BOOT, atau lagu dari HP waktu Dexter siaga -> mulai setelah hening
+  //                   MUSIK_LANJUT_HENING_S, paling lambat 5 dtk sebelum sambungan ditutup karena diam
+  let musikMenunggu = null;
   let musikTimer = null;
   let musikJalan = false;
   let musikProses = null;       // proses parec
@@ -1033,6 +1064,10 @@ wssXiaozhi.on('connection', (ws, req) => {
   let musikLepasPendengar = null;
   let musikInfoTimer = null;
   const meterSuara = musik.buatMeter(); // [Raihan] 15 Des malam: level suara Dexter per giliran, pembanding level musik
+  // [Raihan] 17 Des: tuning suara (tab Suara di dashboard) untuk suara Dexter: EQ + volume suara, lalu limiter tanpa penguat
+  // supaya boost tidak memotong kasar. Setelan datar / bypass = audio Gemini diteruskan apa adanya (persis r4).
+  const pemrosesSuara = suara.AKTIF ? suara.buatPemroses('suara') : null;
+  const pengerasSuara = pemrosesSuara ? musik.buatPengeras({ gainDb: 0, pre: pemrosesSuara, lapor: (r) => suara.laporMeter('suara', r) }) : null;
   // Info lagu ke OLED lewat jalur subtitle (muka Dexter tidak menampilkan subtitle). Format teks:
   // "#MUSIK\n<1 main / 0 jeda>\n<durasi ms>\n<posisi ms>\n<judul>\n<penyanyi>", atau "#MUSIK\n-" = layar musik selesai.
   function kirimInfoMusik(selesai) {
@@ -1045,30 +1080,72 @@ wssXiaozhi.on('connection', (ws, req) => {
     }
     ws.send(JSON.stringify({ type: 'tts', state: 'sentence_start', session_id: sessionId, text: teks }));
   }
-  function jadwalMusik(cmd, keterangan) {
-    musikMenunggu = { cmd, keterangan };
-    musikMenungguSejak = Date.now();
-    if (musikTimer) return;
-    musikTimer = setInterval(() => {
-      if (!musikMenunggu || ws.readyState !== WebSocket.OPEN) { clearInterval(musikTimer); musikTimer = null; return; }
-      const now = Date.now();
-      if (now - musikMenungguSejak > 30000) {
+  function jadwalMusik(cmd, keterangan, opsi = {}) {
+    const otomatis = !!opsi.otomatis;
+    musikMenunggu = { cmd, keterangan, otomatis, minMs: opsi.minMs === undefined ? 1200 : opsi.minMs, sejak: Date.now(), bukaUlang: 0 };
+    if (otomatis) logger.info(`[${sessionId}] MUSIK tertunda (${keterangan}): lanjut sendiri setelah hening ${detik(MUSIK_LANJUT_HENING_MS)} dtk`);
+    if (!musikTimer) musikTimer = setInterval(cekMusikMenunggu, 100);
+  }
+  function batalMusikMenunggu(alasan) { // [Raihan] 17 Des
+    if (!musikMenunggu) return;
+    logger.info(`[${sessionId}] MUSIK tertunda batal (${alasan})`);
+    musikMenunggu = null;
+    if (musikTimer) { clearInterval(musikTimer); musikTimer = null; }
+  }
+  function cekMusikMenunggu() {
+    const m = musikMenunggu;
+    if (!m || ws.readyState !== WebSocket.OPEN) { clearInterval(musikTimer); musikTimer = null; return; }
+    const now = Date.now();
+    const dexterBicara = isSpeaking || audioOutputQueue.length > 0;
+    let keterangan = m.keterangan;
+    if (!m.otomatis) {
+      if (now - m.sejak > 30000) {
         logger.warn(`[${sessionId}] MUSIK batal: Dexter tidak selesai bicara dalam 30 dtk`);
         musikMenunggu = null;
         clearInterval(musikTimer); musikTimer = null;
         return;
       }
-      if (now - musikMenungguSejak < 1200 || isSpeaking || modelMenjawab || audioOutputQueue.length > 0 || now - lastAudioSentAt < 800) return;
-      clearInterval(musikTimer); musikTimer = null;
-      const m = musikMenunggu;
-      musikMenunggu = null;
-      mulaiMusik(m.cmd, m.keterangan);
-    }, 300);
+      if (now - m.sejak < m.minMs || dexterBicara || modelMenjawab || now - lastAudioSentAt < 800) return;
+    } else {
+      if (dexterBicara || vadState !== 'diam' || akhiriSejak) return; // Dexter / user sedang ngomong, atau Dexter lagi pamit
+      // Hening dihitung dari yang paling akhir: saat disela / mulai mendengar, suara Dexter terakhir, akhir ucapan user
+      const heningSejak = Math.max(m.sejak, lastAudioSentAt, lastActivityEndAt);
+      const hening = !modelMenjawab && now - heningSejak >= MUSIK_LANJUT_HENING_MS;
+      // Jaring pengaman: sambungan ditutup kalau diam RELAY_IDLE_CLOSE_S (penghitung itu tidak menunggu Gemini mikir)
+      const batasAman = RELAY_IDLE_CLOSE_S > 0 && now - lastUserActivityAt >= Math.max(1, RELAY_IDLE_CLOSE_S - 5) * 1000;
+      if (!hening && !batasAman) return;
+      if (!musik.status.is_active) { batalMusikMenunggu('Soloist bukan lagi perangkat aktif'); return; }
+      keterangan += hening ? `, lanjut sendiri setelah hening ${detik(now - heningSejak)} dtk` : ', lanjut sendiri: batas aman sebelum sambungan ditutup (Gemini belum selesai)';
+    }
+    clearInterval(musikTimer); musikTimer = null;
+    musikMenunggu = null;
+    mulaiMusik(m.cmd, keterangan);
   }
   function mulaiMusik(cmd, keterangan) {
     if (ws.readyState !== WebSocket.OPEN || musikJalan) return;
     if (!musik.status.is_active) musik.perintah({ command: 'activate' });
     if (cmd) musik.perintah(cmd);
+    // [Raihan] 17 Des (tes speaker 16.05): Spotify "sebelumnya" saat lagu sudah > 3 dtk cuma mengulang lagu dari awal, dan
+    // kalau Soloist sedang dijeda (setelah disela) lagu tidak diputar -> 6 dtk kemudian musik berhenti sendiri. Sekarang:
+    // judul belum berganti -> "sebelumnya" dikirim sekali lagi (seperti tombol ⏮ ditekan dua kali); masih belum memutar -> play.
+    if (cmd && (cmd.command === 'skip_prev' || cmd.command === 'skip_next')) {
+      const judulAwal = musik.status.judul;
+      const pJalan = () => musikJalan && musik.status.status !== 'playing' && musik.status.status !== 'buffering';
+      if (cmd.command === 'skip_prev') {
+        setTimeout(() => {
+          if (musikJalan && musik.status.judul === judulAwal) {
+            logger.info(`[${sessionId}] MUSIK: "sebelumnya" cuma mengulang lagu dari awal -> dikirim sekali lagi`);
+            musik.perintah({ command: 'skip_prev' });
+          }
+        }, 600);
+      }
+      setTimeout(() => {
+        if (pJalan()) {
+          logger.info(`[${sessionId}] MUSIK: Soloist belum memutar setelah ${cmd.command} (status ${musik.status.status}) -> kirim play`);
+          musik.perintah({ command: 'play' });
+        }
+      }, 1300);
+    }
     musikJalan = true;
     musikMulaiAt = Date.now();
     isSpeaking = true;
@@ -1122,6 +1199,28 @@ wssXiaozhi.on('connection', (ws, req) => {
     return true;
   }
 
+  // [Raihan] 17 Des: lagu yang dimulai dari aplikasi Spotify (Dexter dipilih di HP) selagi Dexter bangun -> ikut keluar
+  // dari speaker. Relay tidak sedang memutar, Soloist berubah jadi 'playing', dan itu bukan sisa pause dari relay.
+  // Dexter siaga = tidak ada sambungan: ditangani saat perangkat menyambung (pesan hello).
+  let lepasPantauHp = null;
+  if (musik.AKTIF) {
+    lepasPantauHp = musik.onEvent((m) => {
+      if (ws.readyState !== WebSocket.OPEN || musikJalan) return;
+      if (m.type === 'device_changed' && !m.is_active && musikMenunggu && musikMenunggu.otomatis) {
+        batalMusikMenunggu('Spotify pindah ke perangkat lain');
+        return;
+      }
+      if (!MUSIK_DARI_HP || m.type !== 'status_berubah' || m.ke !== 'playing' || !musik.status.is_active) return;
+      if (musik.baruDijedaRelay(1000)) return; // sisa event sesaat setelah pause dari relay
+      if (musikMenunggu && !musikMenunggu.otomatis) {
+        logger.info(`[${sessionId}] MUSIK dari HP diabaikan: ada perintah musik dari Dexter yang menunggu (${musikMenunggu.keterangan})`);
+        return;
+      }
+      logger.info(`[${sessionId}] MUSIK dari HP: Soloist mulai memutar "${musik.status.judul || '?'}" selagi Dexter bangun`);
+      jadwalMusik(null, `dari HP: ${musik.status.judul || '?'}`, { minMs: 0 });
+    });
+  }
+
   // [Raihan] Tutup sambungan setelah pamitan habis diputar. Kalau tool dipanggil sebelum pamit, tunggu pamitannya
   // (maks RELAY_END_WAIT_MS). Sambungan diputus paksa kalau perangkat lambat melepas (aslinya ±5 dtk).
   function jadwalkanAkhiri() {
@@ -1136,6 +1235,20 @@ wssXiaozhi.on('connection', (ws, req) => {
       clearInterval(akhiriTimer);
       akhiriTimer = null;
       akhiriKunci = true;
+      // [Raihan] 17 Des: "udah, makasih" / "tutup mic" waktu musik tertunda -> setelah pamit, musik langsung lanjut
+      // (tanpa menunggu hening). Sesi Gemini ditutup; panggilan berikutnya membuka sesi baru.
+      if (musikMenunggu && musik.AKTIF && (!musikMenunggu.otomatis || musik.status.is_active)) {
+        const m = musikMenunggu;
+        musikMenunggu = null;
+        if (musikTimer) { clearInterval(musikTimer); musikTimer = null; }
+        logger.info(`[${sessionId}] Obrolan diakhiri (akhiri_percakapan) saat musik tertunda: mic tidak ditutup, musik lanjut, sesi Gemini ditutup`);
+        // Sesi ditutup dulu (suara telat dari sesi ini dibuang di audio_output), lalu status pamit direset: kalau
+        // akhiriKunci masih nyala, pengirim suara langsung mengirim 'tts stop' begitu musik mulai (uji S11).
+        if (provider) { const p = provider; provider = null; try { p.close(); } catch (e) {} }
+        akhiriSejak = 0; akhiriSudahPamit = false; akhiriPamitMulai = false; akhiriKunci = false; akhiriBuangDicatat = false;
+        mulaiMusik(m.cmd, `${m.keterangan}, lanjut setelah obrolan diakhiri`);
+        return;
+      }
       logger.info(`[${sessionId}] Sesi ditutup: user mengakhiri obrolan (akhiri_percakapan), ${((now - akhiriSejak) / 1000).toFixed(1)} dtk setelah tool dipanggil${adaPamit ? '' : ' (tanpa pamitan)'}`);
       ws.close(1000, 'Diakhiri user');
       setTimeout(() => {
@@ -1376,6 +1489,10 @@ wssXiaozhi.on('connection', (ws, req) => {
   }
 
   async function startSession() {
+    // [Raihan] 17 Des: sesi baru = status pamit bersih. Dulu tidak perlu (pamit selalu menutup sambungan); sekarang
+    // sambungan bisa lanjut dengan musik setelah pamit, lalu Dexter dipanggil lagi di sambungan yang sama.
+    akhiriSejak = 0; akhiriSudahPamit = false; akhiriPamitMulai = false; akhiriKunci = false; akhiriBuangDicatat = false;
+    if (akhiriTimer) { clearInterval(akhiriTimer); akhiriTimer = null; }
     try {
       // Gather tools from approved and enabled MCP clients
       const toolsMap = new Map();
@@ -1531,6 +1648,7 @@ wssXiaozhi.on('connection', (ws, req) => {
       }
 
       newProvider.on('audio_output', (audioBuf) => {
+          if (provider !== newProvider) return; // [Raihan] 17 Des: suara telat dari sesi yang sudah ditutup relay tidak diputar
           if (!firstAudioAt) {
               firstAudioAt = Date.now();
               voiceAtFirstAudio = lastVoiceAt;
@@ -1562,8 +1680,9 @@ wssXiaozhi.on('connection', (ws, req) => {
               ws.send(JSON.stringify({ type: 'tts', state: 'start', session_id: sessionId }));
               if (mukaGiliran === 'thinking') kirimMuka('neutral', 'mulai ngomong'); // [Raihan]
           }
-          meterSuara.isiBuffer(audioBuf); // [Raihan] 15 Des malam
-          encoder.write(audioBuf);
+          const keluar = pengerasSuara && !pemrosesSuara.datar() ? pengerasSuara.proses(audioBuf) : audioBuf; // [Raihan] 17 Des: tuning suara
+          meterSuara.isiBuffer(keluar); // [Raihan] 15 Des malam (17 Des: diukur setelah tuning = yang benar-benar keluar)
+          encoder.write(keluar);
       });
 
       newProvider.on('thought', () => {
@@ -1877,6 +1996,29 @@ wssXiaozhi.on('connection', (ws, req) => {
               logger.info(`[${sessionId}] Sesi Gemini tertutup saat musik diputar: sambungan perangkat dibiarkan`);
               return;
           }
+          // [Raihan] 17 Des: sesi Gemini tertutup waktu musik tertunda (mis. sesi lama kena batas ±2 menit tanpa input
+          // tepat di tengah jeda). Sambungan perangkat dibiarkan: sesi dibuka ulang sekali supaya user tetap bisa nanya;
+          // kalau tertutup lagi, musik langsung dilanjut.
+          if (musikMenunggu && ws.readyState === WebSocket.OPEN) {
+              modelMenjawab = false;
+              menungguJawaban = false;
+              if (musikMenunggu.otomatis && musikMenunggu.bukaUlang < 1) {
+                  musikMenunggu.bukaUlang++;
+                  logger.info(`[${sessionId}] Sesi Gemini tertutup saat musik tertunda: sambungan perangkat dibiarkan, sesi baru dibuka`);
+                  startSession();
+                  return;
+              }
+              const m = musikMenunggu;
+              if (m.otomatis && !musik.status.is_active) {
+                  batalMusikMenunggu('Soloist bukan lagi perangkat aktif');
+              } else {
+                  musikMenunggu = null;
+                  if (musikTimer) { clearInterval(musikTimer); musikTimer = null; }
+                  logger.info(`[${sessionId}] Sesi Gemini tertutup lagi saat musik tertunda: musik langsung dilanjut`);
+                  mulaiMusik(m.cmd, `${m.keterangan}, lanjut karena sesi Gemini tertutup`);
+                  return;
+              }
+          }
           // [Raihan] Sesi Gemini putus sementara perangkat masih tersambung: tutup juga sambungan perangkat,
           // supaya perangkat tahu dan menyambung ulang (bukan diam tanpa jawaban).
           if (ws.readyState === WebSocket.OPEN) {
@@ -1925,6 +2067,10 @@ wssXiaozhi.on('connection', (ws, req) => {
           logger.info(`[${sessionId}] listen ${data.state || ''}${data.text ? ' "' + data.text + '"' : ''}: ${wakeDibuang} paket audio sebelumnya (rekaman wake word) tidak diteruskan ke Gemini`);
           wakeDibuang = 0;
         }
+        // [Raihan] 17 Des: hitungan hening musik tertunda dimulai dari saat perangkat benar-benar mendengar (setelah "ting")
+        if (data.type === 'listen' && (data.state === 'start' || data.state === 'detect') && musikMenunggu && musikMenunggu.otomatis) {
+          musikMenunggu.sejak = Math.max(musikMenunggu.sejak, Date.now());
+        }
 
         if (data.type === 'hello') {
           const payload = {
@@ -1935,6 +2081,14 @@ wssXiaozhi.on('connection', (ws, req) => {
           };
           logger.debug(`[${sessionId}] Sending to Xiaozhi: ${JSON.stringify(payload)}`);
           ws.send(JSON.stringify(payload));
+
+          // [Raihan] 17 Des: lagu diputar dari HP waktu Dexter siaga (suaranya belum ke mana-mana). Begitu Dexter dipanggil,
+          // lagu dijeda dulu supaya tidak makin banyak yang terlewat, lalu lanjut setelah obrolan (hening).
+          if (musik.AKTIF && MUSIK_DARI_HP && !musikJalan && !musikMenunggu && musik.status.status === 'playing' && musik.status.is_active) {
+            logger.info(`[${sessionId}] MUSIK dari HP: Soloist sedang memutar "${musik.status.judul || '?'}" waktu Dexter siaga -> dijeda dulu`);
+            musik.perintah({ command: 'pause' });
+            jadwalMusik({ command: 'play' }, `dari HP waktu Dexter siaga: ${musik.status.judul || '?'}`, { otomatis: true });
+          }
 
           if (data.features && data.features.mcp) {
             logger.info(`[${sessionId}] MCP features detected. Waiting for tools...`);
@@ -1985,7 +2139,15 @@ wssXiaozhi.on('connection', (ws, req) => {
         } else if (data.type === 'abort') {
           logger.info(`[${sessionId}] Received abort from device${data.reason ? ' (' + data.reason + ')' : ''}. Clearing queues.`);
           if (musikJalan || musikMenunggu) { // [Raihan] 15 Des: wake word / tombol saat musik -> musik dijeda, lanjut ngobrol
+            // [Raihan] 17 Des: ... lalu lanjut sendiri setelah obrolan (musik tertunda). Perintah yang belum sempat jalan
+            // (mis. Dexter masih mengumumkan lagu) ikut tertunda, tidak batal.
+            const tadiJalan = musikJalan;
+            const tadiMenunggu = musikMenunggu;
             hentikanMusik(`perangkat minta berhenti${data.reason ? ' (' + data.reason + ')' : ''}`, true, true);
+            if (musik.AKTIF && MUSIK_LANJUT) {
+              if (tadiJalan) jadwalMusik({ command: 'play' }, 'disela', { otomatis: true });
+              else if (tadiMenunggu) jadwalMusik(tadiMenunggu.cmd, tadiMenunggu.otomatis ? tadiMenunggu.keterangan : `${tadiMenunggu.keterangan}, disela sebelum mulai`, { otomatis: true });
+            }
           }
           if (data.reason === 'wake_word_detected') { // [Raihan] rekaman wake word menyusul sebelum listen/detect
             buangWakeWord = true;
@@ -2017,7 +2179,9 @@ wssXiaozhi.on('connection', (ws, req) => {
   ws.on('close', () => {
     logger.info(`[${sessionId}] Client disconnected`);
     if (musikTimer) { clearInterval(musikTimer); musikTimer = null; } // [Raihan] 15 Des
+    if (musikMenunggu && musikMenunggu.otomatis) logger.info(`[${sessionId}] MUSIK tertunda batal (perangkat putus): lagu tetap dijeda`); // [Raihan] 17 Des
     hentikanMusik('perangkat putus', true, false);
+    if (lepasPantauHp) { lepasPantauHp(); lepasPantauHp = null; } // [Raihan] 17 Des
     simpanIngatan(macAddress, riwayatSesi, sessionId); // [Raihan] jalan di belakang, tidak menahan apa pun
     if (idleTimer) { clearInterval(idleTimer); idleTimer = null; }
     if (akhiriTimer) { clearInterval(akhiriTimer); akhiriTimer = null; } // [Raihan]
@@ -2039,6 +2203,8 @@ wssXiaozhi.on('connection', (ws, req) => {
 });
 
 musik.init(logger); // [Raihan] 15 Des 2026
+suara.init(DATA_DIR, logger); // [Raihan] 17 Des 2026: tuning suara
+if (musik.AKTIF) logger.info(`[musik] Lanjut sendiri setelah disela: ${MUSIK_LANJUT ? 'ya, hening ' + detik(MUSIK_LANJUT_HENING_MS) + ' dtk' : 'tidak'} | lagu dari HP ke speaker: ${MUSIK_DARI_HP ? 'ya' : 'tidak'}`); // [Raihan] 17 Des
 
 server.listen(PORT, HOST, () => {
   logger.info(`Parrot Server listening on ${HOST}:${PORT}`);

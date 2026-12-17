@@ -47,7 +47,7 @@ services:
   relay:
     # Gemini Live + Google Search, salinan 5ch4um1/xiaozhi-server-nodejs (MIT) + tambalan, lihat relay/README.md
     build: ./relay
-    image: xiaozhi-relay-raihan:e60ce48-r3-keras   # [Raihan] 15 Des malam: musik dikeraskan. r2-musik & r1 tetap ada untuk jalan pulang
+    image: xiaozhi-relay-raihan:e60ce48-r5-suara   # [Raihan] 17 Des malam: + tuning suara (tab Suara di dashboard). r4-lanjut & r3-keras tetap ada untuk jalan pulang
     network_mode: host   # [Raihan] 15 Des: supaya relay bisa menjangkau WebSocket Soloist di 127.0.0.1 (port 3000 langsung di mini PC)
     container_name: xiaozhi-relay
     restart: always
@@ -99,6 +99,10 @@ services:
       - MUSIK_GAIN_DB=6               # [Raihan] 15 Des malam: penguat musik (dB). 0 = mati. Naik 3 dB = kerasa lebih keras; cek log 'MUSIK level'. Ubah lalu: docker compose up -d relay
       - MUSIK_BATAS_DBFS=-1           # limiter: puncak musik tidak boleh lewat ini (dBFS) -> tidak pecah di sisi digital
       - MUSIK_LEPAS_MS=200            # limiter: setelah menekan, gain naik lagi selama ini. Kecil = lebih keras tapi bisa 'memompa'
+      - MUSIK_LANJUT=on               # [Raihan] 17 Des: musik yang disela Hi Dexter / BOOT lanjut sendiri setelah obrolan. off = dijeda sampai diminta (r3)
+      - MUSIK_LANJUT_HENING_S=3       # ... setelah hening sekian detik (dihitung sejak speaker mendengar lagi / akhir ucapan terakhir). Dipilih Raihan 17 Des
+      - MUSIK_DARI_HP=on              # lagu yang diputar dari aplikasi Spotify (pilih Dexter) ikut keluar: langsung kalau Dexter bangun, setelah dipanggil kalau siaga
+      - RELAY_TUNING=on               # [Raihan] 17 Des malam: tab Suara di dashboard (low cut, EQ 5 band, volume musik & suara Dexter). Setelan di relay-data/suara.json. off = tanpa tuning (r4)
       - PULSE_SERVER=unix:/run/user/1000/pulse/native
     # ports: tidak dipakai di network_mode host; relay tetap di port 3000 (dashboard + OTA + WebSocket: http://10.42.0.1:3000/)
     #   - "3000:3000"

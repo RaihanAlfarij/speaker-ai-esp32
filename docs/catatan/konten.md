@@ -2,7 +2,7 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 16 Des 2026
+**Status per:** 17 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4.
 

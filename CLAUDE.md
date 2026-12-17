@@ -1,6 +1,6 @@
 # CLAUDE.md — Speaker AI ESP32 ("Asisten Pintar")
 
-Speaker pintar AI berbasis ESP32-S3-N16R8, dirakit sendiri. Firmware: fork xiaozhi-esp32 (MIT). Otak AI: xiaozhi-esp32-server di server sendiri. Proses build sekaligus jadi seri konten Instagram @raihan.alfarij. Nama asisten **Dexter** (wake word masih "Hi, Jason").
+Speaker pintar AI berbasis ESP32-S3-N16R8, dirakit sendiri. Firmware: fork xiaozhi-esp32 (MIT). Otak AI: xiaozhi-esp32-server di server sendiri. Proses build sekaligus jadi seri konten Instagram @raihan.alfarij. Nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des; rilis v0.1.0 masih "Hi, Jason").
 
 ## Baca dulu sebelum mengerjakan apa pun
 

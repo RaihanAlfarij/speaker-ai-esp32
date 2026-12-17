@@ -4,6 +4,22 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-17 (siang) — Sinkron repo: README musik, catatan, bersih-bersih sdkconfig
+
+- **Cek kondisi:** `main` = `origin/main` di `383d73d`, submodule `ac78a2f` = `origin/speaker-ai`. Kode firmware & relay tidak diubah.
+- **Commit catatan EP 11** yang tertinggal: `0ff8feb`.
+- **README (Inggris)** `626b601`: root (Spotify masuk *Working today*, keluar dari *Planned*, fase 4 jadi 🟡), `firmware/` (layar musik + tahan BOOT ±1,5 dtk), `server/` (Soloist + link ke relay README).
+- **Keputusan Raihan:** kontrol lagu lewat suara tidak dipajang di tiga README itu (Developer Policy Spotify III.3); relay README dibiarkan.
+- **Temuan dari baca kode relay (belum dites di speaker):** musik cuma sampai ke speaker kalau dimulai lewat Dexter; lagu yang dimulai dari aplikasi Spotify saja tidak diteruskan. Rincian: `teknis.md` bagian 6, *Bagian 4*.
+- **Dihapus:** `sdkconfig.sebelum-hi-dexter` & `sdkconfig.hi-dexter-manual` (lokal, tidak pernah masuk git). Fork bersih, tidak perlu commit.
+- **Koreksi:** entri 17 Des 00.52 menulis `konten.md` "(+ Project)", padahal salinan di Project claude.ai ternyata belum diperbarui waktu dicek. `teknis.md` & `konten.md` terbaru masih harus diganti manual oleh Raihan di sana.
+- `CLAUDE.md`: keterangan wake word basi ("Hi, Jason") dibetulkan jadi "Hi Dexter".
+- **Berikutnya:** ganti salinan di Project, Insight EP 11 ≥ 24 jam (mulai 18 Des dini hari), brief EP 12 (ganti speaker).
+
+**File diubah:** `README.md`, `firmware/README.md`, `server/README.md`, `CLAUDE.md`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, devlog ini. **Dihapus (lokal):** dua file sdkconfig di atas.
+
+---
+
 ## 2026-12-17 (00.52) — EP 11 tayang
 
 - EP 11 diupload Raihan, catatan sesi sudah di-push (`383d73d`).

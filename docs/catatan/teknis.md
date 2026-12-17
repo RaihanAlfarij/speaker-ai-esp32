@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des; rilis v0.1.0 masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 16 Des 2026
+**Status per:** 17 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -494,6 +494,12 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Ide Raihan (belum dikerjakan):** ganti tampilan musik lewat suara + musik lanjut otomatis setelah disela (seperti Nest Mini saat ditanya di tengah lagu). Butuh relay melanjutkan Soloist setelah giliran selesai kalau musik dijeda karena wake word.
 - **Pantau di log:** dua giliran tercatat `jeda` 14,5 dan 28,8 dtk padahal "dari akhir ucapan" 11,3 dan 3,0 dtk. Kemungkinan `jeda` (diukur dari suara mic terakhir) meleset di sekitar musik, karena mic tidak dikirim selama musik. Satu giliran memang lambat ±11 dtk.
 
+**Bagian 4 — batasan & cara nulis musik di README (17 Des):**
+- **Musik cuma bisa dimulai lewat Dexter.** `mulaiMusik` di `app.js` hanya dipanggil dari tool `putar_lagu` / `kontrol_musik`. Lagu yang dimulai dari aplikasi Spotify saja diputar Soloist di mini PC, tapi tidak diteruskan ke speaker (kesimpulan dari baca kode, belum dites di speaker).
+- **Setelah musik jalan**, ganti lagu dari HP bisa (tes 16 Des). Pause atau pindah perangkat dari HP = musik di speaker berhenti.
+- **Akibatnya untuk Developer Policy III.3:** jalur yang tidak kena larangan (pilih Dexter dari HP, tanpa suara) belum jalan sendiri di relay. Kalau nanti mau jalur itu, relay harus meneruskan musik juga saat lagu dimulai dari HP.
+- **README publik** (`626b601`): root, `firmware/`, dan `server/` menyebut musik + layar musik + butuh Premium + batasan di atas, tanpa menyebut kontrol lewat suara. Penjelasan lengkap tetap di `server/relay/README.md`. Jangan tulis "pertama", dan jangan tulis "tinggal pilih Dexter di aplikasi Spotify".
+
 ---
 
 ## 7. Keputusan yang sudah diambil
@@ -523,6 +529,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Spotify (EP 11): opsi A — Spotify Connect langsung di ESP32 (cspot)**; Premium dibeli Raihan nanti (cek dulu paket yang dukung Connect). Kalau mentok: EP 11 jadi wake word + ingatan + suara, Spotify digeser (keputusan Raihan). Catatan Claude: sebelum nyerah masih ada jalur resmi Spotify Soloist (Linux, Agt 2026) di mini PC — 15 Des 2026. **Riset 15 Des malam** (bagian 6, *Spotify — hasil riset opsi A*): rekomendasi Claude **A no-go untuk EP 11**, vonis akhir setelah tes librespot di mini PC. **Premium Standard aktif 15 Des ±19.00** (akun Raihan dibuat 2023). **Tes malam:** A gugur (librespot: audio key ditolak), B lolos (Soloist di mini PC); Raihan lanjut ke B sampai musik keluar dari Dexter. **Jalan 15 Des 22.24** (relay r2-musik, Soloist layanan user, avahi dimatikan permanen, relay `network_mode: host`).
 - **Musik dikeraskan di relay** (penguat `MUSIK_GAIN_DB=6` + limiter, r3); Dexter agak budeg di musik keras diterima — 16 Des dini hari.
 - **Layar musik OLED** (rancangan disetujui Raihan) jadi tampilan bawaan saat musik. **Tahan BOOT** = mode senyum: tahan vol+ bentrok dengan volume naik terus, dan lewat suara ditunda karena wake word menjeda musik — 16 Des dini hari.
+- **Kontrol lagu lewat suara tidak dipajang di README depan** (root, `firmware/`, `server/`) karena Developer Policy Spotify III.3; relay README dibiarkan (keputusan Raihan) — 17 Des. Rincian: bagian 6, *Bagian 4*.
 - `harga-emas` & server xiaozhi lama **dibiarkan jalan** (±150 MiB, CPU 0%) — 16 Des.
 
 ## 8. Belum diputuskan
@@ -565,7 +572,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - `12 updates` di mini PC: jalankan `apt upgrade` di terminal mini PC langsung, bukan lewat SSH hotspot.
 - **Relay di ruangan ramai (15 Des, speaker di WiFi lain 192.168.0.x):** jawaban telat ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit nangkep obrolan sekitar (VAD relay tidak pernah lihat hening). Bersamaan firmware log `EspTcp: Send failed ... errno=11` dan `TCP receive failed ... errno=104` — cek ulang di WiFi rumah.
 - Persona bocor (15 Des): "**Kamu** tertarik coba…" dan "(Sumber: Wikipedia)" ikut diucapkan.
-- Hapus `sdkconfig.sebelum-hi-dexter` & `sdkconfig.hi-dexter-manual` di `firmware/xiaozhi-esp32` (salinan pembanding 15 Des, tidak ikut git).
+- ~~Hapus `sdkconfig.sebelum-hi-dexter` & `sdkconfig.hi-dexter-manual` di `firmware/xiaozhi-esp32` (salinan pembanding 15 Des, tidak ikut git)~~ ✓ dihapus 17 Des.
 - **Spotify — selesai 16 Des dini hari:** ~~(1) musik lebih keras~~ (r3) · ~~(2) shot before~~ · ~~(3) layar musik OLED~~ (build ketujuh) · ~~(4) Hi Dexter di atas musik keras~~ (tembus, agak budeg) · ~~(5) README relay musik~~ · ~~(6) bersihkan tes~~.
 - **Spotify — sisa:**
   1. **Ganti build Soloist sebelum ±15 Mar 2027.**
@@ -625,3 +632,4 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 | 9 Des | Dini hari (langkah 10c): **ingatan Dexter** (ringkasan otomatis per sesi), aturan percakapan di relay, suara pelan/jauh tertangkap (derau persentil 20); **build keempat**: popup volume tipis di tepi kanan, touch jadi tombol volume (ternyata TTP223 aktif HIGH — sempat terbaca kebalik), BOOT = mic; **volume & lampu lewat suara** (tool MCP perangkat); **layar teknis Dexter** (mata bangun pelan-pelan saat boot, teks santai): siang sempat boot loop (pointer font menggantung), diperbaiki, jalan 13.1x |
 | 15 Des | **Repo dirapihin (checkpoint):** semua README jadi bahasa Inggris (root jadi pintu depan: fitur, wiring, langkah build, dua pilihan otak: server resmi / relay sendiri), README baru di `docs/`, `docs/decisions/`, `docs/sessions/`, `content/`; skematik wiring `hardware/schematics/wiring.svg`; panduan build pindah ke `firmware/README.md`; `pinout.md` disamakan dengan firmware 9 Des; kode Kotlin Artharium dihapus; catatan uji relay dipisah ke `server/relay/TUNING-LOG.md`. Siang: **rilis firmware `v0.1.0`** di GitHub (image siap flash lewat browser, tanpa ESP-IDF; README *Option A prebuilt*), persona Dexter disusun ulang & disimpan di repo, About repo diisi (deskripsi, link IG, 8 topic). Sore: **wake word "Hi Dexter"** (Custom Wake Word MultiNet7, threshold 15, ±2 m) — backup flash penuh, build & tes di speaker, shot before/after hook EP 11, permanen lewat `build.py --wake-word custom` (fork `c3961e8`, repo `c8e2538`), README diperbarui. Malam: **riset Spotify opsi A** → rekomendasi no-go untuk EP 11 (audio key ditolak di akun baru, cspot induk tidak dirawat, IDF 6 / Mbed TLS 4, RAM internal); **Premium Standard aktif**; tes di mini PC: librespot ditolak audio key (A gugur), **Soloist muter lagu asli lewat speaker bayangan (B lolos)**; 22.24 **musik Spotify keluar dari Dexter** ("puterin lagu honeybee", relay r2-musik) |
 | 16 Des | Dini hari: **musik dikeraskan** (relay r3: penguat +6 dB + limiter, level musik & suara Dexter di log; musik setara suara Dexter, Dexter agak budeg di musik keras) · shot Spotify EP 11 1–5 terekam · **layar musik OLED** (build ketujuh: judul, penyanyi, garis waktu, ⏮ ⏸ ⏭, posisi/durasi; tahan BOOT = mode senyum) · README relay musik · bersih-bersih mini PC · kerangka EP 11 |
+| 17 Des | EP 11 tayang. **Repo disinkronkan:** README root, `firmware/`, `server/` menyebut musik Spotify & layar musik OLED (fase 4 mulai) · batasan musik dicatat (cuma bisa dimulai lewat Dexter) · 2 sdkconfig pembanding dihapus |

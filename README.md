@@ -18,7 +18,8 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 - Volume control with two touch pads or by voice, with an on-screen volume popup.
 - Voice control of a demo lamp over MCP (the Model Context Protocol, which lets the AI call device functions).
 - With the self-hosted server: real-time Gemini Live voice, Google Search for live information (e.g. today's gold price), a custom persona and voice, and memory of past conversations.
-- With the self-hosted server: **Spotify music from the speaker itself** (Premium required). Soloist, Spotify's official headless Connect client, runs on the server, and the relay streams its audio to the speaker. The OLED shows the title, artist and progress. Starting a song from the Spotify app alone doesn't reach the speaker. See [how playback works](server/relay/README.md#music-spotify).
+- With the self-hosted server: **Spotify music from the speaker itself** (Premium required). Soloist, Spotify's official headless Connect client, runs on the server, and the relay streams its audio to the speaker. Pick Dexter in the Spotify app: the song plays right away while Dexter is awake, or once you wake it with the wake word or BOOT. Music paused for a question resumes by itself afterwards. The OLED shows the title, artist and progress. See [how playback works](server/relay/README.md#music-spotify).
+- With the self-hosted server: a **sound tuning page** in the dashboard (low cut, 5-band EQ, separate music and voice volume) that applies live, without a restart. See [Sound tuning](server/relay/README.md#sound-tuning).
 
 **Planned**
 
@@ -82,6 +83,8 @@ Full bill of materials, including the planned battery parts: [`docs/hardware/bom
 | BOOT button | onboard | 0 | — |
 
 > **5 V note:** on the clone devkit used here, the 5V pin is not powered from USB. A separate 5 V supply feeds the devkit's 5V pin and the amplifier. Never connect that supply to your computer's USB 5 V.
+
+> **Speaker load:** one 4 Ω or 8 Ω speaker per MAX98357A. Two 4 Ω drivers in parallel make 2 Ω, below what the amplifier is specified for, and can cut out or brown out the board at high volume.
 
 More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md) · power design [`docs/hardware/power.md`](docs/hardware/power.md).
 

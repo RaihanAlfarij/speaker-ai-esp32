@@ -21,7 +21,8 @@ A bridge between the speaker (stock xiaozhi firmware protocol over WebSocket) an
 | Ending a chat | Local tool `akhiri_percakapan`: when the user clearly says goodbye, the goodbye plays once and the session closes. Idle sessions close after `RELAY_IDLE_CLOSE_S` |
 | OLED face | Sends xiaozhi `{"type":"llm","emotion":...}` messages. `thinking` when the user stops talking, `neutral` when the answer starts, `happy` on cheerful words or laughter. Needs the Dexter firmware |
 | Memory | When a session closes, its transcript is summarized into 0–5 dated notes per device. The notes are added to the next session's prompt |
-| Music (Spotify) | Local tools `putar_lagu` / `kontrol_musik`. Spotify's official headless client (Soloist) plays into a virtual sink on the server; the relay captures it, makes it louder with a limiter, and streams it to the speaker as Opus. Song info goes to the OLED. See [Music (Spotify)](#music-spotify) |
+| Music (Spotify) | Local tools `putar_lagu` / `kontrol_musik`. Spotify's official headless client (Soloist) plays into a virtual sink on the server; the relay captures it, makes it louder with a limiter, and streams it to the speaker as Opus. Paused music resumes by itself after a conversation, and songs started from the Spotify app reach the speaker too. Song info goes to the OLED. See [Music (Spotify)](#music-spotify) |
+| Sound tuning | Dashboard tab **Suara**: low cut, 5-band EQ, separate music and voice volume, applied live before the limiter. See [Sound tuning](#sound-tuning) |
 | Dashboard & security | No default `admin` password (empty = login refused), device tokens never logged, log level `info`, CORS on `/xiaozhi/ota` for the browser test page |
 | Persistence | `devices.json`, `mcp_devices.json` and memory files live in `/app/data` (Docker volume `relay-data`) |
 | Secrets helper | `buat_relay_env.py` creates `relay.env` without printing any secret |
@@ -106,6 +107,10 @@ Set these in the `environment:` section of the `relay` service. Empty means the 
 | `MUSIK_GAIN_DB` | 0 | Music gain in dB (0 = off, untouched audio). Dexter uses 6 |
 | `MUSIK_BATAS_DBFS` | -1 | Limiter ceiling: music peaks never go above this |
 | `MUSIK_LEPAS_MS` | 200 | Limiter release time. Shorter = louder but can "pump" |
+| `MUSIK_LANJUT` | on | Music paused by the wake word or BOOT resumes by itself after the conversation. `off` = it stays paused until asked |
+| `MUSIK_LANJUT_HENING_S` | 3 | Seconds of silence before paused music resumes (Dexter uses 3) |
+| `MUSIK_DARI_HP` | on | Songs started from the Spotify app also reach the speaker. `off` = only songs started through Dexter |
+| `RELAY_TUNING` | on | Sound tuning page in the dashboard (see [Sound tuning](#sound-tuning)). `off` = no processing |
 
 Dexter's actual values, with comments, are in [`../docker-compose.yml`](../docker-compose.yml).
 
@@ -127,16 +132,16 @@ While music plays, every 30 s:
 MUSIK level 30 dtk (penguat +6 dB, batas -1 dBFS): masuk rms -17.5 dBFS, puncak -2.7 dBFS | keluar rms -12.8 dBFS, puncak -1.0 dBFS | limiter menekan maks 4.3 dB, rata-rata 0.6 dB, aktif 52% waktu
 ```
 
-`masuk` is the captured audio, `keluar` what goes to the speaker. If `keluar` is still clearly quieter than `suara Dexter`, raise `MUSIK_GAIN_DB`. If the limiter is pressing more than a few dB on average, the music starts to sound squashed: lower it. Other music lines: `MUSIK mulai`, `MUSIK lagu: <title>`, `MUSIK berhenti (<reason>)`.
+`masuk` is the captured audio, `keluar` what goes to the speaker. If `keluar` is still clearly quieter than `suara Dexter`, raise `MUSIK_GAIN_DB`. If the limiter is pressing more than a few dB on average, the music starts to sound squashed: lower it. Other music lines: `MUSIK mulai`, `MUSIK lagu: <title>`, `MUSIK berhenti (<reason>)`, `MUSIK tertunda (<reason>)` / `MUSIK tertunda batal (<reason>)` (paused music waiting to resume), `MUSIK dari HP: ...` (a song started from the phone). Each Soloist event except position updates is logged as `[musik] Soloist <event>: status <before> -> <after>, aktif ya/tidak`. Tuning changes that are saved, reset or bypassed are logged with a `[suara]` prefix.
 
 ## Music (Spotify)
 
-Ask *"Hi Dexter, puterin lagu honeybee"* and the song plays from the speaker itself, the way a smart speaker does. Requires Spotify **Premium**.
+Ask *"Hi Dexter, puterin lagu honeybee"*, or pick **Dexter** in the Spotify app, and the song plays from the speaker itself, the way a smart speaker does. Requires Spotify **Premium**.
 
 ```
 Soloist (Spotify Connect, user service) ──► PipeWire virtual sink "dexter_music"
                                                      │ .monitor
-relay: parec 24 kHz mono ──► gain + limiter ──► Opus encoder ──► speaker (same path as Dexter's voice)
+relay: parec 24 kHz mono ──► EQ + gain + limiter ──► Opus encoder ──► speaker (same path as Dexter's voice)
 relay ◄── WebSocket 127.0.0.1:9090 (play / pause / next) ──► Soloist
 relay ──► Spotify Web API (search only, app token)
 ```
@@ -146,9 +151,13 @@ relay ──► Spotify Web API (search only, app token)
 **How it behaves**
 
 - `putar_lagu` searches the Web API (client-credentials token, public catalog only) and asks Soloist to play the first match. Playback starts only after Dexter has finished announcing the song.
-- `kontrol_musik`: `lanjut` (resume), `berikutnya` (next), `sebelumnya` (previous), `stop`.
-- While music plays, the device stays in its "speaking" state: the mic is not sent, but the wake word still works. **"Hi Dexter" or the BOOT button pauses the music** and starts a new conversation (a fresh Gemini session if the old one timed out). It does not resume by itself afterwards: ask *"lanjutin lagunya"*.
+- `kontrol_musik`: `lanjut` (resume), `berikutnya` (next), `sebelumnya` (previous), `stop`. Spotify's "previous" only restarts the current song once it has played a few seconds, and doesn't start a paused player. So when the title hasn't changed, the relay sends "previous" a second time, and sends `play` if Soloist still isn't playing.
+- While music plays, the device stays in its "speaking" state: the mic is not sent, but the wake word still works. **"Hi Dexter" or one press of BOOT pauses the music** and starts a conversation (a fresh Gemini session if the old one timed out).
+- **Paused music resumes by itself** from where it stopped once the conversation is over: after `MUSIK_LANJUT_HENING_S` (3 s) without anyone talking, counted from the last voice (yours or Dexter's) or from when the speaker starts listening again. So a wake word with no question resumes the song about 3 s after the chime, and you can still ask a follow-up right after an answer. Saying goodbye (`akhiri_percakapan`, e.g. *"udah, makasih"*) resumes it right after the goodbye instead of closing the mic. As a safety net it resumes at the latest 5 s before the idle timeout (`RELAY_IDLE_CLOSE_S`). If the Gemini session closes during the pause, a new one is opened once.
+- It does **not** resume if you ask to stop, start another song (that one plays instead, about 1 s after Dexter finishes), pause from the phone, move playback to another device, or press BOOT a second time (that closes the mic).
+- **Starting from the phone.** Pick Dexter in the Spotify app and press play. If Dexter is awake (a conversation is open), the song comes out right away. If Dexter is asleep there is no connection, and the relay can't wake the speaker: Soloist plays silently until you wake Dexter with the wake word or BOOT. The relay then pauses the song and resumes it like above. The part that played while Dexter was asleep is skipped. Waking the speaker by itself needs a firmware change and isn't done yet.
 - Pausing from the phone or picking another device in Spotify stops the music on the speaker.
+- If a song from the phone starts within a few seconds of waking Dexter, the speaker answers the relay's tool request slowly while it decodes music, so that Gemini session can start without the device tools (volume, lamp). The next session has them again.
 - Gemini closes its session after about 2 minutes without input (`1008 client inactivity`). That is expected during music. The connection to the speaker stays open.
 - **OLED.** Song info is sent as a subtitle starting with `#MUSIK` (the Dexter face never shows subtitles):
   `#MUSIK\n<1 playing / 0 paused>\n<duration ms>\n<position ms>\n<title>\n<artist>`, or `#MUSIK\n-` when the music screen should close. It is sent 1.5 s after the music starts, every 10 s, and whenever Soloist reports a change. The Dexter firmware (`dexter_musik.cc`) draws title, artist, a progress line and the position/duration from it. Holding BOOT for about 1.5 s switches between this screen and the smiling face.
@@ -168,6 +177,24 @@ In [`../docker-compose.yml`](../docker-compose.yml) the relay runs with `network
 
 - Soloist's WebSocket API has **no authentication**. Keep it on `127.0.0.1`.
 - Spotify's terms forbid recording or redistributing content. Capturing your own playback for your own speaker is a grey area. Don't expose the relay outside your home network.
+- Spotify's Developer Policy (section III, item 3) forbids letting users control Spotify by voice through an assistant, which is what `putar_lagu` / `kontrol_musik` do. Picking Dexter in the Spotify app is ordinary Spotify Connect and involves no voice.
+
+## Sound tuning
+
+The dashboard's **Suara** tab (`http://<server-ip>:3000/#suara`, same login as the dashboard) shapes everything the relay sends to the speaker: music and Dexter's voice. Sounds played by the firmware itself (the chime, notifications) are not affected.
+
+| Control | Range | What it is |
+|---|---|---|
+| Low cut | off, 10–300 Hz | 2nd-order Butterworth high-pass (12 dB/octave). Small drivers can't play deep bass; cutting it saves amplifier headroom and keeps the limiter from working hard |
+| EQ 5 band | ±12 dB | 80 Hz low shelf, 250 Hz / 1 kHz / 3 kHz peaking (Q 1), 8 kHz high shelf. The relay works at 24 kHz, so nothing above 12 kHz reaches the speaker; that's why the top band is 8 kHz |
+| Music volume | −18 to +6 dB | On top of `MUSIK_GAIN_DB` (0 dB = unchanged) |
+| Voice volume | −18 to +6 dB | Dexter's voice |
+
+- **Order.** Music: EQ → `MUSIK_GAIN_DB` → limiter. Voice: EQ → voice volume → limiter (no extra gain). With flat settings Dexter's voice is passed through untouched.
+- **Live.** Changes apply to the next audio chunk, without a restart. **Simpan** (save) writes `/app/data/suara.json` in the `relay-data` volume, which is loaded at startup. **Kembalikan** goes back to the saved values, **Reset datar** sets everything flat (not saved until you save). **Bypass** plays without tuning so you can compare. It isn't saved, and moving any slider turns it off.
+- **Feedback.** The page draws the EQ response (same formulas as the relay) and shows, once per second, how hard the limiter works: maximum reduction, percent of the time, and the peak before the limiter. Mostly red means too much bass or volume: the sound only gets more compressed, not louder.
+- **API** (login required): `GET`/`POST /api/suara`, `POST /api/suara/simpan`, `/reset`, `/kembalikan`, `GET /api/suara/meter`.
+- Filter coefficients from Robert Bristow-Johnson's *Audio EQ Cookbook*. Processing costs about 50 ms of CPU per minute of audio.
 
 ## Memory files
 

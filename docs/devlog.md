@@ -4,6 +4,24 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-17 (malam) — Relay r4 (musik lanjut sendiri, lagu dari HP) + r5 (tuning suara), brief EP 12
+
+- **Titik awal:** `main` di `171753a`, repo laptop bersih. Kerja di sesi claude.ai (Project), kode ditulis & dites di workspace Claude, file dikirim ke `server/relay/tmp/` laptop, deploy dijalankan Raihan.
+- **A + B — relay `r4-lanjut`** (rincian `teknis.md` bagian 6, *Bagian 5*):
+  - Satu antrean "musik tertunda": musik yang disela "Hi Dexter"/BOOT lanjut sendiri dari posisi terakhir setelah hening **3 dtk**; lagu yang diputar dari aplikasi Spotify ikut keluar (langsung kalau Dexter bangun, setelah dipanggil kalau siaga).
+  - Pilihan Raihan: hening 3 dtk; "udah, makasih"/"tutup mic" saat musik tertunda → musik lanjut; BOOT sekali = sama dengan "Hi Dexter" (dari kode firmware: BOOT kedua = tutup mic = musik berhenti beneran).
+  - Uji tiruan (relay asli + Gemini/Soloist/`parec`/perangkat tiruan, `node_modules` dipinjam dari image r3 karena npm diblokir): utama 54/54, batas aman 3/3, off 3/3. Ketemu lewat tes & dibetulkan: `tts stop` terkirim begitu musik lanjut setelah pamit; play dari HP tepat setelah disela sempat diabaikan.
+  - Deploy 15.51 (backup `relay.r3` + compose r3, cek SHA-256). Tes speaker T1–T12 lulus. **Bug "lagu sebelumnya"** (Spotify cuma mengulang dari awal, Soloist tetap jeda → musik berhenti 6 dtk kemudian, sudah ada sejak r3) → dibetulkan, P1–P4 lulus.
+- **C — relay `r5-suara`** (rincian *Bagian 6*): tab **Suara** di dashboard — low cut, EQ 5 band (80 / 250 / 1k / 3k / 8k), volume musik & suara Dexter terpisah, kurva, meter limiter, Simpan / Kembalikan / Reset / Bypass, langsung berlaku tanpa restart. Uji DSP 22/22, ujung ke ujung 16/16, regresi 54/54; halaman dicek pakai Chrome headless. Sebelum deploy ketahuan `suara.js` tidak ikut image (Dockerfile menyalin file satu per satu) → `COPY suara.js` ditambah. Deploy 20.29 (backup `relay.r4` + compose r4). Setelan dasar dipakai Raihan: low cut 120 Hz, Presence +2, Treble +1, suara Dexter +2.
+- **Hardware (keluhan baru):** kadang suara hilang / speaker mati di volume penuh, kresek tipis, glitch kayak radio; dibanding Nest Mini masih kalah. Dugaan utama: 2 driver Tunebox diparalel = 2 Ω di satu MAX98357A + suplai drop. Raihan sudah pasang elko 470 µF 50 V di VIN (membantu). Rencana: cek jenis mati (OLED/serial brownout), tes satu driver, putuskan satu driver satu ampli sebelum solder ke PCB bolong. Rincian `teknis.md` bagian 3.
+- **Konten:** rekaman before/after fitur r4 dilewati. **Brief EP 12** disetujui (versi singkat: ganti speaker + A/B + tuning teredam → jelas + pembanding Nest Mini, ±35–45 dtk) → `content/episodes/ep-12.md`. Raihan ingin cepat ke EP 13 (kepikiran merakit Dexter langsung ke boks Tunebox).
+- **Push:** sesi claude.ai ini tidak punya akses tulis GitHub (GitHub App) → commit dikirim sebagai patch ke `server/relay/tmp/`, dipasang Raihan dengan `git am`, lalu push.
+- **Berikutnya:** rekam shot EP 12; Insight EP 11 ≥ 24 jam (mulai 18 Des dini hari); cek daya speaker; ganti `teknis.md` & `konten.md` di Project claude.ai; bersih-bersih `server/relay/tmp/` & mini PC setelah r5 stabil.
+
+**File diubah:** `server/relay/app.js`, `server/relay/musik.js`, `server/relay/suara.js` (baru), `server/relay/public/index.html`, `server/relay/Dockerfile`, `server/docker-compose.yml`, `server/relay/README.md`, `server/README.md`, `README.md`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, `content/episodes/ep-12.md` (baru), devlog ini.
+
+---
+
 ## 2026-12-17 (siang) — Sinkron repo: README musik, catatan, bersih-bersih sdkconfig
 
 - **Cek kondisi:** `main` = `origin/main` di `383d73d`, submodule `ac78a2f` = `origin/speaker-ai`. Kode firmware & relay tidak diubah.

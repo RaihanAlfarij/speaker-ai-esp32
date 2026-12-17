@@ -13,7 +13,7 @@ Docker runs each service in a container: a self-contained box with its own depen
 
 Why a relay instead of the classic pipeline? The speech-to-text → LLM → text-to-speech chain took about 8–12 s before the first word. Gemini Live answers in about 2–4 s, 4–7 s when it searches Google. Design notes (in Indonesian): [`docs/catatan/teknis.md`](../docs/catatan/teknis.md) section 5 and [ADR 0010](../docs/decisions/0010-tujuan-server-sendiri.md).
 
-The relay also plays **Spotify** through the speaker (Premium required), using Spotify's official headless client, Soloist, installed on the host outside Docker. Setup and limits: [Music (Spotify)](relay/README.md#music-spotify).
+The relay also plays **Spotify** through the speaker (Premium required), using Spotify's official headless client, Soloist, installed on the host outside Docker: pick Dexter in the Spotify app. Setup and limits: [Music (Spotify)](relay/README.md#music-spotify). The relay dashboard has a sound tuning page (low cut, 5-band EQ, separate music and voice volume): [Sound tuning](relay/README.md#sound-tuning).
 
 ## Requirements
 

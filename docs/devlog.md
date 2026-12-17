@@ -4,6 +4,15 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-17 (00.52) — EP 11 tayang
+
+- EP 11 diupload Raihan, catatan sesi sudah di-push (`383d73d`).
+- **Berikutnya:** Insight EP 11 ≥ 24 jam (mulai 18 Des dini hari), lalu brief EP 12 (ganti speaker).
+
+**File diubah:** `content/episodes/ep-11.md`, `docs/catatan/konten.md` (+ Project), devlog ini.
+
+---
+
 ## 2026-12-16 (malam) — EP 11 selesai: bedah footage → draft CapCut → master
 
 - **Footage:** 20 klip dibedah dan di-rename (skema A01…D04, bisa dibalik), inventaris di `ep-11-inventaris.md`.

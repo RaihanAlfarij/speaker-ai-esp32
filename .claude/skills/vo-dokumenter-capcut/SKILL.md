@@ -201,6 +201,25 @@ Skrip ada di `scripts/`, jalankan dengan `python -I`. ffmpeg/ffprobe pakai bawaa
 - **Cek perintah suara vs jawabannya** di transkrip sebelum dipasangkan (EP 11: perintah pertama dijawab "musik sudah dihentikan").
 - Footage landscape bisa digeser (pan) di kanvas 9:16: tegakkan dulu jadi 1920×1080, skala ±3,7, keyframe posisi X.
 
+## Pelajaran EP 12 (17–18 Des 2026)
+
+- **A/B dua speaker: samakan per pita, bukan cuma loudness total.** Speaker baru yang loudness-nya sama ternyata ±2 dB lebih
+  pelan di atas 400 Hz → di speaker HP kerasa "lebih kecil" (keluhan Raihan). Ukur dengan `highpass=f=400` sebelum dan
+  sesudah ekspor; geser volume klip saja (tanpa EQ) supaya tetap jujur. Lagu yang nyambung lama → baru: 2 + 2 dtk.
+- **Zoom pelan jangan pakai klip yang OLED-nya mati/jam** (kelihatan freeze). Shot tanpa suara asli boleh dipercepat 2×.
+- **Highlight di objek (lingkaran/panah kuning)** = PNG transparan buatan skrip (`buat_highlight.py`) sebagai overlay
+  dengan keyframe skala/posisi + pop/ting di puncaknya, zoom whoosh tipis (vol ±0,3). Dua overlay bersamaan = dua track
+  (`"track": "ov1"/"ov2"`, lihat `format-plan.md`). Rekam layar landscape di-crop dulu dengan ffmpeg (buang tab & IP).
+- **Transisi:** `Stretch Slide` (dari EP 10, gratis) ada di `style-free.json`; pakai hanya di pergantian bahasan VO atau
+  potongan yang kaku (EP 12: 5 kali, 0,333 dtk), bukan di semua potongan.
+- **Bagian sepi yang disengaja** (suara Dexter hilang): backsound tipis (vol ±0,16) supaya tidak hening digital, tanpa SFX.
+- **Buang bagian di draft yang sudah diedit Raihan:** backup dulu dengan nama jelas
+  (`..._EDITAN-RAIHAN-sebelum-<apa>_<waktu>`) + skrip balik (`balik_ep12.py`, membackup keadaan sekarang dulu). Contoh
+  potong + sambung musik latar + pindah transisi: `content/Footage/EP #12/_backup-draft/potong_ep12.py`. Raihan
+  membalikkannya: momen gagal yang jujur jangan buru-buru dibuang kalau itu bukti untuk cliffhanger.
+- Pratinjau HP < 30 MiB: re-encode `h264_mf -b:v 3500k`. Generator sampul EP 12 (3 varian, blur tepi halus):
+  `content/Footage/EP #12/_backup-draft/sampul-src/cover_ep12.py` (disimpan di Footage karena folder Hasil pernah hilang).
+
 ## Batasan yang perlu dikatakan ke user
 
 - SFX dan musik hanya bisa dipakai kalau sudah pernah dipakai di project referensi (file-nya ada

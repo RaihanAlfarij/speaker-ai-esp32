@@ -112,7 +112,10 @@ def track(ttype, segs, flag=0):
 
 tracks = [track("video", [video_seg(i) for i in PLAN["video"]])]
 if PLAN.get("overlay"):
-    tracks.append(track("video", [video_seg(i, True) for i in PLAN["overlay"]], flag=2))
+    ov_tracks = {}                        # "track" opsional per overlay (mis. "ov1"/"ov2") kalau dua overlay tampil bersamaan (EP 12)
+    for i in PLAN["overlay"]:
+        ov_tracks.setdefault(i.get("track", "ov1"), []).append(video_seg(i, True))
+    tracks += [track("video", v, flag=2) for _, v in sorted(ov_tracks.items())]
 
 # ---------- teks ----------
 def u16len(s):

@@ -4,6 +4,20 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-18 (siang) — EP 12 tayang: footage → analisis suara → naskah → draft CapCut → master
+
+- **Footage:** dirapihin & di-rename (skema A01…D02 + C02 rekam layar EQ, bisa dibalik), inventaris di `ep-12-inventaris.md`. Klip suara speaker lama diambil dari EP 11 (C06). Klip saat suara Dexter hilang ditandai (B01 66,1–73,0, C01 94,6–96,0).
+- **Hardware:** 18 Des 00.32 driver Tunebox masuk ke boks aslinya (masih paralel 2 Ω ke 1 MAX98357A). Daya lewat 2 kabel USB-C; IP2312 saja → Dexter restart & suara "gregek".
+- **Analisis suara** (`ep-12-analisis-suara.md`, dari rekaman HP, indikatif): vs speaker lama +18…24 dB di 160–250 Hz; vs Nest Mini dengung 250–315 Hz +12/+13 dB, bass <160 Hz −14…−19 dB, vokal 5–7 dB lebih lemah. Macet 0,1–0,2 dtk juga ada di speaker lama (dugaan WiFi/buffer). Setelan tab Suara disarankan (low cut 100, Low-mid −7, Presence +2, Treble +2, suara Dexter +2) dan Tes 1 cabut satu driver **belum dicoba** — sesuai aturan sesi, setelan relay/mini PC tidak diubah.
+- **Naskah & VO:** versi Raihan, 10 kalimat satu take, dicek (energi, transkrip whisper). VO pakai kanal kiri saja (dua mic HP selisih 0,33 ms bikin 600–1.500 Hz turun ±6 dB kalau digabung), +5 dB di 3 kHz supaya setara EP 11. Naskah + peta VO: `ep-12-naskah.md`.
+- **Edit:** draft CapCut `EP 12 + Claude Edit` v1 → v4 (pratinjau HP tiap revisi). Revisi Raihan: zoom ke boks saat "tebel", klip pembanding +1 dtk lalu hook +0,5 dtk, backsound tipis saat suara hilang, zoom tanpa freeze OLED, speaker baru di hook +2 dB / lama −1,5 dB (di atas 400 Hz memang 2 dB lebih pelan), lingkaran + panah kuning + pop di Nest, transisi Stretch Slide di 5 pergantian bahasan. Siang dicoba buang bagian suara hilang (53,4 → 47 dtk, editan Raihan dibackup dulu), lalu **dibalikin** atas permintaan Raihan.
+- **Ekspor & QC:** 53,4 dtk, 24 shot (rata-rata 2,2 dtk), lagu utuh (pemisah vokal mati), hook baru +2,6 dB di atas lama. Master **−12,2 LUFS / TP −1,5 dBTP**. Sampul **C** `SPEAKER RAKITAN GUE / VS NEST MINI`. Caption IG + TikTok (hashtag sama dengan EP 11) di `ep-12.md`.
+- **Skill `vo-dokumenter-capcut`:** `build_draft.py` mendukung `"track"` per overlay (dua overlay bersamaan), `style-free.json` tambah transisi Stretch Slide, catatan *Pelajaran EP 12* di `SKILL.md`, `format-plan.md` diperbarui.
+- **Belum:** Insight EP 11 & EP 12 ≥ 24 jam; coba setelan tab Suara + Tes 1 + goyang jumper; ganti `teknis.md` & `konten.md` di Project claude.ai.
+- **Berikutnya:** brief EP 13 (sistem keluar dari breadboard), setelah Insight dicatat.
+
+**File diubah:** `content/episodes/ep-12.md`, `content/episodes/ep-12-inventaris.md` (baru), `content/episodes/ep-12-analisis-suara.md` (baru), `content/episodes/ep-12-naskah.md` (baru), `docs/catatan/konten.md`, `docs/catatan/teknis.md`, `.claude/skills/vo-dokumenter-capcut/SKILL.md`, `.claude/skills/vo-dokumenter-capcut/reference/format-plan.md`, `.claude/skills/vo-dokumenter-capcut/scripts/build_draft.py`, `.claude/skills/vo-dokumenter-capcut/assets/style-free.json`, devlog ini.
+
 ## 2026-12-17 (malam) — Relay r4 (musik lanjut sendiri, lagu dari HP) + r5 (tuning suara), brief EP 12
 
 - **Titik awal:** `main` di `171753a`, repo laptop bersih. Kerja di sesi claude.ai (Project), kode ditulis & dites di workspace Claude, file dikirim ke `server/relay/tmp/` laptop, deploy dijalankan Raihan.

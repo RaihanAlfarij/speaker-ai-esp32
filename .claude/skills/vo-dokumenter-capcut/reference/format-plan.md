@@ -36,6 +36,8 @@ grid 30 fps. Path file relatif terhadap `media_root`, atau boleh absolut.
   Slide Unfurl, Drift Down, Text Fade In, Shake Blur, Fade Out).
 - Item `vo` boleh punya `"track": "vo1"`/`"vo2"`/… (opsional, sejak EP 11): tiap nama jadi track audio sendiri, jadi
   kalimat bisa bergantian track dan ditarik tanpa nabrak. Tanpa `track`, semua di satu track.
+- Item `overlay` juga boleh punya `"track"` (`"ov1"`/`"ov2"`/…, opsional, sejak EP 12): dua overlay yang tampil bersamaan
+  (mis. lingkaran + panah PNG di atas klip) harus beda track. Tanpa `track`, semua overlay di satu track `ov1`.
 - Nama `sfx`/`music` harus sama persis dengan nama di style pack. Builder akan menampilkan daftar
   yang tersedia kalau nama tidak ketemu. Daftar saat ini:
   `python -c "import json;print(list(json.load(open('assets/style-ep6.json',encoding='utf-8'))['sfx']))"`.

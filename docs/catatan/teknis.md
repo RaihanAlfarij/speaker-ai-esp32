@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des; rilis v0.1.0 masih "Hi, Jason")
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 18 Des 2026 (siang)
+**Status per:** 22 Des 2026
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -84,12 +84,13 @@ Diagram wiring: `hardware/schematics/wiring.svg` (15 Des; tanpa ring LED & rangk
 | Lampu demo IoT (R 470 Ω → LED → GND) | 18 |
 
 ### Daya (rencana)
-1S2P 18650 → BMS 1S → IP2312 (RICHG 68k, charge ~2 A) → load sharing (Schottky + P-MOSFET) → MT3608 boost 5,0–5,1 V (**resistor tetap 75k/10k**, induktor Isat ≥ 3 A, kapasitor bulk) → amp + devkit. Detail: `docs/hardware/power.md`.
+~~1S2P 18650 → BMS 1S → IP2312 (RICHG 68k, charge ~2 A) → load sharing (Schottky + P-MOSFET) → MT3608 boost 5,0–5,1 V (resistor tetap 75k/10k, induktor Isat ≥ 3 A, kapasitor bulk) → amp + devkit.~~ **Diganti 20 Des:** satu modul UPS 5 V (LX-2BUPS) yang sudah berisi charger, proteksi baterai, pengalih daya, dan step-up — lihat *Fase 3* di bawah. Rencana lama: `docs/hardware/power.md`.
 
 ### Akustik (rencana)
 Mono, 1 driver 4 Ω + passive radiator, box tertutup rapat; ukuran dari parameter T/S driver final (contoh DMA45-4 → ~150 mL, Qtc ≈ 0,707).
 
-### Kondisi rakitan sekarang (breadboard)
+### Kondisi rakitan breadboard (sampai 21 Des)
+> Sejak 21 Des Dexter di **PCB bolong + boks Tunebox** — lihat *Fase 3* di bawah.
 - Mic: **INMP441 unit #2**. Unit #1 tidak menangkap suara — belum dicek.
 - Daya sementara: 5V dari port USB-C modul IP2312 (kabel di pad IN+/IN−) ke pin 5V devkit + VIN amp, GND bersama. Port COM devkit tetap ke laptop untuk log.
 - Pin 5V devkit tidak dialiri dari USB. Kalau ada pad IN-OUT, **jangan dijembatani** selama suplai 5V eksternal dipakai bersamaan dengan USB laptop.
@@ -109,6 +110,49 @@ Mono, 1 driver 4 Ω + passive radiator, box tertutup rapat; ukuran dari paramete
   - **Kresek tipis.** Kontak breadboard & jumper panjang (ide Raihan: solder ke PCB bolong) dan/atau suplai.
   - **Nest Mini.** Boks tertutup + DSP yang disetel untuk drivernya. Driver Dexter masih telanjang → PR badan (EP 13).
   - **Solusi proper:** satu driver satu ampli = 2× MAX98357A di bus I2S yang sama, dua-duanya mono (bawaan modul biasanya L+R/2). Output ampli *bridged* (BTL): minus speaker jangan ke GND dan jangan dibagi antar ampli. **Tentukan sebelum solder ke PCB bolong**, supaya beban 2 Ω tidak ikut disolder permanen. Sementara: volume musik −3 dB di tab Suara (= setengah daya).
+
+### Fase 3 — PCB bolong + boks Tunebox (18–21 Des)
+**Status 21 Des:** Dexter dipindah dari breadboard ke **PCB bolong** dan dirakit di **boks Tunebox** (Raihan). **Dikonfirmasi Raihan 22 Des:** 2× MAX98357A terpasang (1 driver 1 ampli) · mic di **lubang mic bawaan** Tunebox (searah driver), bukan lubang bekas jack · tombol Tunebox normal semua · jalan dari baterai tanpa charger aman, tidak drop · setelan tab Suara sudah dicoba (dibahas sesi 22 Des). Detail lain belum dicatat satu per satu → cek waktu bongkar untuk rekaman EP 14.
+
+- **Boks Tunebox:** driver di dalam boks aslinya sejak 18 Des ("full cover"). Passive radiator di atas, menghadap depan. **Ruang PCB terpisah** di bawah ruang speaker. Ada lubang bekas jack audio dan lubang mic bawaan (kecil, sehadap driver).
+- **Daya — modul UPS LX-2BUPS** ("UPS 升压电源 (3A)", Atomation, varian 5 V, datang ±20 Des): charger 1 sel, proteksi baterai, dioda Schottky SS56 sebagai pengalih daya, step-up 5 V (induktor 2R2). Terminal **5V+/5V− = input** (paralel USB-C); **UPS+/UPS− = output**. Ukur Raihan: tanpa baterai + USB → 5V+ 5,00 V, UPS+ 4,939 V; baterai terpasang → sama; USB dicabut → 5V+ 0 V, UPS+ tetap 4,939 V.
+  - **Dexter disuplai dari UPS+/UPS−.** Dioda OR / P-MOSFET **tidak perlu** (SS56 di board sudah jadi OR; turun ±60 mV kemungkinan dari situ). Dioda tambahan = turun lagi ±0,3–0,5 V saat beban.
+  - Tulisan di board: daya besar **wajib 2 baterai paralel**; adaptor input harus lebih kuat dari pemakaian (≥ 5 V 2 A, bukan port USB laptop); anget saat daya besar = normal.
+  - **Baterai:** Raihan punya 4 sel 18650, 2 merek × 2. Pakai **satu pasang satu merek** (1S2P); jangan campur merek dalam satu paralel; samakan tegangan (selisih ≤ 0,1 V) sebelum dipasang; pilih pasangan yang paling sedikit ngedrop di volume penuh (18650 asli maks ±3.500 mAh, berat ±45–48 g). 1 sel bisa jalan tapi ngedrop di bass keras; 4 sel bisa (kembar, cas jadi lama) — putuskan setelah ukur pemakaian: jam ≈ (total mAh × 3,7 × 0,85) ÷ daya rata-rata (mW).
+  - **IP2312 = colokan USB-C saja** di dinding boks: pad IN+/IN− → 5V+/5V− modul UPS (bukan pad BAT); kabel lama IP2312 → 5V devkit/VIN ampli **dilepas**; jangan colok dua USB-C sekaligus; kabel pendek ≥ 22 AWG; cek polaritas sebelum sambung.
+  - Modul tanpa saklar → selama baterai terpasang step-up nyala terus. Nanti: tombol POWER Tunebox + P-MOSFET (fungsinya saklar, bukan OR).
+  - **Tes 22 Des (Raihan):** jalan dari baterai tanpa charger → aman, tidak drop. **Belum dicatat:** angka UPS+ di volume penuh saat USB nyolok vs dicabut (target ≥ 4,5 V) · cabut USB-C saat musik kenceng (Dexter tidak boleh restart). Kalau UPS+ stabil tapi suara tetap putus → penyebabnya bukan daya.
+- **Ampli — 2× MAX98357A**, 1 driver 1 ampli (wiring disepakati 21 Des; **terpasang**, dikonfirmasi Raihan 22 Des):
+  - DIN/BCLK/LRC (GPIO 7/15/16) diparalel lewat **satu jalur berurutan** ESP32 → MAX #1 → MAX #2; modul sebelahan, < 10 cm dari ESP32; kalau terpaksa bercabang, cabang dekat modul; GND jalan di samping jalur I2S; opsional R 22–33 Ω seri di BCLK dekat ESP32 kalau ada glitch.
+  - VIN & GND **kabel terpisah** dari titik 5 V ke tiap modul (bentuk bintang); elko 470 µF di titik cabang dekat ampli (satu per modul kalau ada).
+  - GAIN dua modul sama — langsung GND (12 dB), lalu cabut-colok daya sekali. SD dibiarkan (mix L+R) di dua modul; jangan satu kiri satu kanan.
+  - **OUT− bukan GND** (BTL): tiap driver cuma ke ampli-nya; kabel paralel lama dilepas. Polaritas dua driver sama (tes baterai AA: konus sama-sama maju).
+  - Firmware tidak berubah. Kresek tipis / glitch kayak radio (banding Nest Mini, 17 Des) mungkin sebagian dari jumper panjang breadboard — dibandingkan setelah PCB bolong.
+- **Tombol Tunebox** (aktif LOW, ditekan ke GND):
+
+| Kabel | Tombol | GPIO | Fungsi |
+|---|---|---|---|
+| V− | PREV | 47 | volume turun (gantiin TTP223) |
+| V+ | NEXT | 40 | volume naik (gantiin TTP223) |
+| PP | Play/Pause | 0, paralel BOOT | mulai/akhiri obrolan, sela musik |
+| POW | POWER | 39 | cadangan (nanti saklar P-MOSFET + baca tombol) |
+| GND | — | GND | — |
+| MIC | electret | — | tidak dipakai, ujung diisolasi |
+
+  - Pull-up **10 kΩ ke 3,3 V dekat pin ESP32** (di board tombol tidak bisa: kabel Tunebox tidak punya jalur 3,3 V); GPIO 0 tidak perlu (sudah ada di devkit). Opsional 100 nF ke GND dekat pin.
+  - **TTP223 dilepas** dari GPIO 47/40 (outputnya aktif mendorong HIGH → short kalau tombol ke GND ditekan).
+  - GPIO 0 = pin strapping: PP ditahan saat nyala → mode download.
+  - Firmware: **sudah ditulis & di-build 21 Des 16.06** (`config.h` + `compact_wifi_board.cc` di submodule), **di-commit di fork 22 Des (belum di-push)**. Kelihatannya sudah di-flash 16.15 (`build/xiaozhi_flashed.bin` identik dengan `build/xiaozhi.bin`). **Uji 22 Des: tombol normal semua** (Raihan). `TOUCH_ACTIVE_HIGH` diganti `VOLUME_BUTTON_ACTIVE_HIGH false`, V+ = GPIO 40, V− = GPIO 47; GPIO 39 tidak dipakai fungsi apa pun. Menurut komentar di `config.h`, pull-up internal dinyalakan driver button.
+  - Pin cadangan: **GPIO 1/2 (ADC1)** untuk baca tegangan baterai nanti. Hindari 35–37 (PSRAM N16R8), 19/20 (USB), 43/44 (log), 45/46 (strapping), 48 (LED devkit). GPIO 8–14 kosong.
+  - Continuity warna kabel → tombol: belum dicatat.
+- **Mic — tetap INMP441 (21 Des):**
+  - "Bisa disela pas musik kenceng" = urusan **AEC**, bukan model mic: mic apa pun yang satu boks dengan driver dengar lagu jauh lebih keras dari suara user. Espressif: hasil AEC juga ditentukan rangkaian (playback tanpa distorsi, mic bersih, referensi benar) → ampli 2 Ω tetap harus beres.
+  - **Dipasang (Raihan 22 Des): di lubang mic bawaan Tunebox, searah driver** — rencana lubang jack di bawah batal. Pantau: wake word saat musik keras (mic sehadap driver).
+  - *Rencana 21 Des (batal):* **lubang bekas jack audio** (di ruang PCB yang terpisah), bukan lubang mic bawaan (sehadap driver & passive radiator). INMP441 = port bawah → sisi modul yang berlubang ditempel ke dinding; lubang boks 1,5–2 mm cukup; **gasket** busa/karet mengelilingi lubang; lubang jack (±6 mm) ditutup sumbat berlubang 1,5–2 mm (karet / part 3D) atau kain. Modul di potongan PCB kecil atau berdiri di pinggir PCB (header siku), sambung lewat kabel pendek + **JST 5 pin** (VDD, GND, SCK, WS, SD; L/R ke GND di modul). Mic **tidak boleh** di ruang speaker.
+  - Opsi lain (21 Des): **ReSpeaker Lite** (XU316, 2 mic ±7 cm, AEC/NS/AGC di chip, ±3 m, ±US$25, belum ada profil xiaozhi, playback harus lewat dia) · **ReSpeaker XVF3800** (4 mic, ±5 m, port xiaozhi resmi Seeed, 102 × 102 mm, ±US$50 — kemungkinan tidak muat) · **PCB cetak ES8311 + ES7210 + 2 mic analog** (referensi dari codec, AEC di ESP32-S3, `BoxAudioCodec`). AEC software dengan referensi dari data playback ESP32 secara teori mungkin — **belum dicek di kode xiaozhi**.
+- **Glitch WiFi (21 Des):** suara Dexter **dan** musik hilang bareng, musik mandek lalu ngebut → jalur bersama (WiFi ke relay / proses audio ESP32), bukan ampli: data telat datang lalu diputar sekaligus. Dugaan Raihan: WiFi lemot, antena ESP32 ketutup boks, atau keteken kabel saat dikencangkan.
+  - Antena PCB ESP32-S3-WROOM-1 butuh area bebas tembaga & jarak di dalam casing (footprint KiCad: keepout 15 mm). Di boks: jauhkan dari magnet driver, baterai, modul step-up, kabel.
+  - Langkah: rekam dulu (punchline EP 15) → tes buka vs tutup boks di tempat sama, lagu sama → kalau terbukti: putar/geser devkit supaya ujung antena menghadap dinding plastik.
 
 ### Keluhan Raihan (22 Nov; diperbarui 3 Des)
 ~~Wake word harus dekat mic~~ (Hi Dexter threshold 15 tembus ±2 m, 15 Des) · speaker terlalu kecil, belum bisa tuning, belum stereo · ~~OLED masih bawaan xiaozhi~~ (muka Dexter sejak 8 Des) · musik cuma dari katalog bawaan · smart home baru lampu yang ditanam di firmware.
@@ -441,7 +485,7 @@ Laptop & mini PC sama-sama pakai kabel LAN (DHCP) untuk internet; SSH lewat hots
 
 Dua fondasi memblokir hampir semua keinginan: **(a)** build firmware sendiri — ✅ 1 Des · **(b)** server sendiri — ⏳ sedang jalan.
 
-0. **Quick win hardware** (tanpa build): volume maksimal (tahan touch 2 sampai 100); pin GAIN MAX98357A (default 9 dB, ke GND 15 dB); speaker ke box tertutup (perubahan paling besar per rupiah); rapikan mic, pendekkan jumper I2S, decoupling 100 nF + 10 µF di VDD INMP441.
+0. **Quick win hardware** (tanpa build): volume maksimal (tahan touch 2 sampai 100); pin GAIN MAX98357A (default 9 dB, langsung ke GND 12 dB, lewat 100 kΩ ke GND 15 dB); speaker ke box tertutup (perubahan paling besar per rupiah); rapikan mic, pendekkan jumper I2S, decoupling 100 nF + 10 µF di VDD INMP441.
 1. ESP-IDF v6.1.1 — ✅ 22 Nov
 2. Build xiaozhi identik — ✅ 1 Des
 3. **Server sendiri** + plugin info terkini (harga emas, lalu berita) — ⏳ (lihat bagian 5)
@@ -452,6 +496,8 @@ Dua fondasi memblokir hampir semua keinginan: **(a)** build firmware sendiri —
 8. **Plugin musik** (YouTube via server dulu, Spotify menyusul), lalu **plugin MQTT** smart home sendiri.
 
 Lalu jalur fisik: **protoboard** (wajib, untuk memastikan semua komponen jalan sebelum cetak PCB) → desain & cetak PCB (vendor lokal 2 layer, ±1 minggu) → solder PCB → casing → finishing → rilis open-source v1.0 → rakitan kedua untuk tutorial YouTube.
+
+**Fase 3 (diubah 21 Des)** = breadboard → **PCB bolong** → **boks Tunebox** (EP 13–15, format POV, `konten.md` bagian 11); seri build Dexter selesai di EP 15. Rencana 17 Des (EP 13 desain 3D, EP 14 PCB + solder, EP 15 reveal badan baru) batal; desain 3D & PCB cetak tidak masuk seri ini. Bahan: bagian 3 (*Kondisi rakitan breadboard* dan *Fase 3*).
 
 ### Spotify — hasil riset opsi A (15 Des malam)
 
@@ -577,11 +623,17 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Musik lanjut sendiri setelah disela** (relay r4): hening **3 dtk**; "udah, makasih" / "tutup mic" saat musik tertunda → musik lanjut (mic tidak ditutup); BOOT sekali saat musik = sama dengan "Hi Dexter" (BOOT dua kali = berhenti); lagu dari HP ikut keluar (langsung kalau Dexter bangun, setelah dipanggil kalau siaga); bangun otomatis = tahap 2 firmware — 17 Des. Rincian: bagian 6, *Bagian 5*.
 - **Tuning suara di dashboard** (relay r5, tab Suara): low cut + EQ 5 band, satu EQ untuk musik & suara Dexter, volume terpisah, simpan/kembalikan/reset/bypass, langsung berlaku. Setelan dasar = rekomendasi Claude — 17 Des malam. Rincian: bagian 6, *Bagian 6*.
 - **README depan boleh menyebut jalur pilih Dexter di aplikasi Spotify** (sudah jalan sejak r4); kontrol lagu lewat suara tetap tidak dipajang — 17 Des malam.
+- **Daya: modul UPS LX-2BUPS**; Dexter dari UPS+/UPS−, tanpa dioda OR/P-MOSFET; 2 sel 18650 satu merek paralel; IP2312 cuma jadi colokan USB-C ke input modul — 20–21 Des (bagian 3 *Fase 3*).
+- **Ampli: 2× MAX98357A**, 1 driver 1 ampli — wiring disepakati 21 Des, terpasang (dikonfirmasi 22 Des).
+- **Tombol Tunebox:** V− 47, V+ 40, PP paralel BOOT (0), POW 39; pull-up 10 kΩ dekat ESP32; TTP223 dilepas — 21 Des.
+- **Mic: INMP441 tetap**, dipasang di lubang mic bawaan Tunebox (searah driver; rencana lubang jack + gasket batal); AEC ditunda ke PCB cetak / modul ber-AEC — 21–22 Des.
+- **Fase 3 diubah:** PCB bolong + boks Tunebox, seri build selesai di EP 15; EP 13–15 format POV — 21 Des.
 
 ## 8. Belum diputuskan
 
-- 1 mic vs 2 mic / ES7210
-- 1S2P vs 1S4P; driver final (speaker 4 Ω yang ada vs Dayton DMA45-4 + passive radiator)
+- Mic jangka panjang (INMP441 dipakai dulu, 21 Des): ReSpeaker Lite (modul, AEC di chip) vs ES7210 + 2 mic (PCB cetak); AEC software di xiaozhi belum dicek
+- 1S2P (dipakai dulu, modul UPS 2 holder) vs 1S4P → setelah ukur pemakaian; driver final (Tunebox sekarang vs Dayton DMA58-4 + passive radiator); ~~modul daya~~ (LX-2BUPS, 20 Des); ~~1 vs 2 MAX98357A~~ (2, 21 Des)
+- Saklar on/off: tombol POWER Tunebox + P-MOSFET (GPIO 39 sudah disiapkan)
 - LLM final: `gemini-3.5-flash-lite` (500 RPD) vs `gemini-3.8-flash` (20 RPD); mode "thinking". Jeda 8–12 dtk kemungkinan di TTS (tes 8e) — TTS tetap Edge atau ganti
 - Persona Dexter (prompt): nama Dexter + gaya gue/lu sudah (8 Des); larangan mengarang aksi/ingatan + minta ulang kalau kepotong sudah jadi aturan relay (9 Des); sisa: jangan menjanjikan fitur yang belum ada
 - ~~Wake word custom "Dexter"~~ → **"Hi Dexter"** jalan 15 Des (MultiNet, threshold 15). Sisa: rilis v0.2.0 dengan Hi Dexter
@@ -592,8 +644,8 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - "Colek" HP tiap pagi lewat FCM (Artharium sudah pakai FCM via Supabase) — opsional
 - Muka OLED tambahan: ekspresi sedih & kesel (ide Raihan 8 Des, nanti); mata mantul ikut level suara asli (sekarang berirama); `WAKE_WORD_DETECTION_IN_LISTENING` = bisa nyela pakai wake word saat Dexter mikir (perlu build)
 - ~~Musik lanjut otomatis setelah disela~~ ✓ r4 (17 Des). Sisa: ganti tampilan musik lewat suara (ide Raihan 16 Des, perlu relay)
-- **Ampli & speaker sebelum solder PCB bolong** (ide Raihan 17 Des malam): tetap 1 MAX98357A + 2 driver paralel (2 Ω) vs 2× MAX98357A (satu per driver) vs ganti modul ampli
-- **EP 13:** rakit Dexter langsung ke boks speaker Tunebox (keinginan Raihan 17 Des malam) vs desain 3D sesuai rencana sekuel 2
+- ~~**Ampli & speaker sebelum solder PCB bolong** (ide Raihan 17 Des malam): tetap 1 MAX98357A + 2 driver paralel (2 Ω) vs 2× MAX98357A (satu per driver) vs ganti modul ampli~~ → **2× MAX98357A**, 1 driver 1 ampli (21 Des)
+- ~~**EP 13:** rakit Dexter langsung ke boks speaker Tunebox (keinginan Raihan 17 Des malam) vs desain 3D sesuai rencana sekuel 2~~ → **boks Tunebox** (21 Des)
 
 ## 9. Menunggu / to-do kecil
 
@@ -628,8 +680,9 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
   3. Sesi lain: rapikan mini PC (`harga-emas` & server xiaozhi lama → `profiles`; `relay.r1` + image r1 kalau r3 sudah stabil).
   4. Tahap 2 lagu dari HP: speaker bangun sendiri saat Dexter dipilih / diputar dari HP (butuh firmware).
   5. Bersih-bersih setelah r5 stabil — mini PC: `baru-r4`, `baru-r5`, `~/relay-node_modules.tgz`, `~/log-r4-tes.txt`, lalu `relay.r3`/`relay.r4` + image r1/r2-musik; laptop: isi `server/relay/tmp/` (`r4/`, `r5/`, `relay-node_modules.tgz`, `log-r4-tes.txt`, patch commit 17 Des).
-- **Daya speaker (17 Des malam):** cek jenis "mati" di volume penuh (OLED/serial `Brownout`), tes satu driver, putuskan topologi ampli sebelum PCB bolong. Rincian: bagian 3, *Kondisi rakitan sekarang*.
-- **Suara di boks (18 Des):** coba setelan tab Suara yang disarankan (bagian 6, *Bagian 6*), Tes 1 cabut satu driver (polaritas + beban 4 Ω), goyang jumper. Rincian: bagian 3, *Analisis suara EP 12*.
+- **Daya speaker (17 Des malam):** cek jenis "mati" di volume penuh (OLED/serial `Brownout`), tes satu driver, ~~putuskan topologi ampli sebelum PCB bolong~~ (2× MAX98357A, 21 Des). Rincian: bagian 3, *Kondisi rakitan breadboard*.
+- **Suara di boks (18 Des):** ~~coba setelan tab Suara yang disarankan~~ (dicoba Raihan, dibahas 22 Des), Tes 1 cabut satu driver (polaritas + beban 4 Ω), goyang jumper. Rincian: bagian 3, *Analisis suara EP 12*.
+- **Fase 3 (21 Des):** catat apa saja yang sudah terpasang di PCB bolong (cek waktu bongkar EP 14) · continuity warna kabel tombol → V−/PP/V+/POW · ~~firmware tombol (aktif LOW)~~ (uji lulus & di-commit di fork 22 Des, tinggal push) · tes modul UPS: tanpa charger aman, tidak drop (22 Des); angka UPS+ di volume penuh (USB nyolok vs dicabut) & cabut USB saat musik kenceng belum dicatat · **glitch WiFi: rekam dulu (EP 15), lalu tes buka vs tutup boks & betulkan posisi antena** · cek tulisan baterai Tunebox (kalau mau dipakai) · ~~beli modul daya~~ (LX-2BUPS) · cek AEC software di kode xiaozhi.
 - Rilis `v0.2.0` (Hi Dexter): image gabungan + uji di speaker, cara di `firmware/README.md`.
 
 ## 10. Risiko
@@ -654,7 +707,9 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 | avahi-daemon dimatikan permanen (nama `ai-server.local` hilang) | Semua akses lewat IP; jalan pulang `sudo systemctl enable --now avahi-daemon.socket avahi-daemon.service` (Soloist dimatikan dulu, rebutan UDP 5353) |
 | Spotify memutus klien tidak resmi (audio key ditolak di akun baru, login berubah — 2025–2026) / melanggar ToS | Tes di mini PC sebelum port apa pun; jalur resmi Soloist (B) atau Dexter sebagai remote (C) |
 | Musik dikeraskan: wake word kalah oleh musik ("budeg"); amp, speaker, dan suplai bekerja keras terus-terusan | Turunkan `MUSIK_GAIN_DB` (3–4) lewat compose. Limiter menjaga puncak digital di −1 dBFS. Proper: AEC + jalur referensi (EP 12). Speaker restart saat lagu keras = curigai brownout suplai |
-| 2 driver Tunebox diparalel = 2 Ω di MAX98357A: suara hilang / speaker mati di volume penuh (17 Des malam) | Elko 470 µF di VIN (sudah, membantu); volume musik −3 dB di tab Suara; proper: satu driver satu ampli, diputuskan sebelum solder PCB bolong |
+| 2 driver Tunebox diparalel = 2 Ω di MAX98357A: suara hilang / speaker mati di volume penuh (17 Des malam) | Elko 470 µF di VIN (sudah, membantu); volume musik −3 dB di tab Suara; **selesai: 2× MAX98357A, 1 driver 1 ampli (terpasang, dikonfirmasi 22 Des)** |
+| Antena ESP32 di dalam boks (ketutup, dekat magnet/baterai/step-up, keteken kabel) — glitch 21 Des | Ujung antena menghadap dinding plastik, bebas logam & kabel (keepout ±15 mm); tes buka vs tutup boks |
+| Baterai 18650 beda merek / palsu diparalel | Satu pasang satu merek, tegangan disamakan; label > 3.500 mAh = palsu |
 | Tuning suara: boost bass/volume bikin ampli & suplai kerja lebih keras | Meter limiter di tab Suara; jangan boost bass di driver tanpa boks; Bypass/Reset datar; `RELAY_TUNING=off` |
 
 ---
@@ -689,3 +744,6 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 | 16 Des | Dini hari: **musik dikeraskan** (relay r3: penguat +6 dB + limiter, level musik & suara Dexter di log; musik setara suara Dexter, Dexter agak budeg di musik keras) · shot Spotify EP 11 1–5 terekam · **layar musik OLED** (build ketujuh: judul, penyanyi, garis waktu, ⏮ ⏸ ⏭, posisi/durasi; tahan BOOT = mode senyum) · README relay musik · bersih-bersih mini PC · kerangka EP 11 |
 | 17 Des | EP 11 tayang. **Repo disinkronkan:** README root, `firmware/`, `server/` menyebut musik Spotify & layar musik OLED (fase 4 mulai) · batasan musik dicatat (cuma bisa dimulai lewat Dexter) · 2 sdkconfig pembanding dihapus. Sore–malam: relay **r4-lanjut** (musik lanjut sendiri 3 dtk setelah disela, lagu dari HP keluar di Dexter; tes speaker T1–T12, bug "lagu sebelumnya" dibetulkan) → **r5-suara** (tab Suara di dashboard: low cut, EQ 5 band, volume musik & suara Dexter; setelan dasar dipakai). Keluhan baru: suara hilang / mati di volume penuh, kresek, glitch (2 driver paralel = 2 Ω; elko 470 µF membantu). Brief EP 12 (singkat: ganti speaker + tuning + pembanding Nest Mini) |
 | 18 Des | 00.32 driver Tunebox masuk ke boks aslinya (masih paralel 2 Ω, daya 2 kabel USB-C). **EP 12 tayang** (ganti speaker). Analisis suara dari rekaman: dengung 250–315 Hz & bass hilang vs Nest Mini, suara hilang di B01/C01 (tersangka jumper + suplai), macet kecil juga ada di speaker lama (dugaan WiFi/buffer); setelan tab Suara disarankan (low cut 100, Low-mid −7, Presence/Treble +2) belum dicoba |
+| 20 Des | Modul UPS LX-2BUPS datang & diukur: UPS+ tetap 4,939 V saat USB dicabut → Dexter dari UPS+, tanpa dioda OR |
+| 21 Des | Wiring disepakati: 2× MAX98357A, tombol Tunebox (V− 47, V+ 40, PP 0, POW 39), mic INMP441 di lubang jack, IP2312 cuma colokan USB-C. Malam: **Dexter pindah ke PCB bolong + boks Tunebox** (tanpa shot). Glitch: suara + musik hilang bareng, musik mandek lalu ngebut (dugaan WiFi/antena). Fase 3 diubah → EP 13–15 format POV |
+| 22 Des | **EP 13 tayang sebagai Trial Reel IG** (POV, 22 dtk). Konfirmasi hardware: 2× MAX98357A terpasang, mic di lubang mic bawaan (searah driver), tombol Tunebox normal semua, jalan dari baterai aman. Firmware tombol di-commit di fork (belum di-push) |

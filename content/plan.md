@@ -5,7 +5,7 @@
 
 ## Inti
 
-- Branding publik **"Asisten Pintar"**; "Speaker AI" hanya istilah internal. Asisten bernama **Dexter** (wake word masih "Hi, Jason").
+- Branding publik **"Asisten Pintar"**; "Speaker AI" hanya istilah internal. Asisten bernama **Dexter** (wake word "Hi Dexter" sejak 15 Des).
 - **1 progress 1 EP.** Nomor lanjut EP 07 dst., penanda layar `EP NN · FASE N` ±3 dtk di awal. Tiap EP wajib punya satu payoff yang kelihatan/kedengeran; progress tanpa payoff digabung ke EP berikutnya.
 - Ritme: **sesempatnya, idealnya 1 post/hari**. Kalau 3 hari belum ada post → konten aesthetic.
 - Ciri khas: hardware engineer yang nyasar ke dunia server & AI (satu perbandingan ke embedded per EP), kegagalan nyata ikut ditayangkan, humor diselipin ala-ala biar hangat, Dexter sebagai karakter, cutting mat hijau.
@@ -26,7 +26,20 @@
 | 09 | Server tahu harga emas (lalu berita) | Jawaban = angka situs resmi Logam Mulia hari itu |
 | 10 | Dexter pindah otak | Speaker jawab harga emas; nama Dexter diumumkan; before/after |
 
+| 11 | Spotify + wake word "Hi Dexter" | Lagu keluar dari Dexter |
+| 12 | Ganti speaker (driver & boks Tunebox) | Suara lama vs baru, diadu dengan Nest Mini |
+
 Patokan info terkini: **harga emas Antam 1 gram**. Rekaman "before": Jason ditanya harga emas & berita hari ini (detail di `docs/catatan/konten.md` 4.3).
+
+## Fase 3 — Rumah baru (EP 13–15, format POV)
+
+Berlaku khusus tiga EP ini sebagai tes format: tanpa VO & tanpa muka, teks layar bahasa Inggris, 9–12 dtk (EP 13: 22 dtk), tiap video berdiri sendiri. Seri build Dexter selesai di EP 15. Rincian: `docs/catatan/konten.md` bagian 11.
+
+| EP | Progress | Lelucon |
+|---|---|---|
+| 13 | Masih di breadboard | Satu proyek bergantung pada satu kabel jumper |
+| 14 | Pindah ke PCB bolong | Tegang waktu colok daya setelah berjam-jam nyolder |
+| 15 | Masuk boks Tunebox | Begitu masuk boks, WiFi-nya bermasalah |
 
 ## Alur per EP
 

@@ -1,5 +1,7 @@
 # Desain Daya
 
+> **Diganti 20 Des 2026.** Rancangan yang dipakai: satu modul UPS 5 V (**LX-2BUPS**) yang sudah berisi charger, proteksi baterai, pengalih daya, dan step-up; Dexter disuplai dari **UPS+/UPS−**, IP2312 cuma jadi colokan USB-C ke input modul. Hasil ukur & aturan pasang: [`teknis.md`](../catatan/teknis.md) bagian 3, *Fase 3*. Rancangan di bawah adalah rencana lama, disimpan untuk PCB cetak nanti.
+
 ```
 USB-C 5V ──► IP2312 ──► BMS 1S ──► Baterai 1S2P (18650)
    │                                  │

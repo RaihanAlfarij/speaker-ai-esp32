@@ -4,6 +4,60 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-22 (dini hari, sesi claude.ai) — Konfirmasi hardware + commit lokal
+
+- **Konfirmasi Raihan:** 2× MAX98357A terpasang (1 driver 1 ampli) · mic INMP441 di **lubang mic bawaan** Tunebox, searah driver (rencana lubang bekas jack batal) · tombol Tunebox normal semua · jalan dari baterai tanpa charger aman, tidak drop · setelan tab Suara sudah dicoba (dibahas di sesi ini).
+- **Commit lokal** (dari sesi claude.ai lewat shell di laptop): fork `speaker-ai` = tombol Tunebox; repo utama = pointer submodule + catatan 18–22 Des + `ep-13.md`. **Belum di-push**: Raihan push sendiri, fork dulu baru repo utama.
+- **Belum diubah:** `README.md`, `firmware/README.md`, `hardware/schematics/wiring.svg` masih TTP223 → disamakan sebelum/bareng push.
+
+**File diubah:** `docs/catatan/teknis.md`, `docs/hardware/pinout.md`, `docs/hardware/bom.md`, devlog ini.
+
+---
+
+## 2026-12-22 (lanjutan) — Konsep EP 13 dikunci
+
+- **Koreksi dari Raihan:** di klip B01 kabelnya dicabut & dicolok, musik balik, kegoyang dikit mati lagi, dicabut-colok lagi, baru lancar sampai klip habis. Ini menguatkan dugaan kontak kabel, tapi penyebab lain (daya) belum dicoret.
+- **Konsep:** 22 dtk, satu klip dengan satu potongan. *"it works. don't touch it."* di penutup sebagai pesan berhasil, musik jalan sampai akhir reff (permintaan Raihan), zoom pelan ke OLED.
+- **Gaya teks:** sempat dicoba kotak putih–kuning gaya EP 10–12 (v4), dibatalkan karena terlalu nutupin. Final: teks polos kecil dua baris, label EP cuma di caption.
+- **Musik:** lagu asli dari rekaman, bukan musik library (EP 11 & 12 tidak dapat peringatan IG). Cadangan versi musik library tetap disiapkan.
+- **Noise:** sumber utamanya audio EP 12 yang dinaikkan 12 dB mulai dtk 69,5 lalu dinaikkan lagi di pratinjau. Diganti: audio asli klip, noise dibuang pakai contoh dari bagian hening, volume disamakan. Hasil −12,1 LUFS.
+- **Draft CapCut** `EP 13 + Claude Edit` ditulis dari plan (project kosong disiapkan Raihan, backup otomatis), dibaca ulang dan cocok dengan plan.
+- **Riset Trial Reels:** aturan + patokan angka di `konten.md` 11.7.
+- **Ekspor** lolos cek: 22,0 dtk, −11,7 LUFS (tanpa master), privasi aman. Sampul dipilih: A (POV). Caption full Inggris.
+- **Tayang** sebagai Trial Reel IG 22 Des.
+- **Berikutnya:** catat Insight 23 Des (24 jam), putuskan 25 Des (72 jam). Versi cadangan musik library dibuat hanya kalau lagunya dibisukan. Upload ulang `konten.md` ke Project claude.ai.
+
+**File:** `content/episodes/ep-13.md` (baru), `docs/catatan/konten.md`, `content/plan.md`, devlog ini.
+
+---
+
+## 2026-12-22 (dini hari) — Sinkron catatan 18–21 Des ke repo
+
+- **Lampiran dari sesi claude.ai** (prompt EP 13–15) digabung ke `konten.md` & `teknis.md`. Dari 17 blok cuma 7 yang cocok persis, karena versi Project claude.ai bercabang sejak 17 Des; sisanya dimasukkan ke tempat yang sesuai.
+- **Beda dari lampiran:** tanggal EP 11 (17 Des) & EP 12 (18 Des) ikut repo; baris 18 Des tidak digandakan; firmware tombol ditulis sesuai kondisi asli (lihat entri 21 Des).
+- **Ikut diperbarui:** pinout (tombol Tunebox), power (modul UPS), BOM, `content/plan.md` (EP 11–12 + Fase 3).
+- **Sengaja belum diubah:** `README.md`, `firmware/README.md`, dan `wiring.svg` masih TTP223, karena firmware di GitHub juga masih TTP223. Diganti setelah perubahan tombol di-commit di fork.
+- **Project claude.ai ditimpa versi repo** (keputusan Raihan 22 Des; upload manual oleh Raihan). Catatan yang cuma ada di Project tidak digabung dan ikut hilang (mis. *EP 12 — ganti komponen*, ICS-43434, rencana desain 3D 17 Des). Repo tetap satu-satunya sumber.
+- **Berikutnya:** upload `konten.md` & `teknis.md` ke Project, bahas konsep EP 13 (momen Dexter bisu di B01 sudah dipakai di EP 12).
+
+**File diubah:** `docs/catatan/konten.md`, `docs/catatan/teknis.md`, `docs/hardware/pinout.md`, `docs/hardware/power.md`, `docs/hardware/bom.md`, `content/plan.md`, devlog ini.
+
+---
+
+## 2026-12-21 — Fase 3 + konsep EP 13–15 (rangkuman sesi claude.ai 18–21 Des)
+
+- **Konten:** Fase 3 diubah: bukan desain 3D, tapi breadboard → PCB bolong → boks Tunebox; seri build Dexter selesai di EP 15. EP 13–15 = tes format POV (tanpa VO & muka, teks bahasa Inggris, 9–12 dtk, tiap video berdiri sendiri). Rincian: `docs/catatan/konten.md` bagian 11.
+- **Daya:** modul UPS LX-2BUPS (charger + proteksi + pengalih daya + step-up). UPS+ tetap 4,939 V saat USB dicabut → Dexter dari UPS+, tanpa dioda OR. 2 sel 18650 satu merek paralel. IP2312 cuma colokan USB-C ke input modul.
+- **Ampli:** 2× MAX98357A, 1 driver 1 ampli (I2S satu jalur berurutan, daya bentuk bintang, GAIN sama, SD dibiarkan, OUT− bukan GND). Wiring disepakati, pemasangan belum dikonfirmasi.
+- **Tombol Tunebox:** V− 47, V+ 40, PP paralel BOOT (0), POW 39; pull-up 10 kΩ dekat ESP32; TTP223 dilepas.
+- **Firmware tombol:** `VOLUME_BUTTON_ACTIVE_HIGH false` menggantikan `TOUCH_ACTIVE_HIGH`, di-build 16.06. Kelihatannya di-flash 16.15 (`xiaozhi_flashed.bin` identik dengan hasil build). Belum di-commit di fork, hasil uji tombol belum dicatat.
+- **Mic:** INMP441 tetap, pindah ke lubang bekas jack + gasket. "Bisa disela saat musik" = urusan AEC, ditunda.
+- **Rakitan:** Dexter dipindah ke PCB bolong + boks Tunebox (tanpa shot).
+- **Masalah:** suara + musik hilang bareng, musik mandek lalu ngebut → dugaan WiFi/antena di dalam boks. Direkam dulu buat EP 15, baru dibetulkan.
+- **Berikutnya:** edit EP 13 (footage EP 12) · hari rekam EP 14–15 · tes modul UPS · cek antena.
+
+---
+
 ## 2026-12-18 (siang) — EP 12 tayang: footage → analisis suara → naskah → draft CapCut → master
 
 - **Footage:** dirapihin & di-rename (skema A01…D02 + C02 rekam layar EQ, bisa dibalik), inventaris di `ep-12-inventaris.md`. Klip suara speaker lama diambil dari EP 11 (C06). Klip saat suara Dexter hilang ditandai (B01 66,1–73,0, C01 94,6–96,0).

@@ -7,19 +7,21 @@ Status: ✅ sudah ada · 🛒 dibeli/dalam pengiriman · ⬜ belum
 |---|---|---|---|
 | ESP32-S3-N16R8 DevKit | 1 | ✅ | |
 | INMP441 mic I2S | 2 | ✅ | 1 spare / untuk 2-mic nanti. Unit #1 tidak menangkap suara saat fase 1 — cek |
-| MAX98357A amp I2S | 3 | ✅ | 2 spare |
+| MAX98357A amp I2S | 3 | ✅ | 2 dipakai (1 driver 1 ampli, terpasang 22 Des), 1 spare |
+| Boks + 2 driver speaker Bluetooth IT Tunebox (rusak) | 1 | ✅ | Dipakai sejak 16 Des: driver 4 Ω, passive radiator, tombol bawaan |
 | Speaker 4 Ω 5–10 W neodymium | 2 | ✅ | Klaim "10 Hz–120 kHz" = marketing. Ukur DCR (3,2–3,8 Ω = OK) |
 | OLED 1,3" SH1106 I2C | 1 | ✅ | |
 | Ring WS2812B 16 LED 5050 | 1 | ✅ | |
-| Sensor touch TTP223 | 2 | ✅ | |
+| Sensor touch TTP223 | 2 | ✅ | Diganti tombol Tunebox (21 Des) |
 
 ## Daya
 | Komponen | Qty | Status | Catatan |
 |---|---|---|---|
-| Modul charger IP2312 | 2 | ✅ | Pastikan varian **4,2 V** |
-| Modul boost MT3608 | 2 | ✅ | Ganti trimpot → resistor tetap |
+| **Modul UPS LX-2BUPS 5 V** | 1 | ✅ | Datang ±20 Des. Charger + proteksi + pengalih daya + step-up, 2 holder 18650 |
+| Modul charger IP2312 | 2 | ✅ | Sejak 21 Des cuma colokan USB-C ke input modul UPS |
+| Modul boost MT3608 | 2 | ✅ | Tidak dipakai (diganti modul UPS). Kalau dipakai lagi: trimpot → resistor tetap |
 | BMS 1S | 3 | ✅ | Rating ≥ 3 A (lebih baik 5 A) |
-| Baterai 18650 | 2 (atau 4) | ⬜ | Merek jelas, satu tipe; hindari klaim "9800 mAh" |
+| Baterai 18650 | 4 | ✅ | 2 merek × 2. Pakai satu pasang satu merek (1S2P); label > 3.500 mAh = palsu |
 | Holder 18650 / nikel strip | — | ⬜ | Holder untuk prototipe |
 
 ## Pasif & lain-lain

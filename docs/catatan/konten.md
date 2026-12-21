@@ -2,9 +2,9 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 18 Des 2026 (siang)
+**Status per:** 22 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
-**Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4.
+**Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4. **Fase 3 (EP 13–15, format POV tanpa VO, teks layar bahasa Inggris) di bagian 11** — seri build Dexter selesai di EP 15.
 
 ---
 
@@ -58,6 +58,7 @@
 | **EP 10 · FASE 2** | **14 Des** (±16.00, dibaca dari grafik) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code + 4 kali tambal, finishing Raihan, 51 dtk | IG **2.851** per 16 Des 0.11 (±32 jam) · 1.940 di ±19 jam |
 | **EP 11 · FASE 2** | **17 Des** (dini hari) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 64,6 dtk | belum dicatat |
 | **EP 12 · FASE 2** | **18 Des** (siang) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 53,4 dtk | belum dicatat |
+| **EP 13 · FASE 3** | **22 Des** (Trial Reel IG, belum ke follower) | POV tanpa VO, teks & caption Inggris, draft CapCut free via Claude Code, 22 dtk | cek 23 Des & 25 Des |
 
 - Follower 405 per 22 Nov → **447 per 8 Des** (+42); konversi follower ±0,28% → yang mau dinaikkan. Dasbor IG 8 Des: **15,5 rb tayangan dalam 30 hari**.
 - **Insight IG EP 07–09 (8 Des 11.40, dari layar *Insight reel*; screenshot di `content/Hasil/<folder EP>/Insight IG EP NN - 8 Des 2026.png`):**
@@ -201,6 +202,9 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 | **10** | Dexter pindah otak (langkah 9–10; speaker tersambung ke relay 6 Des malam) | Speaker ditanya harga emas → jawab benar, bertanggal; **before/after pakai klip Jason EP 07** ("cek sendiri di situs Antam") — menutup cerita EP 07; harga beda dari EP 09 jadi bukti info hari ini (hanya kalau harganya memang berubah); nama **Dexter** + suara baru (**Orus**, ganti dari Achird 8 Des) diumumkan, humor "masih nyaut dipanggil Jason" |
 | **11** | Sekuel 1 lanjutan (arah 11 Des, brief dikunci 15 Des): **Spotify** jadi cerita utama (opsi A cspot **gugur** 15 Des — Spotify menolak klien tidak resmi; **jalan lewat opsi B**: Soloist resmi di mini PC → relay → speaker, Premium Standard aktif); **wake word "Hi Dexter"** jadi hook; ingatan & volume/lampu lewat suara jadi sisipan | Hook ≤ 5 dtk: "Hi Jason" → diam, "Hi Dexter" → *ting* (nutup humor EP 10). Inti: "Dexter, puterin [lagu]" → muka mikir → lagu keluar dari speaker. Cliffhanger: musiknya cempreng di speaker breadboard → EP 12 ganti komponen. Lagu: yang lagi viral atau *Honeybee*, potongan 2–3 dtk di bawah VO (hak cipta; kalau dibisukan IG, segmen ditimpa musik IG). Kalau Spotify mentok: EP 11 = wake word + ingatan + suara, Spotify digeser. **Kerangka 16 Des:** `content/episodes/ep-11.md` |
 | **12** | Sekuel 1 penutup (brief 17 Des malam, versi singkat): **ganti speaker** — 2 driver dari speaker Bluetooth IT Tunebox yang rusak (terpasang 16 Des malam) — + **tuning suara** di dashboard relay (r5, 17 Des). Musik lanjut sendiri & lagu dari HP (r4) cuma opsional | Hook: suara speaker lama (cempreng) → potong ke Tunebox, teks `SUARANYA UDAH OKE BELUM?` → `BELUM.` (jawab penutup EP 11). Inti: lepas speaker lama → pasang driver Tunebox → A/B kalimat & lagu yang sama. Tuning: teredam → jelas (bukan bass: speaker HP penonton hampir tidak membunyikan bass). Penutup jujur: dibanding Nest Mini masih kalah (driver telanjang, kabel breadboard) → EP berikutnya: badan. Target ±35–45 dtk. **Brief + VO kasar + daftar shot:** `content/episodes/ep-12.md` |
+| **13 · FASE 3** | ~~Desain 3D badan Dexter (17 Des)~~ → **diubah 21 Des** (bagian 11): masih di **breadboard**, format POV | *"POV: your whole project depends on one jumper wire."* — klip asli EP 12 (bisu → kabel dicolok → nyala → kegoyang, mati lagi → dicolok ulang, lancar). Konsep dikunci 22 Des: `content/episodes/ep-13.md` |
+| **14 · FASE 3** | Pindah ke **PCB bolong** (bagian 11) | *"POV: plugging it in after [N] hours of soldering."* — colok daya → layar Dexter nyala |
+| **15 · FASE 3** | Masuk **boks Tunebox** (bagian 11) — penutup seri build Dexter | *"POV: you finally put your project in a case..."* → *"...and the WiFi stops working."* (glitch asli) |
 
 Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naskah, status): **`content/episodes/ep-07.md`, `ep-08.md`, `ep-09.md`, `ep-10.md`**.
 **Status 4 Des:** **EP 07 tayang** (IG + TikTok, posting ulang setelah suara dinaikkan) — `content/Hasil/EP #7 + Claude edit/EP #7 + Claude edit - master HP.mp4` (38,6 dtk, −11,9 LUFS; **master EP berikutnya −12 LUFS**, −14 kerasa pelan di HP), sampul `sampul-v2-otak-sendiri-EP07.jpg` (pilihan Raihan: mini PC bikin penasaran), caption IG & TikTok bahasa awam di `content/episodes/ep-07.md`. EP 08 & 09: daftar shot siap, direkam sambil sesi server langkah 5–8. Pertanyaan emas di EP 07–10 selalu kalimat yang sama: *"Harga emas Antam satu gram hari ini berapa?"* (persis, tanpa "ya" — di EP 08 sempat terucap "…berapa ya"). Hindari pertanyaan "kamu siapa?" di EP 08–09 (nama Dexter baru diumumkan EP 10; persona server menjawab "namaku masih rahasia").
@@ -233,6 +237,8 @@ Urutan tayang ikut urutan selesai. Brief per EP (daftar shot, hasil rekam, naska
 **Status 17 Des:** **EP 11 tayang** (dilaporkan 00.52; TikTok belum dicatat). **Berikutnya:** Insight EP 11 ≥ 24 jam (mulai 18 Des dini hari), lalu brief EP 12 (ganti speaker).
 **Status 17 Des malam — brief EP 12 disetujui Raihan ("oke gas"):** versi singkat, karena Raihan ingin cepat lanjut ke EP 13 (kepikiran merakit Dexter langsung ke boks speaker Tunebox). Brief, VO kasar, daftar shot: `content/episodes/ep-12.md`. **Shot belum direkam.** Rekaman before/after fitur musik r4 dilewati (keputusan Raihan). Driver Tunebox sudah terpasang sejak 16 Des malam → shot "lepas & pasang" = pemasangan ulang yang beneran, tapi VO jangan menyiratkan "pertama kali denger". Keluhan "mati di volume penuh" belum dibetulin → tidak jadi konflik utama, cukup masuk penutup jujur. Insight EP 11 ≥ 24 jam (mulai 18 Des dini hari) bisa mengubah hook.
 **Status 18 Des siang — EP 12 tayang** (IG + TikTok), 53,4 dtk, master −12,2 LUFS, sampul `SPEAKER RAKITAN GUE / VS NEST MINI`. Shot direkam 17 Des malam, driver dipindah ke dalam boks Tunebox 18 Des 00.32. Hook = A/B lagu (speaker lama dari klip EP 11 → speaker baru, 2 + 2 dtk), lalu cerita speaker Bluetooth rusak, tuning slider EQ, adu Nest Mini (Dexter kalah, jujur), momen suara hilang (B01) sebagai bukti, penutup "boksnya udah ada, sistemnya masih di breadboard" → EP 13. Inventaris, analisis suara, naskah, hasil, caption: `content/episodes/ep-12*.md`. Pelajaran: (1) A/B suara harus disamakan per pita, bukan cuma loudness keseluruhan (speaker baru ±2 dB lebih pelan di atas 400 Hz → kerasa "lebih kecil" di HP); (2) momen gagal yang jujur (suara hilang) sempat mau dibuang karena kepanjangan, lalu dibalikin: itu yang bikin "masih kalah" dan cliffhanger masuk akal. **Insight EP 11 & 12 belum dicatat.**
+**Status 21 Des:** Dexter dipindah dari breadboard ke **PCB bolong** dan dirakit di **boks Tunebox** — **tanpa shot apa pun**. Arah Fase 3 diubah (bagian 11): EP 13–15 = format POV, seri build Dexter selesai di EP 15, bongkar-pasang ulang direkam dalam satu hari. Masalah baru: suara Dexter **dan** musik kadang hilang bareng, musik mandek lalu ngebut (dugaan WiFi/antena, `teknis.md` bagian 3 *Fase 3*) → jadi punchline EP 15, direkam sebelum dibetulkan.
+**Status 22 Des:** konsep EP 13 dikunci (22 dtk, lagu asli, satu klip B01), brief ditulis, draft CapCut selesai, ekspor lolos cek (−11,7 LUFS), sampul & caption siap. Tayang sebagai Trial Reel IG 22 Des (11.7).
 **Daftar shot Spotify EP 11** (maks 5; 1080p 30 fps, cutting mat, AC mati kalau suara speaker ikut dipakai). **Semua terekam 16 Des dini hari.**
 1. **Before — rekam SEBELUM flash layar musik:** close-up OLED saat musik jalan (muka senyum lama), 10 dtk.
 2. **Dexter muncul di Spotify:** rekam layar HP — lembar Connect → "Dexter" muncul & dipilih, 5–8 dtk (bukti jalur resmi, kayak speaker beneran). Boleh kapan saja.
@@ -338,6 +344,7 @@ Hasil ukur ffmpeg terhadap EP 01–05 vs akun referensi:
 | 22 Nov | **VO dokumenter** tanpa muka (ADR 0006), siklus blok Build→Produksi→Tayang, `EP NN · HARI N`, 3–6 episode/fase | Audit: kotak hitam, ritme lambat, noise AC; VO menyelesaikan masalah audio & gugup |
 | 1 Des | Milestone-only (ADR 0008) | Beban editing tidak realistis (±30 video × 3–5 jam); aesthetic tanpa edit malah lebih banyak views |
 | 3 Des | **1 progress 1 EP**, `EP NN · FASE N` (bagian 3, ADR 0009) | Raihan mau konten jadi alat konsistensi; progress server layak jadi konten asal ada payoff. Editing dibantu Claude Code + daftar shot sebelum rekam |
+| 21 Des | **POV tanpa VO & tanpa muka, teks bahasa Inggris, 9–12 dtk, tiap video berdiri sendiri** — khusus EP 13–15 sebagai tes (bagian 11) | Riset konten sejenis: momen apes kecil yang relate > penjelasan teknis; momen penting EP 10 cuma dilihat ±¼ penonton; beban edit turun (tanpa naskah & VO); jangkau penonton luar |
 
 Premis lama yang **sudah mati**: "wake word Hi Jason akan hilang saat build sendiri → momen umumkan nama". Faktanya wake word tetap ada (terbukti 1 Des).
 
@@ -368,3 +375,108 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.
 6. ~~Latar panel `alert_panel` tidak tampil~~ — diperbaiki 4 Des di `make_style_free.py` (bit 16 `check_flag` + setelan Raihan: hitam, alpha 0,725). EP 08 tidak perlu pasang manual.
 7. Matikan auto-update CapCut (sudah lompat ke 9.9.0): ternyata `joinBeta=true` (ikut program beta). Di CapCut → Settings: matikan **"Beta test version"** dan **"Automatic updates"**. Tetap di 9.9.0.4252 (terbukti jalan), jangan turun ke 9.8.
+8. **EP 13–15 (bagian 11):** angka jam nyolder asli untuk teks EP 14 · rekam glitch WiFi sebelum dibetulkan · lagu bebas royalti untuk take EP 15 · catat Insight EP 11–12 · EP 13: Trial Reel tayang 22 Des → catat Insight 23 Des (24 jam) & putuskan 25 Des (72 jam), patokan di 11.7.
+
+---
+
+## 11. Fase 3 — EP 13–15 format POV (keputusan 21 Des)
+
+### 11.1 Keputusan
+- **Seri build Dexter selesai di EP 15** (Dexter punya rumah baru). Fase 3 = **breadboard → PCB bolong → boks Tunebox**. Desain 3D & PCB cetak (rencana 17 Des) tidak masuk seri ini.
+- **EP 13–15 = tes satu format: POV** — tanpa VO, tanpa muka, teks layar **bahasa Inggris** (supaya bisa dinikmati penonton luar), 9–12 dtk. Menggantikan aturan 3.1 (durasi 30–45 dtk) dan alur VO 3.6 **khusus tiga EP ini**.
+- **Alur build tetap nyambung** (EP 13 breadboard → EP 14 PCB → EP 15 boks), tapi **lelucon tiap EP selesai di video itu sendiri** — tanpa cliffhanger.
+- Dexter muncul sebagai benda (muka OLED di akhir), bukan pusat cerita.
+- Sesudah EP 15: konten berikutnya kemungkinan **IoT** (alat kecil, 1 proyek jadi dalam 1 konten, Dexter yang ngontrol). Formatnya dipilih **setelah** data EP 13–15 masuk, supaya format & topik tidak berubah barengan.
+
+### 11.2 Alasan (riset 21 Des)
+- Data akun: momen penting EP 10 (dtk 28 & 36) cuma dilihat ±¼ penonton; 62–74% tayangan dari Tab Reels (belum follow).
+- Instagram (Adam Mosseri): tiga sinyal utama = waktu tonton, kirim lewat DM per jangkauan (terkuat untuk penonton baru), suka per jangkauan.
+- Konten sejenis: momen apes kecil yang semua engineer pernah alami lebih jalan daripada penjelasan teknis; POV dengan teks relate + potongan cepat sedang ramai. Contoh yang dilihat Raihan: kapasitor SMD 0805 1 µF ditumpuk 10 jadi 10 µF, tanpa VO & muka, jutaan views tapi follower puluhan ribu (views ≠ follow; kata pembuatnya kebetulan).
+- Beban edit turun: tanpa naskah, tanpa rekam & bersihin VO.
+
+### 11.3 Definisi "berdiri sendiri"
+Orang yang baru pertama lihat akun, tidak pernah nonton EP lain dan tidak akan nonton EP berikutnya, tetap paham dan puas dari satu video itu. Syarat: (1) masalah dijelaskan di video itu sendiri, 3 dtk pertama, bahasa awam; (2) tidak perlu kenal Dexter; (3) cerita selesai: masalah → hasil kelihatan; (4) penutup = hasil, bukan cliffhanger; (5) urutan tonton bebas; (6) label `EP NN · FASE N` cuma penanda. Klip lama boleh dipakai asal artinya jelas di video itu. **Tes:** kalau ini satu-satunya video di akun, orang ngerti nggak?
+
+### 11.4 Spesifikasi bersama
+- 1080×1920, 30 fps (shot slow-mo direkam 60 fps), tanpa kotak hitam. Durasi 9–12 dtk (EP 13: 22 dtk, sampai akhir reff); frame terakhir mirip frame pertama (loop).
+- Teks bahasa Inggris, maks 2 per video, tiap teks ≥ 1,5 dtk, sepertiga atas (hindari 20% bawah), Montserrat Bold putih + garis tepi hitam tipis (`style-free.json`, peran `caption_free`). **Polos kecil-sedang (ukuran ±9), 1–2 baris, tanpa kotak** (Raihan 22 Des; kotak gaya EP 10–12 dicoba, terlalu nutupin).
+- Label `EP NN · FASE 3` **tidak ditulis di layar**, cuma di caption (Raihan 22 Des).
+- Sisipan 0,5–1 dtk, potong pas ketukan; momen hasil diperlambat.
+- Audio: EP 13 lagu asli rekaman (noise dibuang), EP 15 musik library CapCut (harus berhenti tepat saat Dexter berhenti — audio trending IG tidak bisa dipotong di tengah) + suara asli, master −12 LUFS. EP 14 audio trending dipasang Raihan di IG (ekspor versi tanpa musik + versi cadangan musik library).
+- Lagu berhak cipta di suara asli tidak dipakai (EP 15: take direkam pakai lagu bebas royalti). **Pengecualian EP 13 (keputusan Raihan 22 Des):** lagu asli dari rekaman dipakai (terpanjang 12 dtk, total ±17 dtk), supaya mati-nyalanya asli. EP 11 & 12 tidak dapat peringatan IG, tapi potongan lagunya jauh lebih pendek → risiko dibisukan tetap ada. Cadangan kalau dibisukan: versi musik library.
+- Caption: **full bahasa Inggris** (Raihan 22 Des; sebelumnya baris 2 bahasa Indonesia): baris 1 lelucon, baris 2 penjelasan + ajakan kirim ke teman, label `EP NN · Phase 3`, *"Building Dexter: breadboard → perfboard → case"*, hashtag (#electronics #esp32 #maker #engineering). Detail teknis boleh di caption.
+- Kejujuran: POV = reka ulang yang wajar; caption tidak mengaku "pertama kali". Punchline kegagalan (EP 15) harus kejadian asli.
+
+### 11.5 Per EP
+
+**EP 13 · masih di breadboard** — **konsep dikunci 22 Des**, brief lengkap: `content/episodes/ep-13.md`. Teks 1 *"POV: your whole project / depends on one jumper wire"*, teks 2 di penutup *"it works. / don't touch it."*, plus teks kecil judul lagu / `[ SILENCE ]` di bawah (OLED tetap jalan waktu suara hilang). **22 dtk** (sampai akhir reff), satu klip EP 12 (B01) dengan satu potongan.
+
+| Dtk | Gambar | Suara |
+|---|---|---|
+| 0–3,6 | Dexter di breadboard muter lagu, lalu bisu + teks 1 | lagu asli → hening |
+| 3,6–6,3 | Tangan masuk, cabut-colok kabel | hening |
+| 6,3–8,9 | Musik balik, tangan masih di kabel | lagu asli |
+| 8,9–10 | Kegoyang dikit, mati lagi | hening |
+| 10–22 | Dicolok ulang, lancar sampai akhir reff + teks 2, zoom pelan ke OLED | lagu asli |
+
+Beda dari rencana 21 Des: tidak ada close-up kabel terpisah dan penutup muka Dexter (OLED di klip ini layar musik); lagu asli, bukan musik library. Bahan: **tidak perlu rekam baru**.
+
+**EP 14 · pindah ke PCB bolong** — teks *"POV: plugging it in after [N] hours of soldering."* ([N] = durasi asli nyolder, dari Raihan)
+
+| Dtk | Gambar | Suara |
+|---|---|---|
+| 0–1,5 | Solder macro, timah meleleh (60 fps, slow-mo) + teks POV + label | audio trending mulai |
+| 1,5–4 | Potongan 0,5 dtk: sambungan solder, header, PCB jadi tampak atas | musik naik |
+| 4–7 | Tangan pegang kabel USB-C dekat papan, ragu (diperlambat) | tegang |
+| 7–8 | Kabel dicolok | klik asli |
+| 8–9 | Close-up papan, diam 1 dtk | hening |
+| 9–12 | Layar nyala, mata Dexter melek pelan → senyum | musik pecah |
+
+**EP 15 · masuk boks Tunebox (penutup seri)** — teks 1 *"POV: you finally put your project in a case..."*, teks 2 *"...and the WiFi stops working."*
+
+| Dtk | Gambar | Suara |
+|---|---|---|
+| 0–1,5 | PCB + kabel di samping boks, tampak atas + teks 1 + label | musik library |
+| 1,5–6 | Potongan cepat: PCB masuk, kabel dirapikan, tutup ditekan dua tangan, sekrup terakhir | musik + suara asli obeng |
+| 6–8 | Tombol power, muka Dexter muncul, musik mulai dari speaker | suara asli |
+| 8–10 | Musik mandek lalu ngebut (glitch asli) + teks 2 | suara asli glitch |
+| 10–12 | Tahan di muka Dexter | hening |
+
+Kalau glitch keburu beres sebelum direkam: teks 2 diganti hal lain yang benar-benar terjadi saat rakit (baut sisa, kabel kejepit).
+
+### 11.6 Hari rekam (satu hari; EP 13 dari arsip)
+1. Boks masih tertutup: rekam glitch, take panjang beberapa menit, lagu bebas royalti (EP 15) — **paling awal**.
+2. Buka boks, keluarkan PCB ke cutting mat.
+3. Solder macro beberapa sambungan asli (EP 14).
+4. PCB jadi tampak atas (EP 14).
+5. Colok daya di mat, 2 angle: macro OLED + 45° tangan (EP 14).
+6. Rakit ke boks: PCB masuk, kabel, tutup, sekrup — tampak atas + 45° (EP 15).
+7. Tombol power, Dexter nyala, musik jalan (EP 15).
+8. Setelah rekam: betulkan antena WiFi.
+
+Nama file pola `EP14_S3_solder-macro.mp4` → `content/Footage/EP #14/` dan `EP #15/`. Edit: Claude Code, **satu EP per hari**; EP 13 bisa duluan. Brief per EP dibuat Claude Code: `content/episodes/ep-13.md`, `ep-14.md`, `ep-15.md`.
+
+### 11.7 Ukuran sukses & Trial Reels (riset 22 Des)
+Ukuran utama tetap **follow dari reel** + **bagikan per jangkauan**. Hasilnya menentukan format konten IoT berikutnya. Skill edit kedua (format pendek tanpa VO) dibuat **setelah** tiga EP ini terbukti, memakai ulang skrip `vo-dokumenter-capcut` (`build_draft.py`, `master_loudness.py`, `qc_export.py`).
+
+**Keputusan Raihan 22 Des:** format POV diuji lewat **Trial Reels** (reel yang cuma ditunjukkan ke yang belum follow, tidak muncul di profil). Bagus → dibagikan ke semua; tidak → balik ke format lama dulu.
+
+- **Syarat (Pusat Bantuan Instagram):** akun publik, akun profesional ≥ 200 follower (kita 463 per 16 Des), *Account Status* bersih.
+- **Upload sebagai Trial sejak awal, sekali saja.** Instagram bisa membatasi jangkauan kalau isi yang sama sudah pernah dibagikan. Jangan hapus lalu upload ulang.
+- **Matikan *Share to everyone automatically*.** Penilaian otomatisnya dari tayangan 72 jam pertama, bukan follow. Setelan ini terbawa ke Trial berikutnya.
+- **Jangan bandingkan tayangannya dengan reel biasa.** Trial hampir selalu lebih kecil (kata Adam Mosseri, dikutip Buffer; Trial penulis Buffer ±200 tayangan, reel biasanya 2.000–40.000). Bandingkan sesama Trial: EP 13 vs 14 vs 15.
+- **Jangan kirim link-nya ke teman/follower** selama tes, supaya penontonnya tetap orang baru. Kolaborator tidak bisa dipakai di Trial.
+- **Lihat di 24 jam, putuskan di 72 jam.**
+
+**Patokan (usulan kita dari data EP 07–10, bukan angka Instagram):** waktu nonton rata-rata ≥ 50% (EP 07–10: 37–50%) dan skip ≤ 40% (38,7–45,1%). Bagikan ≥ 0,4% & follow ≥ 0,45% per pemirsa baru dibaca kalau pemirsa ≥ 300; di bawah itu satu orang saja sudah mengubah hasil.
+- **Dua-duanya lolos** → *Share to everyone*, format POV lanjut.
+- **Satu lolos** → jangan dibagikan dulu, perbaiki bagian yang gagal di EP 14 (skip tinggi = pembuka, waktu nonton rendah = panjang/tengah).
+- **Dua-duanya gagal di EP 13 dan EP 14** → balik ke format lama. Satu video belum cukup buat menilai format.
+
+Sumber: `help.instagram.com/1013292530224018`, `creators.instagram.com/blog/instagram-trial-reels`, `buffer.com/resources/instagram-trial-reels/` (dibaca 22 Des).
+
+### 11.8 Bank ide (belum dipakai)
+- Format yang dibedah 21 Des: rongsok jadi baru (upcycle), kegagalan duluan, POV/meme, edukasi singkat (tunjukin, jangan ceramah), murah vs mahal, ASMR solder macro, layar dibagi dua (A vs B), "ternyata lu bisa bikin sendiri".
+- Trik kecil gaya video kapasitor: cek polaritas speaker pakai baterai AA · 4 modul daya jadi 1 papan · solderan bulat vs kerucut · timbang 18650 (asli ±45–48 g; label > 3.500 mAh pasti palsu).
+- Momen POV lain: lupa masang heat shrink sebelum nyolder · kemarin jalan, hari ini nggak · kabel USB yang cuma buat ngecas.
+- Ide lain: "speaker Bluetooth rusak jangan dibuang" (upcycle Tunebox) · Dexter bangun di rumah baru ("Gimana rumah barunya?") · rematch Dexter vs Nest Mini.

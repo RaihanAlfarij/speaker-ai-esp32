@@ -113,7 +113,7 @@ Set these in the `environment:` section of the `relay` service. Empty means the 
 | `MUSIK_DARI_HP` | on | Songs started from the Spotify app also reach the speaker. `off` = only songs started through Dexter |
 | `RELAY_TUNING` | on | Sound tuning page in the dashboard (see [Sound tuning](#sound-tuning)). `off` = no processing |
 | `RELAY_LIRIK` | off | Song lyrics (see [Lyrics](#lyrics)). `log` = look them up and log found / not found only. `on` = also send them to the speaker (needs firmware with lyric mode) |
-| `LIRIK_OFFSET_MS` | 300 | Lyric delay in ms. Positive = lines appear later (the speaker's audio lags Soloist's position) |
+| `LIRIK_OFFSET_MS` | 300 | Lyric delay in ms. Positive = lines appear later (the speaker's audio lags Soloist's position). Dexter uses 1000 (300 was early, 1300 slightly late) |
 
 Dexter's actual values, with comments, are in [`../docker-compose.yml`](../docker-compose.yml).
 
@@ -164,7 +164,7 @@ relay ──► LRCLIB (synced lyrics, one lookup per song)
 - If a song from the phone starts within a few seconds of waking Dexter, the speaker answers the relay's tool request slowly while it decodes music, so that Gemini session can start without the device tools (volume, lamp). The next session has them again.
 - Gemini closes its session after about 2 minutes without input (`1008 client inactivity`). That is expected during music. The connection to the speaker stays open.
 - **OLED.** Song info is sent as a subtitle starting with `#MUSIK` (the Dexter face never shows subtitles):
-  `#MUSIK\n<1 playing / 0 paused>\n<duration ms>\n<position ms>\n<title>\n<artist>`, or `#MUSIK\n-` when the music screen should close. It is sent 1.5 s after the music starts, every 10 s, and whenever Soloist reports a change. The Dexter firmware (`dexter_musik.cc`) draws title, artist, a progress line and the position/duration from it. Holding BOOT for about 1.5 s switches between this screen and the smiling face. Soloist's own events don't carry the artist in a form the relay can read, so artist, duration and album are looked up once per song from the Web API (`GET /v1/tracks/{id}`, same app token). Before that, songs Soloist moved on to by itself showed no artist.
+  `#MUSIK\n<1 playing / 0 paused>\n<duration ms>\n<position ms>\n<title>\n<artist>`, or `#MUSIK\n-` when the music screen should close. It is sent 1.5 s after the music starts, every 10 s, and whenever Soloist reports a change. The Dexter firmware (`dexter_musik.cc`) draws title, artist, a progress line and the position/duration from it. Holding BOOT for about 1.5 s cycles this screen, the smiling face and the lyric screen (see [Lyrics](#lyrics)). Soloist's own events don't carry the artist in a form the relay can read, so artist, duration and album are looked up once per song from the Web API (`GET /v1/tracks/{id}`, same app token). Before that, songs Soloist moved on to by itself showed no artist.
 
 **Server setup (one time, on the host, not in Docker)**
 
@@ -185,7 +185,7 @@ In [`../docker-compose.yml`](../docker-compose.yml) the relay runs with `network
 
 ## Lyrics
 
-The relay can show the line being sung on the speaker's OLED. Lyric mode in the Dexter firmware is still in progress; until it's flashed, keep `RELAY_LIRIK=log`.
+The relay can show the line being sung on the speaker's OLED. In the Dexter firmware, holding BOOT during music cycles the music screen, the smiling face and the lyric screen (current line, up to two rows, a divider, then the next line; the text slides up on each new line). Dexter runs `RELAY_LIRIK=on` with `LIRIK_OFFSET_MS=1000`.
 
 - **Source.** [LRCLIB](https://lrclib.net), a free, community-made database of time-stamped (LRC) lyrics that needs no API key. Requests send a User-Agent naming this project.
 - **Matching.** Once per song, right after it changes: `/api/get` with title, first artist, album and duration, then `/api/search` with title and artist. A search result is only used if it has synced lyrics, the artist matches and the duration is within ±2 s (also tried with the title stripped of "- Remastered", "(feat. …)" and similar). Without an artist the relay searches by title alone, and the duration must match. Results stay in memory (songs without lyrics are retried after 6 hours). A lookup takes about 0.5 s.

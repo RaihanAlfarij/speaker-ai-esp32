@@ -4,6 +4,19 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-22 (sore, sesi claude.ai) — Firmware mode lirik + RELAY_LIRIK=on
+
+- **Firmware build kedelapan** (fork `f7bfba4`): `LayarLirik` (baris sekarang maks 2 baris + garis + baris berikut, naik 250 ms tiap ganti baris), tahan BOOT muter playlist → senyum → lirik, `#LIRIK` tidak menutup layar musik, lagu tanpa lirik → playlist. Dicek dulu: kompilasi LVGL 9.5 native + uji + pratinjau (`content/_analisis-claude/lirik-22des/`), `dexter_display.cc` syntax-only.
+- **Backup** sebelum flash: `D:\esp-backup\full-22des-sebelum-lirik.bin` (16 MB). Flash `idf.py -p COM5 flash monitor`: boot normal, SRAM ±146 KB (minimum tetap 33.468 B).
+- **Relay:** `RELAY_LIRIK=on` (backup `docker-compose.yml.r6-log` di mini PC); offset 300 kecepetan → 1300 sedikit telat → **1000** pas.
+- **Catatan:** commit fork sempat ninggalin `HEAD.lock` & `maintenance.lock` (izin hapus shell sudah habis) → dibuang setelah izin hapus diminta ulang.
+- **Terlihat di log (masalah lama):** Dexter menjawab bunyi tepat setelah musik lanjut; subtitle jawabannya menutup layar musik sampai `#MUSIK` berikutnya.
+- **Berikutnya:** samakan README/wiring dengan tombol Tunebox, push fork (`31fc3e8`, `f7bfba4`) lalu repo utama; cek sinyal WiFi (glitch); upload `teknis.md` & `konten.md` ke Project claude.ai.
+
+**File:** `docs/catatan/teknis.md`, `server/relay/README.md`, `server/docker-compose.yml`, `firmware/xiaozhi-esp32` (pointer `f7bfba4`), devlog ini.
+
+---
+
 ## 2026-12-22 (siang, sesi claude.ai) — Relay r6: penyanyi lagu berikutnya + lirik LRCLIB (mode log)
 
 - **Bug layar playlist:** lagu yang lanjut sendiri tampil tanpa penyanyi. Data Soloist punya `creators`, tapi namanya tidak terbaca → penyanyi/durasi/album dilengkapi dari Spotify Web API `/v1/tracks/{id}`. Tes speaker: penyanyi muncul ("udah bener").

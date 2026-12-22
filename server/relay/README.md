@@ -22,6 +22,7 @@ A bridge between the speaker (stock xiaozhi firmware protocol over WebSocket) an
 | OLED face | Sends xiaozhi `{"type":"llm","emotion":...}` messages. `thinking` when the user stops talking, `neutral` when the answer starts, `happy` on cheerful words or laughter. Needs the Dexter firmware |
 | Memory | When a session closes, its transcript is summarized into 0–5 dated notes per device. The notes are added to the next session's prompt |
 | Music (Spotify) | Local tools `putar_lagu` / `kontrol_musik`. Spotify's official headless client (Soloist) plays into a virtual sink on the server; the relay captures it, makes it louder with a limiter, and streams it to the speaker as Opus. Paused music resumes by itself after a conversation, and songs started from the Spotify app reach the speaker too. Song info goes to the OLED. See [Music (Spotify)](#music-spotify) |
+| Lyrics | Synced lyrics from [LRCLIB](https://lrclib.net) for each song (title + artist + duration), sent to the OLED line by line as `#LIRIK`. See [Lyrics](#lyrics) |
 | Sound tuning | Dashboard tab **Suara**: low cut, 5-band EQ, separate music and voice volume, applied live before the limiter. See [Sound tuning](#sound-tuning) |
 | Dashboard & security | No default `admin` password (empty = login refused), device tokens never logged, log level `info`, CORS on `/xiaozhi/ota` for the browser test page |
 | Persistence | `devices.json`, `mcp_devices.json` and memory files live in `/app/data` (Docker volume `relay-data`) |
@@ -111,6 +112,8 @@ Set these in the `environment:` section of the `relay` service. Empty means the 
 | `MUSIK_LANJUT_HENING_S` | 3 | Seconds of silence before paused music resumes (Dexter uses 3) |
 | `MUSIK_DARI_HP` | on | Songs started from the Spotify app also reach the speaker. `off` = only songs started through Dexter |
 | `RELAY_TUNING` | on | Sound tuning page in the dashboard (see [Sound tuning](#sound-tuning)). `off` = no processing |
+| `RELAY_LIRIK` | off | Song lyrics (see [Lyrics](#lyrics)). `log` = look them up and log found / not found only. `on` = also send them to the speaker (needs firmware with lyric mode) |
+| `LIRIK_OFFSET_MS` | 300 | Lyric delay in ms. Positive = lines appear later (the speaker's audio lags Soloist's position) |
 
 Dexter's actual values, with comments, are in [`../docker-compose.yml`](../docker-compose.yml).
 
@@ -132,7 +135,7 @@ While music plays, every 30 s:
 MUSIK level 30 dtk (penguat +6 dB, batas -1 dBFS): masuk rms -17.5 dBFS, puncak -2.7 dBFS | keluar rms -12.8 dBFS, puncak -1.0 dBFS | limiter menekan maks 4.3 dB, rata-rata 0.6 dB, aktif 52% waktu
 ```
 
-`masuk` is the captured audio, `keluar` what goes to the speaker. If `keluar` is still clearly quieter than `suara Dexter`, raise `MUSIK_GAIN_DB`. If the limiter is pressing more than a few dB on average, the music starts to sound squashed: lower it. Other music lines: `MUSIK mulai`, `MUSIK lagu: <title>`, `MUSIK berhenti (<reason>)`, `MUSIK tertunda (<reason>)` / `MUSIK tertunda batal (<reason>)` (paused music waiting to resume), `MUSIK dari HP: ...` (a song started from the phone). Each Soloist event except position updates is logged as `[musik] Soloist <event>: status <before> -> <after>, aktif ya/tidak`. Tuning changes that are saved, reset or bypassed are logged with a `[suara]` prefix.
+`masuk` is the captured audio, `keluar` what goes to the speaker. If `keluar` is still clearly quieter than `suara Dexter`, raise `MUSIK_GAIN_DB`. If the limiter is pressing more than a few dB on average, the music starts to sound squashed: lower it. Other music lines: `MUSIK mulai`, `MUSIK lagu: <title>`, `MUSIK berhenti (<reason>)`, `MUSIK tertunda (<reason>)` / `MUSIK tertunda batal (<reason>)` (paused music waiting to resume), `MUSIK dari HP: ...` (a song started from the phone). Lyrics: `LIRIK ketemu: "<title - artist>" -> <LRCLIB match>, <n> baris, lewat <get|cari>` or `LIRIK tidak ada: "<title - artist>" (<reason>)`. Each Soloist event except position updates is logged as `[musik] Soloist <event>: status <before> -> <after>, aktif ya/tidak`. Tuning changes that are saved, reset or bypassed are logged with a `[suara]` prefix.
 
 ## Music (Spotify)
 
@@ -143,7 +146,8 @@ Soloist (Spotify Connect, user service) ──► PipeWire virtual sink "dexter_
                                                      │ .monitor
 relay: parec 24 kHz mono ──► EQ + gain + limiter ──► Opus encoder ──► speaker (same path as Dexter's voice)
 relay ◄── WebSocket 127.0.0.1:9090 (play / pause / next) ──► Soloist
-relay ──► Spotify Web API (search only, app token)
+relay ──► Spotify Web API (search + track info, app token)
+relay ──► LRCLIB (synced lyrics, one lookup per song)
 ```
 
 **Why this route.** Spotify Connect directly on the ESP32 (cspot / librespot) was tested first: Spotify rejected the audio keys on this account (`error audio key`), and cspot upstream is unmaintained and would need porting to ESP-IDF 6 (Mbed TLS 4). [Soloist](https://developer.spotify.com/) is Spotify's own headless Connect client for Linux, so it is not affected. The trade-off: audio reaches the speaker as 24 kHz mono, and the speaker only plays while the server is reachable.
@@ -160,7 +164,7 @@ relay ──► Spotify Web API (search only, app token)
 - If a song from the phone starts within a few seconds of waking Dexter, the speaker answers the relay's tool request slowly while it decodes music, so that Gemini session can start without the device tools (volume, lamp). The next session has them again.
 - Gemini closes its session after about 2 minutes without input (`1008 client inactivity`). That is expected during music. The connection to the speaker stays open.
 - **OLED.** Song info is sent as a subtitle starting with `#MUSIK` (the Dexter face never shows subtitles):
-  `#MUSIK\n<1 playing / 0 paused>\n<duration ms>\n<position ms>\n<title>\n<artist>`, or `#MUSIK\n-` when the music screen should close. It is sent 1.5 s after the music starts, every 10 s, and whenever Soloist reports a change. The Dexter firmware (`dexter_musik.cc`) draws title, artist, a progress line and the position/duration from it. Holding BOOT for about 1.5 s switches between this screen and the smiling face.
+  `#MUSIK\n<1 playing / 0 paused>\n<duration ms>\n<position ms>\n<title>\n<artist>`, or `#MUSIK\n-` when the music screen should close. It is sent 1.5 s after the music starts, every 10 s, and whenever Soloist reports a change. The Dexter firmware (`dexter_musik.cc`) draws title, artist, a progress line and the position/duration from it. Holding BOOT for about 1.5 s switches between this screen and the smiling face. Soloist's own events don't carry the artist in a form the relay can read, so artist, duration and album are looked up once per song from the Web API (`GET /v1/tracks/{id}`, same app token). Before that, songs Soloist moved on to by itself showed no artist.
 
 **Server setup (one time, on the host, not in Docker)**
 
@@ -178,6 +182,18 @@ In [`../docker-compose.yml`](../docker-compose.yml) the relay runs with `network
 - Soloist's WebSocket API has **no authentication**. Keep it on `127.0.0.1`.
 - Spotify's terms forbid recording or redistributing content. Capturing your own playback for your own speaker is a grey area. Don't expose the relay outside your home network.
 - Spotify's Developer Policy (section III, item 3) forbids letting users control Spotify by voice through an assistant, which is what `putar_lagu` / `kontrol_musik` do. Picking Dexter in the Spotify app is ordinary Spotify Connect and involves no voice.
+
+## Lyrics
+
+The relay can show the line being sung on the speaker's OLED. Lyric mode in the Dexter firmware is still in progress; until it's flashed, keep `RELAY_LIRIK=log`.
+
+- **Source.** [LRCLIB](https://lrclib.net), a free, community-made database of time-stamped (LRC) lyrics that needs no API key. Requests send a User-Agent naming this project.
+- **Matching.** Once per song, right after it changes: `/api/get` with title, first artist, album and duration, then `/api/search` with title and artist. A search result is only used if it has synced lyrics, the artist matches and the duration is within ±2 s (also tried with the title stripped of "- Remastered", "(feat. …)" and similar). Without an artist the relay searches by title alone, and the duration must match. Results stay in memory (songs without lyrics are retried after 6 hours). A lookup takes about 0.5 s.
+- **Text.** The OLED font only has basic Latin letters, so accents are removed, curly quotes are straightened and text mangled by a wrong encoding (`ADÃ‰LA`) is repaired. Lyrics where more than 30% of the lines are in another script count as no lyrics.
+- **To the speaker.** Whenever the line changes (checked every 100 ms against Soloist's position minus `LIRIK_OFFSET_MS`):
+  `#LIRIK\n<line index>\n<current line>\n<next line>`. Index −1 = intro (the current line is the song title). An empty LRC line is an instrumental break, shown as `...`. `#LIRIK\n-` = this song has no lyrics, so the speaker shows the normal music screen.
+- **Modes.** `off`, `log` (look up and log only), `on` (also send to the speaker). Firmware without lyric mode treats any subtitle other than `#MUSIK` as Dexter talking again and closes the music screen, so use `log` with it.
+- Lyrics are copyrighted. The relay only shows them on your own speaker and never writes them to disk.
 
 ## Sound tuning
 

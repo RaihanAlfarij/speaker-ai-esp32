@@ -24,6 +24,7 @@ COPY package*.json ./
 COPY app.js ./
 COPY musik.js ./
 COPY suara.js ./
+COPY lirik.js ./
 COPY providers ./providers
 COPY public ./public
 COPY sessions/.gitkeep ./sessions/.gitkeep

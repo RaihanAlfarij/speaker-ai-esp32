@@ -29,6 +29,7 @@ const LlamaLiquidLfm3Provider = require('./providers/llama-liquid-lfm3');
 const providersConfig = require('./providers/config');
 const musik = require('./musik'); // [Raihan] 15 Des 2026: musik Spotify lewat Soloist
 const suara = require('./suara'); // [Raihan] 17 Des 2026: tuning suara speaker (EQ, low cut, volume musik & suara)
+const lirik = require('./lirik'); // [Raihan] 22 Des 2026: lirik lagu (LRCLIB) untuk mode lirik di OLED
 
 // Configuration
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -1063,6 +1064,7 @@ wssXiaozhi.on('connection', (ws, req) => {
   let musikMulaiAt = 0;
   let musikLepasPendengar = null;
   let musikInfoTimer = null;
+  let pelacakLirik = null;      // [Raihan] 22 Des: baris lirik yang sedang dinyanyikan -> subtitle #LIRIK (lirik.js)
   const meterSuara = musik.buatMeter(); // [Raihan] 15 Des malam: level suara Dexter per giliran, pembanding level musik
   // [Raihan] 17 Des: tuning suara (tab Suara di dashboard) untuk suara Dexter: EQ + volume suara, lalu limiter tanpa penguat
   // supaya boost tidak memotong kasar. Setelan datar / bypass = audio Gemini diteruskan apa adanya (persis r4).
@@ -1078,6 +1080,10 @@ wssXiaozhi.on('connection', (ws, req) => {
       const bersih = (t) => String(t || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
       teks = ['#MUSIK', i.main ? '1' : '0', String(i.durasi_ms || 0), String(i.posisi_ms || 0), bersih(i.judul), bersih(i.artis)].join('\n');
     }
+    ws.send(JSON.stringify({ type: 'tts', state: 'sentence_start', session_id: sessionId, text: teks }));
+  }
+  function kirimSubtitleMusik(teks) { // [Raihan] 22 Des: dipakai pelacak lirik
+    if (ws.readyState !== WebSocket.OPEN) return;
     ws.send(JSON.stringify({ type: 'tts', state: 'sentence_start', session_id: sessionId, text: teks }));
   }
   function jadwalMusik(cmd, keterangan, opsi = {}) {
@@ -1157,8 +1163,13 @@ wssXiaozhi.on('connection', (ws, req) => {
     p.on('exit', (kode) => { if (musikProses === p) hentikanMusik(`parec berhenti sendiri (kode ${kode})`, true, false); });
     setTimeout(() => { if (musikProses === p) kirimInfoMusik(false); }, 1500);
     musikInfoTimer = setInterval(() => kirimInfoMusik(false), 10000);
+    if (lirik.AKTIF) { // [Raihan] 22 Des: mulai setelah info lagu pertama terkirim (1,5 dtk)
+      pelacakLirik = lirik.buatPelacak({ label: sessionId, infoLagu: musik.infoLagu, kirim: kirimSubtitleMusik });
+      const pl = pelacakLirik;
+      setTimeout(() => { if (musikProses === p && pelacakLirik === pl) pl.mulai(); }, 1600);
+    }
     musikLepasPendengar = musik.onEvent((m) => {
-      if (m.type === 'track_changed' || m.type === 'position_sync' || m.type === 'playback_state') setTimeout(() => { if (musikProses === p) kirimInfoMusik(false); }, 200);
+      if (m.type === 'track_changed' || m.type === 'position_sync' || m.type === 'playback_state' || m.type === 'info_lengkap') setTimeout(() => { if (musikProses === p) kirimInfoMusik(false); }, 200);
       if (m.type === 'track_changed') { logger.info(`[${sessionId}] MUSIK lagu: ${musik.status.judul}`); return; }
       if (Date.now() - musikMulaiAt < 4000) return; // perubahan status sesaat setelah perintah play diabaikan
       if (m.type === 'playback_changed' && (m.status === 'paused' || m.status === 'idle')) hentikanMusik(`Soloist ${m.status}`, false, false);
@@ -1181,6 +1192,7 @@ wssXiaozhi.on('connection', (ws, req) => {
     if (p) { try { p.kill(); } catch (e) {} }
     if (musikLepasPendengar) { musikLepasPendengar(); musikLepasPendengar = null; }
     if (musikInfoTimer) { clearInterval(musikInfoTimer); musikInfoTimer = null; }
+    if (pelacakLirik) { pelacakLirik.berhenti(); pelacakLirik = null; }
     kirimInfoMusik(true);
     if (jedaSoloist) musik.perintah({ command: 'pause' });
     audioOutputQueue = [];
@@ -2203,6 +2215,7 @@ wssXiaozhi.on('connection', (ws, req) => {
 });
 
 musik.init(logger); // [Raihan] 15 Des 2026
+lirik.init(logger); // [Raihan] 22 Des 2026
 suara.init(DATA_DIR, logger); // [Raihan] 17 Des 2026: tuning suara
 if (musik.AKTIF) logger.info(`[musik] Lanjut sendiri setelah disela: ${MUSIK_LANJUT ? 'ya, hening ' + detik(MUSIK_LANJUT_HENING_MS) + ' dtk' : 'tidak'} | lagu dari HP ke speaker: ${MUSIK_DARI_HP ? 'ya' : 'tidak'}`); // [Raihan] 17 Des
 

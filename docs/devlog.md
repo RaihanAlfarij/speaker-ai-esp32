@@ -4,6 +4,19 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-22 (siang, sesi claude.ai) — Relay r6: penyanyi lagu berikutnya + lirik LRCLIB (mode log)
+
+- **Bug layar playlist:** lagu yang lanjut sendiri tampil tanpa penyanyi. Data Soloist punya `creators`, tapi namanya tidak terbaca → penyanyi/durasi/album dilengkapi dari Spotify Web API `/v1/tracks/{id}`. Tes speaker: penyanyi muncul ("udah bener").
+- **Lirik:** `lirik.js` baru, LRCLIB (pencocokan tepat judul + penyanyi + durasi), subtitle `#LIRIK` tiap baris ganti. Firmware sekarang menutup layar musik kalau dapat subtitle selain `#MUSIK` → `RELAY_LIRIK=log` dulu (cari & catat), `on` setelah firmware mode lirik. Tes speaker: 4/4 lagu ketemu lewat `get` ±0,5 dtk setelah ganti lagu.
+- **Tes cakupan** pakai `cek_lrclib.py` (82 judul dari log relay): pencarian pakai judul doang menyesatkan (±30 nyangkut ke lagu lain), makanya fitur aslinya pakai penyanyi + durasi.
+- **Keputusan desain mode lirik** (Raihan): di OLED, baris sekarang + berikut dengan animasi naik, tanpa lirik → playlist, tahan BOOT muter playlist → senyum → lirik.
+- **Uji offline** lulus (lirik, pelacak, musik, uji asap `app.js`); satu bug ketemu & dibetulkan (penyanyi satu huruf). **Deploy 13.04** (backup `relay.r5`, staging `baru-r6`, SHA-256 cocok).
+- **Berikutnya:** firmware mode lirik → flash → `RELAY_LIRIK=on` → setel `LIRIK_OFFSET_MS`. Masih tertunda: cek sinyal WiFi (glitch), push dua repo.
+
+**File:** `server/relay/lirik.js` (baru), `server/relay/app.js`, `server/relay/musik.js`, `server/relay/Dockerfile`, `server/relay/README.md`, `server/docker-compose.yml`, `docs/catatan/teknis.md`, devlog ini.
+
+---
+
 ## 2026-12-22 (dini hari, sesi claude.ai) — Konfirmasi hardware + commit lokal
 
 - **Konfirmasi Raihan:** 2× MAX98357A terpasang (1 driver 1 ampli) · mic INMP441 di **lubang mic bawaan** Tunebox, searah driver (rencana lubang bekas jack batal) · tombol Tunebox normal semua · jalan dari baterai tanpa charger aman, tidak drop · setelan tab Suara sudah dicoba (dibahas di sesi ini).

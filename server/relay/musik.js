@@ -23,7 +23,7 @@ const status = { logged_in: false, is_active: false, status: 'idle', judul: '' }
 // [Raihan] 17 Des 2026: kapan relay terakhir mengirim pause ke Soloist. Event 'playing' sesaat setelahnya bukan dari HP.
 let terakhirJedaRelay = 0;
 // Info lagu untuk layar OLED: dari hasil cari (perkiraan awal), lalu ditimpa event Soloist
-const kini = { uri: '', judul: '', artis: '', durasi_ms: 0, posisi_ms: 0, posisi_at: 0, speed: 1 };
+const kini = { uri: '', judul: '', artis: '', album: '', durasi_ms: 0, posisi_ms: 0, posisi_at: 0, speed: 1 };
 const pendengar = new Set();
 
 function nama(item) {
@@ -40,11 +40,63 @@ function catatItem(item) {
   if (!item || !item.uri) return;
   const d = item.decorations || {};
   const artis = pembuat(item);
-  if (item.uri !== kini.uri) { kini.artis = ''; kini.durasi_ms = 0; }
+  if (item.uri !== kini.uri) { kini.artis = ''; kini.durasi_ms = 0; kini.album = ''; }
   kini.uri = item.uri;
   kini.judul = nama(item) || kini.judul;
   if (artis) kini.artis = artis;
   if (d.playback && d.playback.duration_ms) kini.durasi_ms = d.playback.duration_ms;
+  // [Raihan] 22 Des: lagu berikutnya yang diputar Soloist sendiri datang tanpa penyanyi -> layar playlist kosong di
+  // baris penyanyi (lewat Dexter aman karena terisi dari hasil cari). Penyanyi, durasi & album dilengkapi dari Web API.
+  if (!kini.artis || !kini.durasi_ms || !kini.album) lengkapiInfo(item);
+}
+
+// [Raihan] 22 Des 2026: info lagu dari Spotify Web API (GET /v1/tracks/{id}, token aplikasi yang sama dengan cari lagu).
+// Satu kali per lagu (disimpan). Kalau penyanyi / durasi bertambah, pendengar dapat event 'info_lengkap'.
+const infoCache = new Map(); // uri -> { artis, durasi_ms, album } | null
+const infoJalan = new Set();
+let strukturDicatat = false;
+function lengkapiInfo(item) {
+  const uri = item.uri;
+  const m = /^spotify:track:([A-Za-z0-9]+)$/.exec(uri);
+  if (!m) return;
+  if (infoCache.has(uri)) { isiInfo(uri, infoCache.get(uri)); return; }
+  if (infoJalan.has(uri) || !CLIENT_ID || !CLIENT_SECRET) return;
+  if (!pembuat(item) && !strukturDicatat) {
+    strukturDicatat = true;
+    logger.info(`[musik] Soloist tidak mengirim penyanyi (kunci decorations: ${Object.keys(item.decorations || {}).join(', ') || '-'}) -> dilengkapi dari Spotify Web API`);
+  }
+  infoJalan.add(uri);
+  ambilInfoLagu(m[1])
+    .then((info) => { infoCache.set(uri, info); isiInfo(uri, info); })
+    .catch((e) => { infoCache.set(uri, null); logger.warn(`[musik] info lagu ${uri} dari Spotify gagal: ${e.message}`); })
+    .finally(() => {
+      infoJalan.delete(uri);
+      while (infoCache.size > 300) infoCache.delete(infoCache.keys().next().value);
+    });
+}
+
+function isiInfo(uri, info) {
+  if (!info || kini.uri !== uri) return;
+  let berubah = false;
+  if (!kini.artis && info.artis) { kini.artis = info.artis; berubah = true; }
+  if (!kini.durasi_ms && info.durasi_ms) { kini.durasi_ms = info.durasi_ms; berubah = true; }
+  if (!kini.album && info.album) kini.album = info.album;
+  if (berubah) siarkan({ type: 'info_lengkap', uri });
+}
+
+async function ambilInfoLagu(id) {
+  const t = await ambilToken();
+  const res = await fetch(`https://api.spotify.com/v1/tracks/${id}?` + new URLSearchParams({ market: PASAR }), { headers: { Authorization: 'Bearer ' + t } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const x = await res.json();
+  return { artis: (x.artists || []).map(a => a.name).join(', '), durasi_ms: x.duration_ms || 0, album: (x.album && x.album.name) || '' };
+}
+
+function siarkan(ev) {
+  for (const fn of pendengar) {
+    try { fn(ev); } catch (e) { logger.warn(`[musik] pendengar error: ${e.message}`); }
+  }
 }
 
 function catatPosisi(pos) {
@@ -59,6 +111,7 @@ function setPerkiraan(lagu) {
   kini.uri = lagu.uri;
   kini.judul = lagu.judul;
   kini.artis = lagu.artis;
+  kini.album = lagu.album || '';
   kini.durasi_ms = lagu.durasi_ms || 0;
   kini.posisi_ms = 0;
   kini.posisi_at = Date.now();
@@ -69,7 +122,7 @@ function infoLagu() {
   let posisi = kini.posisi_ms;
   if (main && kini.posisi_at) posisi += Math.max(0, Date.now() - kini.posisi_at) * (kini.speed || 1);
   if (kini.durasi_ms > 0) posisi = Math.min(posisi, kini.durasi_ms);
-  return { judul: kini.judul, artis: kini.artis, durasi_ms: kini.durasi_ms, posisi_ms: Math.round(posisi), main };
+  return { uri: kini.uri, judul: kini.judul, artis: kini.artis, album: kini.album, durasi_ms: kini.durasi_ms, posisi_ms: Math.round(posisi), main };
 }
 
 function sambung() {
@@ -111,13 +164,8 @@ function sambung() {
     if (m.type !== 'position_sync' && !(m.type === 'playback_state' && status.status === statusSebelum && status.is_active === aktifSebelum)) {
       logger.info(`[musik] Soloist ${m.type}: status ${statusSebelum}${status.status !== statusSebelum ? ' -> ' + status.status : ''}, aktif ${status.is_active ? 'ya' : 'tidak'}${m.type === 'track_changed' ? ', lagu "' + status.judul + '"' : ''}`);
     }
-    const kirim = (ev) => {
-      for (const fn of pendengar) {
-        try { fn(ev); } catch (e) { logger.warn(`[musik] pendengar error: ${e.message}`); }
-      }
-    };
-    kirim(m);
-    if (status.status !== statusSebelum) kirim({ type: 'status_berubah', dari: statusSebelum, ke: status.status });
+    siarkan(m);
+    if (status.status !== statusSebelum) siarkan({ type: 'status_berubah', dari: statusSebelum, ke: status.status });
   });
   s.on('error', (e) => {
     if (!gagalDicatat) logger.warn(`[musik] Soloist belum bisa dihubungi (${SOLOIST_WS}): ${e.message}. Dicoba ulang tiap 5 dtk.`);
@@ -191,7 +239,7 @@ async function cariLagu(kueri) {
   const items = (j.tracks && j.tracks.items) || [];
   if (items.length === 0) return null;
   const x = items[0];
-  return { uri: x.uri, judul: x.name, artis: (x.artists || []).map(a => a.name).join(', '), durasi_ms: x.duration_ms || 0 };
+  return { uri: x.uri, judul: x.name, artis: (x.artists || []).map(a => a.name).join(', '), album: (x.album && x.album.name) || '', durasi_ms: x.duration_ms || 0 };
 }
 
 // [Raihan] 15 Des 2026 malam: musik dikeraskan. Di volume penuh musik kalah dari suara Dexter (Spotify menormalkan

@@ -47,7 +47,7 @@ services:
   relay:
     # Gemini Live + Google Search, salinan 5ch4um1/xiaozhi-server-nodejs (MIT) + tambalan, lihat relay/README.md
     build: ./relay
-    image: xiaozhi-relay-raihan:e60ce48-r5-suara   # [Raihan] 17 Des malam: + tuning suara (tab Suara di dashboard). r4-lanjut & r3-keras tetap ada untuk jalan pulang
+    image: xiaozhi-relay-raihan:e60ce48-r6-lirik   # [Raihan] 22 Des: + lirik lagu (LRCLIB) & penyanyi lagu berikutnya dari Spotify. r5-suara, r4-lanjut & r3-keras tetap ada untuk jalan pulang
     network_mode: host   # [Raihan] 15 Des: supaya relay bisa menjangkau WebSocket Soloist di 127.0.0.1 (port 3000 langsung di mini PC)
     container_name: xiaozhi-relay
     restart: always
@@ -103,6 +103,8 @@ services:
       - MUSIK_LANJUT_HENING_S=3       # ... setelah hening sekian detik (dihitung sejak speaker mendengar lagi / akhir ucapan terakhir). Dipilih Raihan 17 Des
       - MUSIK_DARI_HP=on              # lagu yang diputar dari aplikasi Spotify (pilih Dexter) ikut keluar: langsung kalau Dexter bangun, setelah dipanggil kalau siaga
       - RELAY_TUNING=on               # [Raihan] 17 Des malam: tab Suara di dashboard (low cut, EQ 5 band, volume musik & suara Dexter). Setelan di relay-data/suara.json. off = tanpa tuning (r4)
+      - RELAY_LIRIK=log               # [Raihan] 22 Des: lirik lagu dari LRCLIB untuk mode lirik OLED. off / log (cari & catat di log, belum dikirim) / on (dikirim ke perangkat; butuh firmware mode lirik, firmware lama menutup layar musik)
+      - LIRIK_OFFSET_MS=300           # positif = lirik muncul lebih telat (suara di speaker telat dari posisi lagu di Soloist). Disetel setelah dengar
       - PULSE_SERVER=unix:/run/user/1000/pulse/native
     # ports: tidak dipakai di network_mode host; relay tetap di port 3000 (dashboard + OTA + WebSocket: http://10.42.0.1:3000/)
     #   - "3000:3000"

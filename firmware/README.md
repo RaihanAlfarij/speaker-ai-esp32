@@ -17,10 +17,10 @@ Almost all changes are in `main/boards/bread-compact-wifi/`. The only change out
 | File | Change |
 |---|---|
 | `dexter_display.h/.cc` (new) | `DexterDisplay`, a subclass of `OledDisplay`. It draws Dexter's full-screen face: an idle clock with scrolling digits (dimmed, shifted 2 px a minute against burn-in), eyes for listening, thinking and talking, and a smile. The boot, Wi-Fi setup, activation and update screens use Dexter's eyes plus one line of text. Volume changes show a popup on the right edge |
-| `dexter_musik.h/.cc` (new) | `LayarMusik`, the music screen: scrolling title, artist, a progress line, and the position and duration. It appears when the self-hosted relay sends song info (a subtitle starting with `#MUSIK`) |
+| `dexter_musik.h/.cc` (new) | `LayarMusik`, the music screen: scrolling title, artist, a progress line, and the position and duration. It appears when the self-hosted relay sends song info (a subtitle starting with `#MUSIK`). `LayarLirik`, the lyric screen: the line being sung (up to two rows) above a divider and the next line, sliding up on each new line, from `#LIRIK` subtitles |
 | `font_jam_dexter.c`, `font_ikon_dexter.c` (new) | Clock font (Inter, 20×24), icons, and the small digits and player icons of the music screen |
-| `compact_wifi_board.cc` | Uses `DexterDisplay`. The volume buttons step ±10 per press and auto-repeat when held. Holding BOOT while music plays switches the music view |
-| `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `TOUCH_ACTIVE_HIGH true` |
+| `compact_wifi_board.cc` | Uses `DexterDisplay`. The volume buttons step ±10 per press and auto-repeat when held. Holding BOOT while music plays cycles the music view (music screen → smile → lyrics) |
+| `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `VOLUME_BUTTON_ACTIVE_HIGH false` (push buttons to GND since 22 Dec; set `true` for TTP223 touch pads, as release v0.1.0 uses) |
 | `config.json` | `CONFIG_SEND_WAKE_WORD_DATA=n`: plays a "ting" when ready to listen and doesn't upload the wake-word audio. Custom wake word "Hi Dexter": `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, threshold 15, English MultiNet7 model (`CONFIG_SR_MN_EN_MULTINET7_QUANT`) |
 | `scripts/build.py` | New `--wake-word custom` value. It turns on the MultiNet custom wake word and takes the phrase from `config.json`. Upstream `build.py` always forces the custom wake word off |
 
@@ -130,13 +130,13 @@ To get back to the setup page later, restart the speaker and press **BOOT** once
 | Input | Action |
 |---|---|
 | "Hi Dexter" | Wake word ("Hi, Jason" on v0.1.0) |
-| BOOT (GPIO 0), click | Start / stop a conversation. While connecting at boot: open Wi-Fi setup |
-| BOOT, hold about 1.5 s while music plays | Switch between the music screen and the smiling face. The choice is kept until power-off |
-| Touch 2 (GPIO 40) | Volume +10, hold to repeat |
-| Touch 1 (GPIO 47) | Volume −10, hold to repeat |
+| BOOT (GPIO 0) or Play/Pause, click | Start / stop a conversation. While connecting at boot: open Wi-Fi setup |
+| BOOT, hold about 1.5 s while music plays | Cycle the music screen, the smiling face and the lyric screen (lyrics need the self-hosted relay with `RELAY_LIRIK=on`). The choice is kept until power-off |
+| V+ button (GPIO 40) | Volume +10, hold to repeat |
+| V− button (GPIO 47) | Volume −10, hold to repeat |
 | Voice | "Set the volume to 50", "turn on the lamp" |
 
-Don't touch the TTP223 pads while the speaker powers up. They calibrate at power-on.
+Don't hold Play/Pause (wired to BOOT) while powering up: that puts the ESP32 in download mode. With TTP223 touch pads instead (`VOLUME_BUTTON_ACTIVE_HIGH true`), don't touch them at power-up, they calibrate then.
 
 ## Keeping up with upstream
 

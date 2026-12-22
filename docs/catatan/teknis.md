@@ -71,7 +71,7 @@ ESP32-S3-N16R8 devkit · INMP441 (mic I2S) · MAX98357A (amp I2S 3,2 W/4 Ω) · 
 
 ### Pinout (ikut board `bread-compact-wifi` xiaozhi)
 
-Diagram wiring: `hardware/schematics/wiring.svg` (15 Des; tanpa ring LED & rangkaian baterai). Tabel lengkap: `docs/hardware/pinout.md`.
+Diagram wiring: `hardware/schematics/wiring.svg` (22 Des: PCB bolong + boks Tunebox, 2× MAX98357A, tombol Tunebox, modul UPS; tanpa ring LED). Tabel lengkap: `docs/hardware/pinout.md`.
 
 | Fungsi | GPIO |
 |---|---|
@@ -708,7 +708,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Suara di boks (18 Des):** ~~coba setelan tab Suara yang disarankan~~ (dicoba Raihan, dibahas 22 Des), Tes 1 cabut satu driver (polaritas + beban 4 Ω), goyang jumper. Rincian: bagian 3, *Analisis suara EP 12*.
 - **Fase 3 (21 Des):** catat apa saja yang sudah terpasang di PCB bolong (cek waktu bongkar EP 14) · continuity warna kabel tombol → V−/PP/V+/POW · ~~firmware tombol (aktif LOW)~~ (uji lulus & di-commit di fork 22 Des, tinggal push) · tes modul UPS: tanpa charger aman, tidak drop (22 Des); angka UPS+ di volume penuh (USB nyolok vs dicabut) & cabut USB saat musik kenceng belum dicatat · **glitch WiFi: rekam dulu (EP 15), lalu tes buka vs tutup boks & betulkan posisi antena** · cek tulisan baterai Tunebox (kalau mau dipakai) · ~~beli modul daya~~ (LX-2BUPS) · cek AEC software di kode xiaozhi.
 - Rilis `v0.2.0` (Hi Dexter): image gabungan + uji di speaker, cara di `firmware/README.md`.
-- **Sebelum push (22 Des):** samakan `README.md`, `firmware/README.md`, `hardware/schematics/wiring.svg` dengan tombol Tunebox (masih TTP223); push fork dulu (`31fc3e8`, `f7bfba4`), baru repo utama.
+- ~~**Sebelum push (22 Des):** samakan README & `wiring.svg` dengan tombol Tunebox~~ ✓ 22 Des sore (juga 2× MAX98357A, modul UPS, mode lirik). Push: fork dulu (`31fc3e8`, `f7bfba4`), baru repo utama.
 
 ## 10. Risiko
 

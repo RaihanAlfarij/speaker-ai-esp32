@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Generate hardware/schematics/wiring.svg (Speaker AI ESP32, breadboard wiring as of 15 Dec 2026).
+"""Generate hardware/schematics/wiring.svg (Speaker AI ESP32, wiring as of 22 Dec 2026:
+perfboard inside the case of a broken Bluetooth speaker).
 
 Usage:  python gen_wiring.py wiring.svg
 Preview: rsvg-convert -w 1420 wiring.svg -o wiring.png
 """
 import sys
 
-W, H = 1420, 1300
+W, H = 1420, 1360
 SANS = "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace"
 
@@ -63,14 +64,14 @@ add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="
 add(f'<rect width="{W}" height="{H}" fill="#FFFFFF"/>')
 
 # ---------------------------------------------------------------- title
-text(60, 58, "Speaker AI ESP32 — Breadboard Wiring", size=30, weight=700)
-text(60, 88, "As of 15 Dec 2026 · firmware xiaozhi-esp32 v2.6.0 (fork), board bread-compact-wifi · "
-     "battery circuit and LED ring not included", size=15, color=C["muted"])
+text(60, 58, "Speaker AI ESP32 — Wiring", size=30, weight=700)
+text(60, 88, "As of 22 Dec 2026 · perfboard in a reused Bluetooth speaker case · firmware xiaozhi-esp32 v2.6.0 (fork), "
+     "board bread-compact-wifi · LED ring not included", size=15, color=C["muted"])
 
 # ---------------------------------------------------------------- legend
 lx, ly = 60, 128
 for key, label in [("mic", "I2S mic"), ("amp", "I2S amp"), ("i2c", "I2C OLED"),
-                   ("touch", "Touch"), ("lamp", "IoT lamp")]:
+                   ("touch", "Buttons"), ("lamp", "IoT lamp")]:
     wire([(lx, ly), (lx + 30, ly)], C[key], 4)
     text(lx + 38, ly + 5, label, size=14)
     lx += 38 + 9 * len(label) + 34
@@ -101,7 +102,7 @@ used_left = {1: ("3V3", C["v33"]), 4: ("GPIO4", C["mic"]), 5: ("GPIO5", C["mic"]
              9: ("GPIO16", C["amp"]), 11: ("GPIO18", C["lamp"]), 21: ("5V", C["v5"]),
              22: ("GND", C["gnd"])}
 used_right = {1: ("GND", C["gnd"]), 6: ("GPIO42", C["i2c"]), 7: ("GPIO41", C["i2c"]),
-              8: ("GPIO40", C["touch"]), 14: ("GPIO0", C["muted"]),
+              8: ("GPIO40", C["touch"]), 14: ("GPIO0", C["touch"]),
               17: ("GPIO47", C["touch"])}
 for n in range(1, 23):
     for side, used, ex in (("L", used_left, EX0), ("R", used_right, EX1)):
@@ -136,8 +137,8 @@ for i, n in enumerate((4, 5, 6)):
 AX0, AX1 = 400, 580
 AY0, AY1 = 408, 712
 box(AX0, AY0, AX1 - AX0, AY1 - AY0)
-text((AX0 + AX1) / 2, AY1 - 34, "MAX98357A", size=18, weight=700, anchor="middle")
-text((AX0 + AX1) / 2, AY1 - 14, "I2S amplifier, 3.2 W", size=13, color=C["muted"], anchor="middle")
+text((AX0 + AX1) / 2, AY1 - 34, "MAX98357A #1", size=18, weight=700, anchor="middle")
+text((AX0 + AX1) / 2, AY1 - 14, "I2S amplifier, driver 1", size=13, color=C["muted"], anchor="middle")
 amp_pins = [("DIN", py(7)), ("BCLK", py(8)), ("LRC", py(9)), ("GAIN", 534), ("SD", 570),
             ("GND", 606), ("VIN", 642)]
 for lab, y in amp_pins:
@@ -145,9 +146,9 @@ for lab, y in amp_pins:
 for n in (7, 8, 9):
     wire([(AX1, py(n)), (EX0, py(n))], C["amp"])
     dot(AX1, py(n), C["amp"]); dot(EX0, py(n), C["amp"])
-for y in (534, 570):
+for y, note in ((534, "see notes"), (570, "NC")):
     add(f'<circle cx="{AX1}" cy="{y}" r="4" fill="#FFFFFF" stroke="{C["muted"]}" stroke-width="1.8"/>')
-    text(AX1 + 12, y + 4.5, "NC", size=12, color=C["muted"], italic=True)
+    text(AX1 + 12, y + 4.5, note, size=12, color=C["muted"], italic=True)
 tag(AX1, 606, "GND", C["gnd"], +1)
 tag(AX1, 642, "5V", C["v5"], +1)
 # speaker outputs
@@ -163,8 +164,37 @@ wire([(AX0, 548), (SX + 46, 548)], C["spk"])
 dot(AX0, 516, C["spk"]); dot(AX0, 548, C["spk"])
 text(SX + 60, 509, "+", size=14, weight=700, color=C["spk"])
 text(SX + 60, 572, "−", size=14, weight=700, color=C["spk"])
-text(SX + 18, 612, "Speaker", size=15, weight=700, anchor="middle")
-text(SX + 18, 631, "4 Ω, 5–10 W", size=13, color=C["muted"], anchor="middle")
+text(SX + 18, 612, "Driver 1", size=15, weight=700, anchor="middle")
+text(SX + 18, 631, "4 Ω, 10 W", size=13, color=C["muted"], anchor="middle")
+
+# ---------------------------------------------------------------- MAX98357A #2 + driver 2 (left, lower)
+# Same I2S lines as #1 (daisy-chained on the board: ESP32 -> #1 -> #2). Drawn with net labels to keep it readable.
+BX0, BX1 = 130, 310
+BY0, BY1 = 652, 852
+box(BX0, BY0, BX1 - BX0, BY1 - BY0)
+text((BX0 + BX1) / 2, BY0 + 24, "MAX98357A #2", size=18, weight=700, anchor="middle")
+text((BX0 + BX1) / 2, BY0 + 42, "I2S amplifier, driver 2", size=13, color=C["muted"], anchor="middle")
+def net(px, y, label, color):
+    w = 14 + 8.5 * len(label)
+    wire([(px, y), (px + 8, y)], color, 2.5)
+    pill(px + 8 + w / 2, y, label, color)
+    dot(px, y, color, 3.5)
+for lab, y, n in (("DIN", 718, "GPIO7"), ("BCLK", 746, "GPIO15"), ("LRC", 774, "GPIO16")):
+    text(BX1 - 12, y + 4.5, lab, size=13, weight=600, family=MONO, anchor="end")
+    net(BX1, y, n, C["amp"])
+for lab, y, n, col in (("GND", 802, "GND", C["gnd"]), ("VIN", 830, "5V", C["v5"])):
+    text(BX1 - 12, y + 4.5, lab, size=13, weight=600, family=MONO, anchor="end")
+    net(BX1, y, n, col)
+for lab, y in (("OUT+", 746), ("OUT−", 774)):
+    text(BX0 + 12, y + 4.5, lab, size=13, weight=600, family=MONO)
+SX2 = 50
+add(f'<rect x="{SX2 + 26}" y="{732}" width="20" height="56" rx="2" fill="#E2E8F0" stroke="{C["spk"]}" stroke-width="2"/>')
+add(f'<polygon points="{SX2 + 26},732 {SX2 + 26},788 {SX2},816 {SX2},704" fill="#E2E8F0" stroke="{C["spk"]}" stroke-width="2" stroke-linejoin="round"/>')
+wire([(BX0, 746), (SX2 + 46, 746)], C["spk"])
+wire([(BX0, 774), (SX2 + 46, 774)], C["spk"])
+dot(BX0, 746, C["spk"]); dot(BX0, 774, C["spk"])
+text(SX2 + 18, 840, "Driver 2", size=15, weight=700, anchor="middle")
+text(SX2 + 18, 859, "4 Ω, 10 W", size=13, color=C["muted"], anchor="middle")
 
 # ---------------------------------------------------------------- lamp demo (GPIO18 -> 470R -> LED -> GND)
 LX = 648
@@ -194,11 +224,11 @@ for i, half in enumerate((14, 9, 4)):
 # ---------------------------------------------------------------- 5V source (bottom left)
 PX0, PX1 = 180, 440
 box(PX0, 896, PX1 - PX0, 92)
-text(PX0 + 16, 930, "External 5 V supply", size=16, weight=700)
-text(PX0 + 16, 950, "temporary: USB-C port", size=12, color=C["muted"])
-text(PX0 + 16, 966, "of the IP2312 module", size=12, color=C["muted"])
-text(PX1 - 12, py(21) + 4.5, "+5V", size=13, weight=600, family=MONO, anchor="end")
-text(PX1 - 12, py(22) + 4.5, "GND", size=13, weight=600, family=MONO, anchor="end")
+text(PX0 + 16, 930, "5 V UPS module", size=16, weight=700)
+text(PX0 + 16, 950, "LX-2BUPS, 2 × 18650", size=12, color=C["muted"])
+text(PX0 + 16, 966, "in parallel, USB-C in", size=12, color=C["muted"])
+text(PX1 - 12, py(21) + 4.5, "UPS+", size=13, weight=600, family=MONO, anchor="end")
+text(PX1 - 12, py(22) + 4.5, "UPS−", size=13, weight=600, family=MONO, anchor="end")
 wire([(PX1, py(21)), (EX0, py(21))], C["v5"])
 wire([(PX1, py(22)), (EX0, py(22))], C["gnd"])
 for y, col in ((py(21), C["v5"]), (py(22), C["gnd"])):
@@ -229,49 +259,62 @@ for n in (6, 7):
     wire([(EX1, py(n)), (OX0, py(n))], C["i2c"])
     dot(EX1, py(n), C["i2c"]); dot(OX0, py(n), C["i2c"])
 
-def touch(y_io, title, sub, esp_pin, channel_x=None):
+def button(y_io, title, sub, esp_pin, channel_x=None, pullup=True):
+    """Push button to GND (active LOW). Optional 10 kΩ pull-up to 3V3 drawn below the wire near the ESP32."""
     x0, x1 = 1100, 1350
-    y0 = y_io - 62
-    box(x0, y0, x1 - x0, 124)
-    pins = [("VCC", y_io - 36), ("I/O", y_io), ("GND", y_io + 36)]
-    for lab, y in pins:
+    box(x0, y_io - 30, x1 - x0, 70)
+    for lab, y in (("A", y_io), ("B", y_io + 24)):
         text(x0 + 12, y + 4.5, lab, size=13, weight=600, family=MONO)
-    text(x0 + 64, y_io - 4, title, size=17, weight=700)
-    text(x0 + 64, y_io + 16, sub, size=13, color=C["muted"])
-    # touch pad drawing
-    add(f'<circle cx="{x1 - 30}" cy="{y_io}" r="15" fill="none" stroke="{C["touch"]}" stroke-width="2.4"/>')
-    add(f'<circle cx="{x1 - 30}" cy="{y_io}" r="6.5" fill="{C["touch"]}" opacity="0.35"/>')
-    tag(x0, y_io - 36, "3V3", C["v33"], -1)
-    tag(x0, y_io + 36, "GND", C["gnd"], -1)
+    text(x0 + 40, y_io - 2, title, size=16, weight=700)
+    text(x0 + 40, y_io + 17, sub, size=12.5, color=C["muted"])
+    # push button symbol
+    bx = x1 - 52
+    wire([(bx, y_io + 10), (bx + 10, y_io + 10)], C["touch"], 2.2)
+    wire([(bx + 30, y_io + 10), (bx + 40, y_io + 10)], C["touch"], 2.2)
+    add(f'<circle cx="{bx + 10}" cy="{y_io + 10}" r="2.6" fill="{C["touch"]}"/>')
+    add(f'<circle cx="{bx + 30}" cy="{y_io + 10}" r="2.6" fill="{C["touch"]}"/>')
+    wire([(bx + 6, y_io - 2), (bx + 34, y_io - 2)], C["touch"], 2.4)
+    wire([(bx + 20, y_io - 2), (bx + 20, y_io - 10)], C["touch"], 2.4)
+    tag(x0, y_io + 24, "GND", C["gnd"], -1)
     ey = py(esp_pin)
     if channel_x is None:
         wire([(EX1, ey), (x0, y_io)], C["touch"])
     else:
         wire([(EX1, ey), (channel_x, ey), (channel_x, y_io), (x0, y_io)], C["touch"])
     dot(EX1, ey, C["touch"]); dot(x0, y_io, C["touch"])
+    if pullup:
+        rx = 950
+        dot(rx, ey, C["touch"], 3.5)
+        wire([(rx, ey), (rx, ey + 8)], C["text"], 2)
+        zz = [(rx, ey + 8)]
+        for i in range(5):
+            zz.append((rx + (6 if i % 2 == 0 else -6), ey + 12 + i * 6))
+        zz.append((rx, ey + 40))
+        wire(zz, C["text"], 1.8)
+        text(rx + 10, ey + 30, "10 kΩ", size=12, weight=600)
+        wire([(rx, ey + 40), (rx, ey + 48)], C["text"], 2)
+        pill(rx, ey + 60, "3V3", C["v33"])
 
-touch(580, "TTP223", "Touch 2 · volume +", 8, channel_x=990)
-touch(py(17), "TTP223", "Touch 1 · volume −", 17)
-
-# BOOT annotation
-text(EX1 + 16, py(14) + 4.5, "← onboard BOOT button: click = start / stop a conversation",
-     size=13, color=C["muted"])
+button(560, "V+ (NEXT)", "volume +", 8, channel_x=1040)
+button(py(14), "Play/Pause", "parallel to BOOT", 14, pullup=False)
+button(py(17), "V− (PREV)", "volume −", 17)
 
 # ---------------------------------------------------------------- notes
-NY = 1046
+NY = 1040
 add(f'<line x1="60" y1="{NY - 20}" x2="{W - 60}" y2="{NY - 20}" stroke="#E2E8F0" stroke-width="2"/>')
 text(60, NY + 8, "Notes", size=17, weight=700)
 notes = [
-    "This clone devkit does not feed its 5V pin from USB (measured 0 V), so 5 V comes from an external supply. "
-    "Never tie the external 5 V to the laptop's USB 5 V.",
-    "INMP441: L/R to GND = left channel. MAX98357A: GAIN and SD left unconnected (module defaults, 9 dB gain).",
-    "TTP223: output goes HIGH when touched. Don't touch the pads at power-up, the sensor calibrates first.",
-    "Touch 2 = volume +10, Touch 1 = volume −10, hold to repeat. The demo lamp is controlled over MCP "
-    "(GPIO18 → 470 Ω → LED → GND, ≈3 mA with a red LED).",
-    "Not installed yet: WS2812 LED ring (planned on GPIO21) and the battery circuit (see docs/hardware/power.md).",
-    "Pin positions follow the ESP32-S3-DevKitC-1 (grey dots = unused pins). Module pin order varies between "
-    "sellers, so always go by the labels printed on your board and modules.",
-    "Firmware: RaihanAlfarij/xiaozhi-esp32, branch speaker-ai (board bread-compact-wifi).",
+    "This clone devkit does not feed its 5V pin from USB (measured 0 V), so 5 V comes from the UPS module. "
+    "Never tie that 5 V to the laptop's USB 5 V.",
+    "One MAX98357A per 4 Ω driver: two drivers in parallel on one amp make 2 Ω, which cuts out at high volume.",
+    "Both amps share DIN/BCLK/LRC (daisy-chained ESP32 → #1 → #2), each with its own 5V/GND wires. GAIN set the same on both, SD unconnected.",
+    "INMP441: L/R to GND = left channel. The demo lamp is controlled over MCP (GPIO18 → 470 Ω → LED → GND).",
+    "Buttons from the reused speaker case close to GND (active LOW), 10 kΩ pull-ups near the ESP32. "
+    "Holding Play/Pause (= BOOT) at power-up enters download mode.",
+    "V+ / V− = volume ±10, hold to repeat. Play/Pause = start / stop a conversation; hold while music plays = next music view.",
+    "Release v0.1.0 and builds before 22 Dec used TTP223 touch pads (active HIGH): set VOLUME_BUTTON_ACTIVE_HIGH true in config.h for those.",
+    "Not installed yet: WS2812 LED ring (planned on GPIO21) and a battery gauge (planned ADC on GPIO1).",
+    "Pin positions follow the ESP32-S3-DevKitC-1 (grey dots = unused pins). Always go by the labels printed on your modules.",
 ]
 for i, n in enumerate(notes):
     y = NY + 40 + i * 30

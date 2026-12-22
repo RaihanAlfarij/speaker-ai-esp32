@@ -12,13 +12,13 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 
 **Working today (December 2026)**
 
-- On-device wake word **"Hi Dexter"** (a custom phrase on ESP-SR MultiNet; release v0.1.0 still uses "Hi, Jason"). You can also press BOOT to talk.
+- On-device wake word **"Hi Dexter"** (a custom phrase on ESP-SR MultiNet; release v0.1.0 still uses "Hi, Jason"). You can also press BOOT (or the case's Play/Pause button) to talk.
 - Natural voice conversation in Indonesian and English.
 - **Dexter's face** on a 1.3" OLED: an idle clock, plus listening, thinking, talking and smiling eyes. Boot, Wi-Fi setup and update screens use the same face.
-- Volume control with two touch pads or by voice, with an on-screen volume popup.
+- Volume control with two buttons or by voice, with an on-screen volume popup.
 - Voice control of a demo lamp over MCP (the Model Context Protocol, which lets the AI call device functions).
 - With the self-hosted server: real-time Gemini Live voice, Google Search for live information (e.g. today's gold price), a custom persona and voice, and memory of past conversations.
-- With the self-hosted server: **Spotify music from the speaker itself** (Premium required). Soloist, Spotify's official headless Connect client, runs on the server, and the relay streams its audio to the speaker. Pick Dexter in the Spotify app: the song plays right away while Dexter is awake, or once you wake it with the wake word or BOOT. Music paused for a question resumes by itself afterwards. The OLED shows the title, artist and progress. See [how playback works](server/relay/README.md#music-spotify).
+- With the self-hosted server: **Spotify music from the speaker itself** (Premium required). Soloist, Spotify's official headless Connect client, runs on the server, and the relay streams its audio to the speaker. Pick Dexter in the Spotify app: the song plays right away while Dexter is awake, or once you wake it with the wake word or BOOT. Music paused for a question resumes by itself afterwards. The OLED shows the title, artist and progress, or the line being sung (synced lyrics from [LRCLIB](https://lrclib.net)). Hold BOOT to switch views. See [how playback works](server/relay/README.md#music-spotify) and [lyrics](server/relay/README.md#lyrics).
 - With the self-hosted server: a **sound tuning page** in the dashboard (low cut, 5-band EQ, separate music and voice volume) that applies live, without a restart. See [Sound tuning](server/relay/README.md#sound-tuning).
 
 **Planned**
@@ -35,9 +35,9 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 | 0 | Parts, repository, product spec | ✅ Done (17 Nov 2026) |
 | 1 | Breadboard + stock xiaozhi firmware | ✅ Done (19 Nov 2026) |
 | 2 | Self-built firmware + self-hosted AI server | 🟡 Firmware ✅ (1 Dec). Gemini Live relay running since 6 Dec, now tuning |
-| 3 | Firmware mods: OLED face, touch, LED ring | 🟡 OLED face ✅, touch volume ✅, LED ring pending |
-| 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), IoT pending |
-| 5 | Battery power + enclosure | ⚪ Not started |
+| 3 | Firmware mods: OLED face, buttons, LED ring | 🟡 OLED face ✅, volume buttons ✅, music & lyric screens ✅, LED ring pending |
+| 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), lyrics ✅ (22 Dec), IoT pending |
+| 5 | Battery power + enclosure | 🟡 5 V UPS module + 2 × 18650, perfboard inside a reused Bluetooth speaker case (21 Dec). Battery gauge pending |
 | 6 | v1.0 release | ⚪ Not started |
 
 Day-to-day progress is logged in [`docs/devlog.md`](docs/devlog.md) (in Indonesian).
@@ -47,8 +47,8 @@ Day-to-day progress is logged in [`docs/devlog.md`](docs/devlog.md) (in Indonesi
 ```
 ┌────────── Speaker (ESP32-S3) ──────────┐          ┌──────── Brain: pick one ─────────┐
 │ INMP441 mic ─► wake word (on device)   │          │ A. Official xiaozhi cloud        │
-│ MAX98357A amp ─► 4 Ω speaker           │ ◄─WiFi─► │    (default, nothing to host)    │
-│ SH1106 OLED face · touch volume · lamp │          │ B. Self-hosted relay ─► Gemini   │
+│ 2× MAX98357A ─► two 4 Ω drivers        │ ◄─WiFi─► │    (default, nothing to host)    │
+│ SH1106 OLED face · buttons · lamp      │          │ B. Self-hosted relay ─► Gemini   │
 └────────────────────────────────────────┘          │    Live + Google Search + memory │
                                                     └──────────────────────────────────┘
 ```
@@ -61,30 +61,32 @@ Day-to-day progress is logged in [`docs/devlog.md`](docs/devlog.md) (in Indonesi
 |---|---|
 | ESP32-S3-N16R8 devkit | 16 MB flash, 8 MB octal PSRAM. Pin layout of the ESP32-S3-DevKitC-1 |
 | INMP441 | I2S MEMS microphone |
-| MAX98357A | I2S class-D amplifier, 3.2 W into 4 Ω at 5 V |
-| Speaker | 4 Ω, 5–10 W |
+| MAX98357A × 2 | I2S class-D amplifier, 3.2 W into 4 Ω at 5 V. One per driver |
+| Speaker | 2 × 4 Ω, 10 W drivers in their original enclosure (a reused Bluetooth speaker) |
 | SH1106 OLED | 1.3", 128×64, I2C |
-| TTP223 × 2 | Capacitive touch pads (volume) |
+| 3 push buttons | Volume +, volume −, Play/Pause (parallel to BOOT). Dexter reuses the speaker case's buttons. 10 kΩ pull-ups |
 | LED + 470 Ω | IoT demo lamp |
-| 5 V supply | External; see the note below |
+| 5 V UPS module | LX-2BUPS: charger, battery protection and 5 V boost in one, 2 × 18650 in parallel. See the note below |
 
-Full bill of materials, including the planned battery parts: [`docs/hardware/bom.md`](docs/hardware/bom.md).
+Full bill of materials: [`docs/hardware/bom.md`](docs/hardware/bom.md).
 
-![Breadboard wiring](hardware/schematics/wiring.svg)
+![Wiring](hardware/schematics/wiring.svg)
 
 | Module | Module pin | ESP32-S3 GPIO | Power |
 |---|---|---|---|
 | INMP441 | WS / SCK / SD | 4 / 5 / 6 | 3V3 (L/R → GND) |
-| MAX98357A | DIN / BCLK / LRC | 7 / 15 / 16 | 5V (GAIN, SD unconnected) |
+| MAX98357A #1 and #2 | DIN / BCLK / LRC (shared) | 7 / 15 / 16 | 5V, own wires per module (GAIN the same on both, SD unconnected) |
 | SH1106 OLED | SDA / SCL | 41 / 42 | 3V3 |
-| TTP223 #1 (volume −) | I/O | 47 | 3V3 |
-| TTP223 #2 (volume +) | I/O | 40 | 3V3 |
+| Volume − button | to GND | 47 | 10 kΩ pull-up to 3V3 |
+| Volume + button | to GND | 40 | 10 kΩ pull-up to 3V3 |
 | Demo lamp | via 470 Ω to LED | 18 | — |
-| BOOT button | onboard | 0 | — |
+| BOOT button + Play/Pause in parallel | onboard / to GND | 0 | — |
 
-> **5 V note:** on the clone devkit used here, the 5V pin is not powered from USB. A separate 5 V supply feeds the devkit's 5V pin and the amplifier. Never connect that supply to your computer's USB 5 V.
+> **5 V note:** on the clone devkit used here, the 5V pin is not powered from USB. A separate 5 V supply (here the UPS module's output) feeds the devkit's 5V pin and both amplifiers. Never connect that supply to your computer's USB 5 V.
 
 > **Speaker load:** one 4 Ω or 8 Ω speaker per MAX98357A. Two 4 Ω drivers in parallel make 2 Ω, below what the amplifier is specified for, and can cut out or brown out the board at high volume.
+
+> **Touch pads instead of buttons:** release v0.1.0 and builds before 22 Dec 2026 used two TTP223 touch pads (active HIGH) on the same pins. To use them with the current source, set `VOLUME_BUTTON_ACTIVE_HIGH true` in `config.h`.
 
 More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md) · power design [`docs/hardware/power.md`](docs/hardware/power.md).
 
@@ -129,9 +131,10 @@ On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `
 
 | Action | How |
 |---|---|
-| Start talking | Say "Hi Dexter" ("Hi, Jason" on v0.1.0), or click **BOOT** |
+| Start talking | Say "Hi Dexter" ("Hi, Jason" on v0.1.0), or click **BOOT** / Play/Pause |
 | End the conversation | Click **BOOT**, or just say goodbye (self-hosted relay) |
-| Volume | Touch 2 = +10, Touch 1 = −10, hold to repeat. Or ask: "set the volume to 50" |
+| Volume | V+ = +10, V− = −10, hold to repeat. Or ask: "set the volume to 50" |
+| Music view | Hold **BOOT** about 1.5 s while music plays: music screen → smiling face → lyrics (self-hosted relay) |
 | Wi-Fi setup | Press **BOOT** once while the speaker is connecting at startup |
 
 ## Repository layout

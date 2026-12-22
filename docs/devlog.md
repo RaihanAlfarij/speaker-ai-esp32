@@ -4,6 +4,16 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-22 (sore, sesi claude.ai) — README & skema wiring disamakan dengan hardware sekarang
+
+- **Skema** (`gen_wiring.py` → `wiring.svg` + `wiring.png`): 3 tombol Tunebox (V+ 40, V− 47 dengan pull-up 10 kΩ; Play/Pause paralel BOOT), MAX98357A #2 + driver 2 (jalur I2S lewat label), modul UPS LX-2BUPS menggantikan "External 5 V supply", catatan baru (beban 2 Ω, TTP223 untuk v0.1.0). PNG dirender `cairosvg` (dipasang `pip --user` di VM laptop).
+- **README** (Inggris): root (fitur tombol & lirik, roadmap fase 3–5, diagram, tabel hardware & pin, kontrol "Music view", catatan TTP223), `firmware/README.md` (`LayarLirik`, `VOLUME_BUTTON_ACTIVE_HIGH`, kontrol), `hardware/README.md`. Internal: `pinout.md`, `teknis.md`.
+- **Berikutnya:** push fork lalu repo utama (perintah terminal ke Raihan); cek sinyal WiFi; upload `teknis.md` & `konten.md` ke Project claude.ai.
+
+**File:** `README.md`, `firmware/README.md`, `hardware/README.md`, `hardware/schematics/gen_wiring.py`, `hardware/schematics/wiring.svg`, `hardware/schematics/wiring.png`, `docs/hardware/pinout.md`, `docs/catatan/teknis.md`, devlog ini.
+
+---
+
 ## 2026-12-22 (sore, sesi claude.ai) — Firmware mode lirik + RELAY_LIRIK=on
 
 - **Firmware build kedelapan** (fork `f7bfba4`): `LayarLirik` (baris sekarang maks 2 baris + garis + baris berikut, naik 250 ms tiap ganti baris), tahan BOOT muter playlist → senyum → lirik, `#LIRIK` tidak menutup layar musik, lagu tanpa lirik → playlist. Dicek dulu: kompilasi LVGL 9.5 native + uji + pratinjau (`content/_analisis-claude/lirik-22des/`), `dexter_display.cc` syntax-only.

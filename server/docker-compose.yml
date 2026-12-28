@@ -47,7 +47,7 @@ services:
   relay:
     # Gemini Live + Google Search, salinan 5ch4um1/xiaozhi-server-nodejs (MIT) + tambalan, lihat relay/README.md
     build: ./relay
-    image: xiaozhi-relay-raihan:e60ce48-r6-lirik   # [Raihan] 22 Des: + lirik lagu (LRCLIB) & penyanyi lagu berikutnya dari Spotify. r5-suara, r4-lanjut & r3-keras tetap ada untuk jalan pulang
+    image: xiaozhi-relay-raihan:e60ce48-r7-iot   # [Raihan] 28 Des: perintah ke perangkat yang gagal dilaporkan gagal, modul yang mati ketahuan 9-12 dtk. r6-lirik, r5-suara, r4-lanjut & r3-keras tetap ada untuk jalan pulang
     network_mode: host   # [Raihan] 15 Des: supaya relay bisa menjangkau WebSocket Soloist di 127.0.0.1 (port 3000 langsung di mini PC)
     container_name: xiaozhi-relay
     restart: always

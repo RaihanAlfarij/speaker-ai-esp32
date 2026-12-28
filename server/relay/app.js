@@ -388,12 +388,8 @@ function sendMcpRequest(ws, method, params) {
     setTimeout(() => {
       if (mcpCallbacks.has(id)) {
         mcpCallbacks.delete(id);
-        if (method === 'tools/call') {
-          logger.warn(`[MCP] Timeout for ${method} on ${info?.id || 'unknown'}, assuming success.`);
-          resolve({ result: { success: true, note: "Action dispatched, but no confirmation received (timeout)." } });
-        } else {
-          reject(new Error(`Timeout waiting for MCP response after ${timeoutMs/1000}s`));
-        }
+        // [Raihan] 28 Des 2026: aslinya tools/call yang tidak dijawab dianggap berhasil ("assuming success")
+        reject(new Error(`${info?.id || 'unknown'} tidak menjawab ${method} dalam ${timeoutMs/1000} dtk`));
       }
     }, timeoutMs);
   });
@@ -401,6 +397,16 @@ function sendMcpRequest(ws, method, params) {
 
 function setupMcpClient(ws, clientId, isXiaozhi = false) {
   if (mcpClients.has(ws)) return Promise.resolve();
+
+  // [Raihan] 28 Des 2026: perangkat yang sama tersambung lagi -> sambungan lamanya dilepas. Dulu perintah tetap masuk ke
+  // sambungan lama yang sudah mati (yang pertama ketemu di daftar). Speaker cuma dicoret dari daftar tool: sesi suaranya
+  // tidak diputus dari sini.
+  for (const [wsLama, lama] of mcpClients.entries()) {
+    if (lama.id !== clientId || lama.isXiaozhi !== isXiaozhi) continue;
+    logger.info(`[MCP] ${clientId} tersambung lagi: sambungan lama dilepas.`);
+    mcpClients.delete(wsLama);
+    if (!isXiaozhi) wsLama.terminate();
+  }
 
   mcpClients.set(ws, { id: clientId, tools: [], isXiaozhi });
   logger.info(`[MCP] Registering ${isXiaozhi ? 'Xiaozhi' : 'External'} device: ${clientId}`);
@@ -831,6 +837,7 @@ server.on('upgrade', (request, socket, head) => {
 
 // MCP Server Logic
 wssMcp.on('connection', (ws, req) => {
+  ws.on('error', (e) => logger.warn(`[MCP] Data rusak dari ${req.socket.remoteAddress}, sambungan ditutup: ${e.message}`)); // [Raihan] 28 Des 2026: tanpa ini satu frame rusak mematikan relay
   const mcpUrl = new URL(req.url, `http://${req.headers.host}`);
   const clientId = mcpUrl.searchParams.get('device_id') || crypto.randomUUID();
   const token = mcpUrl.searchParams.get('token');
@@ -865,10 +872,19 @@ wssMcp.on('connection', (ws, req) => {
   logger.info(`[MCP] New client connected: ${clientId} from ${req.socket.remoteAddress}`);
 
   // Keep-alive ping to prevent aggressive idle timeouts from Nginx/Node
+  // [Raihan] 28 Des 2026: balasannya (pong) ikut dicek. Modul yang listriknya dicabut tidak sempat menutup sambungan, jadi
+  // dulu dianggap tersambung terus. 3 ping berturut-turut tidak dibalas (9 dtk) -> diputus.
+  let pingBelumDibalas = 0;
+  ws.on('pong', () => { pingBelumDibalas = 0; });
   const pingInterval = setInterval(() => {
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.ping();
+    if (ws.readyState !== WebSocket.OPEN) return;
+    if (pingBelumDibalas >= 3) {
+      logger.warn(`[MCP] ${clientId} tidak membalas ping selama 9 dtk: sambungan diputus.`);
+      ws.terminate();
+      return;
     }
+    pingBelumDibalas++;
+    ws.ping();
   }, 3000);
 
   ws.on('message', (message) => {
@@ -903,6 +919,7 @@ wssMcp.on('connection', (ws, req) => {
 
 // Xiaozhi Voice Session Logic
 wssXiaozhi.on('connection', (ws, req) => {
+  ws.on('error', (e) => logger.warn(`Data rusak dari speaker ${req.socket.remoteAddress}, sambungan ditutup: ${e.message}`)); // [Raihan] 28 Des 2026: idem
   const sessionId = crypto.randomUUID();
   logger.info(`[${sessionId}] New Xiaozhi connection attempt...`);
 
@@ -1974,22 +1991,29 @@ wssXiaozhi.on('connection', (ws, req) => {
               }
           }
 
+          // [Raihan] 28 Des 2026: yang gagal dilaporkan gagal. Aslinya perangkat yang diam maupun yang membalas error
+          // sama-sama sampai ke Gemini sebagai "success: true".
+          const laporGagal = (sebab, alasan) => {
+              logger.warn(`[${sessionId}] Tool call ${name} gagal: ${sebab}`);
+              if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ ok: false, alasan: `${alasan} Bilang ke user perintahnya gagal dan sebut alasannya dengan singkat. Jangan bilang berhasil.` }));
+          };
+
           if (targetWs) {
               sendMcpRequest(targetWs, 'tools/call', { name, arguments: args })
                   .then(mcpRes => {
+                      const teksHasil = mcpRes.result?.content?.[0]?.text;
+                      if (mcpRes.error || !mcpRes.result || mcpRes.result.isError) {
+                          const pesan = mcpRes.error?.message || teksHasil || 'balasannya tidak jelas';
+                          laporGagal(`perangkat membalas error: ${pesan}`, `Perangkatnya menolak perintah ini: ${pesan}.`);
+                          return;
+                      }
                       if (!provider) return;
-                      const resultText = mcpRes.result?.content?.[0]?.text || JSON.stringify(mcpRes.result || { success: true });
                       logger.info(`[${sessionId}] Tool call ${name} succeeded.`);
-                      provider.sendToolResponse(callId, name, resultText);
+                      provider.sendToolResponse(callId, name, teksHasil || JSON.stringify(mcpRes.result));
                   })
-                  .catch(e => {
-                      if (!provider) return;
-                      logger.error(`[${sessionId}] Tool call failed: ${e.message}`);
-                      provider.sendToolResponse(callId, name, JSON.stringify({ error: e.message }));
-                  });
+                  .catch(e => laporGagal(e.message, 'Perangkatnya tidak menjawab, jadi perintah ini belum tentu jalan. Jangan panggil ulang tool ini kecuali user yang minta.'));
           } else {
-              logger.warn(`[${sessionId}] Tool ${name} requested but no valid MCP client has it.`);
-              if (provider) provider.sendToolResponse(callId, name, JSON.stringify({ error: "Tool not available." }));
+              laporGagal('perangkatnya tidak tersambung', 'Perangkat untuk perintah ini sedang tidak tersambung ke server.');
           }
       });
 

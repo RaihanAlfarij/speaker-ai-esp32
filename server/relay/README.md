@@ -18,6 +18,7 @@ A bridge between the speaker (stock xiaozhi firmware protocol over WebSocket) an
 | Noise | Answers to noise-only turns (`<noise>`, coughs, "hmm") are muted. The noise floor is the 20th percentile of recent silence |
 | Wake word | Audio captured before the first `listen` message (the wake-word recording) is not forwarded to Gemini |
 | Interruptions | An abort from the device (wake word or button while Dexter talks) discards the rest of the answer locally instead of sending an empty `turnComplete`, which used to kill the session |
+| Device commands | A command the device doesn't answer within 5 s, or answers with an error, is reported to Gemini as failed, with the reason. Upstream reported `success: true` in both cases, so the assistant claimed things it hadn't done. Modules on `/mcp` that miss three pings (9 s) are dropped, a device that reconnects replaces its old connection, and a malformed WebSocket frame no longer takes the relay down |
 | Ending a chat | Local tool `akhiri_percakapan`: when the user clearly says goodbye, the goodbye plays once and the session closes. Idle sessions close after `RELAY_IDLE_CLOSE_S` |
 | OLED face | Sends xiaozhi `{"type":"llm","emotion":...}` messages. `thinking` when the user stops talking, `neutral` when the answer starts, `happy` on cheerful words or laughter. Needs the Dexter firmware |
 | Memory | When a session closes, its transcript is summarized into 0–5 dated notes per device. The notes are added to the next session's prompt |

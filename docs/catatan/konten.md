@@ -2,9 +2,9 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 22 Des 2026
+**Status per:** 28 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
-**Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4. **Fase 3 (EP 13–15, format POV tanpa VO, teks layar bahasa Inggris) di bagian 11** — seri build Dexter selesai di EP 15.
+**Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4. **Fase 3 (EP 13–15) di bagian 11**: sejak 23 Des storytelling (VO) jadi format utama, POV format kedua — seri build Dexter selesai di EP 15.
 
 ---
 
@@ -56,9 +56,11 @@
 | **EP 08 · FASE 2** | **6 Des** | VO dokumenter (naskah & VO Raihan), CapCut free | TikTok **749** (per 6 Des 14.55; 28 suka, 7 komentar — 2 penonton kasih saran teknis) · IG **2.336** per 8 Des 11.32 |
 | **EP 09 · FASE 2** | **7 Des 10.00** | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, finishing Raihan ±2 jam, 49 dtk | IG **1.630** per 8 Des 11.32 (±25 jam) |
 | **EP 10 · FASE 2** | **14 Des** (±16.00, dibaca dari grafik) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code + 4 kali tambal, finishing Raihan, 51 dtk | IG **2.851** per 16 Des 0.11 (±32 jam) · 1.940 di ±19 jam |
-| **EP 11 · FASE 2** | **17 Des** (dini hari) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 64,6 dtk | belum dicatat |
-| **EP 12 · FASE 2** | **18 Des** (siang) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 53,4 dtk | belum dicatat |
-| **EP 13 · FASE 3** | **22 Des** (Trial Reel IG, belum ke follower) | POV tanpa VO, teks & caption Inggris, draft CapCut free via Claude Code, 22 dtk | cek 23 Des & 25 Des |
+| **EP 11 · FASE 2** | **17 Des** (dini hari) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 64,6 dtk | IG **1.996** (grid 23 Des 12.00) |
+| **EP 12 · FASE 2** | **18 Des** (siang) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 53,4 dtk | IG **2.013** (grid 23 Des 12.00) |
+| **EP 13 · FASE 3** | **22 Des** (Trial Reel IG, belum ke follower) | POV tanpa VO, teks & caption Inggris, draft CapCut free via Claude Code, 22 dtk | IG **1.795** per 23 Des 10.37 (±33 jam, termasuk crosspost Facebook) · ±1,8 rb per 25 Des (72 jam, laporan Raihan) · rincian di `ep-13.md` |
+| **EP 13 · FASE 3 (storytelling)** | **24 Des** (±17.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 50 dtk | IG **2.365** + FB **2.517** = 4.882 per 25 Des 02.10 (±9 jam) · grid 7.669 per 28 Des 12.35 · TikTok **7.764** per 28 Des 12.33 |
+| **EP 14 · FASE 3 (storytelling)** | **26 Des** (±19.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 44 dtk | IG **131.815** per 28 Des 12.34 (±41,5 jam, pembagian Facebook belum dicek) · TikTok **53,9 rb** per 28 Des 12.36 |
 
 - Follower 405 per 22 Nov → **447 per 8 Des** (+42); konversi follower ±0,28% → yang mau dinaikkan. Dasbor IG 8 Des: **15,5 rb tayangan dalam 30 hari**.
 - **Insight IG EP 07–09 (8 Des 11.40, dari layar *Insight reel*; screenshot di `content/Hasil/<folder EP>/Insight IG EP NN - 8 Des 2026.png`):**
@@ -98,6 +100,33 @@
   2. Suka 4,8%, simpan 2,1%, komentar 1,0% ikut naik waktu penontonnya melebar; tetap tertinggi dari EP 07–10.
   3. **Skip 45,1%, sekarang "lebih tinggi" dari reel biasa** (= jelek) dan tertinggi dari EP 07–10 → detik-detik awal tetap PR utama EP 11. Retensi praktis sama dengan ±19 jam (5 dtk ±50%, 14 dtk ±29%, 48 dtk ±20%).
 - **Profil 16 Des 0.11:** follower **463** (447 per 8 Des, +16), dasbor **19,2 rb** tayangan/30 hari. Tayangan di grid: EP 07 3.347 · EP 08 2.437 · EP 09 1.710 · EP 10 2.851.
+- **EP 10 setelah 9 hari (23 Des 11.56; screenshot di `content/Analisis konten/`):** IG **3.974** tayangan, 3.007 pemirsa, waktu nonton 20 dtk (±39%), skip 43,3%, suka 158 (5,1%), simpan 66 (2,1%), komentar 26 (0,8%), bagikan 12 (0,4%), posting ulang 10 (0,3%), **follow 20** (0,67% pemirsa). Kunjungan profil 58, ketukan tautan bio 8, bukan pengikut 95%. TikTok: 787 tayangan, 49 suka, 14 komentar, 16 simpan, 6 pengikut baru, rata-rata 19,6 dtk (38%), penonton balik 38%.
+  1. **Naiknya bukan cuma di awal:** ±2.500 di hari pertama, lalu nambah ±1.450 selama 8 hari berikutnya. Reel biasa rata setelah hari pertama (±1.450).
+  2. **Suka menumpuk di 2 dtk pertama** (muka Dexter + "gue bukan Jason") **dan di penutup** (Dexter ketawa) — sama di IG dan TikTok. Dexter sebagai tokoh tetap dugaan terkuat.
+  3. Pertanyaan caption gampang dijawab siapa saja (*"lu namain apa?"*); EP 11–12 minta penonton menilai suara (perlu headphone). **Isi komentar belum dibaca** (di folder cuma jumlahnya). Balasan Raihan kemungkinan ikut kehitung di jumlah komentar.
+- **Pola jeda (dugaan Raihan, dicek 23 Des, 12 post):** dua post dengan jeda 7 hari (EP 07: 3.423, EP 10: 3.961) memang tertinggi, rata-rata ±2,2× post lain (±1.670). **Belum terbukti jedanya yang bikin naik:** dua-duanya juga awal babak baru dan dikerjakan lebih lama; di TikTok EP 10 (787) ≈ EP 08 (749, jeda 2 hari); jeda 1, 2, dan 3 hari tidak beda jelas. Data Buffer (2 juta post) malah menunjukkan 3–5 post/minggu ±12% lebih tinggi jangkauan per post dibanding 1–2 (`buffer.com/resources/how-often-to-post-on-instagram`). **Tes berikutnya:** EP 13 storytelling tayang ≥ 7 hari setelah EP 12 (mulai 25 Des), lalu EP 14–15 dengan jeda lebih pendek. **Kejadiannya:** EP 13 tayang 24 Des ±17.00 = jeda ±6 hari (kurang sehari dari rencana).
+- **EP 13 storytelling, ±9 jam (25 Des 02.10; angka masih bergerak):** 4.882 tayangan = **IG 2.365 + FB 2.517**, 1.870 pemirsa. Rincian & kurva: `content/episodes/ep-13-15-storytelling.md`.
+  1. **Bandingin angka IG-nya, bukan 4.882:** Facebook biasanya kecil (EP 08–09 ±250, EP 10 2), kali ini lebih dari separuh. Penyebabnya belum diketahui. IG saja sudah ±1,7× garis reel biasa di jam yang sama dan melewati total EP 11 (1.996) & EP 12 (2.013); EP 10 di ±14 jam baru ±430, EP 07 di ±10 jam 2.580.
+  2. **Pembuka terkuat di antara EP yang Insight-nya dicatat:** skip **34,9%** (EP 07–10: 38,7–45,1%).
+  3. **Yang lewat dtk 14 hampir semua bertahan:** ±34% di dtk 14, ±30% di dtk 46 (EP 10: 28% → 19%). Momen colok–nyala dilihat ±30% penonton, payoff EP 10 ±22–24%.
+  4. **Yang lemah:** follow **2** (EP 07: 23 di ±10 jam), komentar **0**, simpan 0,8%, bagikan 0,2%. Suka 5,3% lebih tinggi dari reel biasa. Orang betah nonton, belum merasa perlu ikut serinya.
+  5. Belum bisa bilang karena apa: jeda, hook, jam posting, dan malam Natal berubah barengan. Catat ulang setelah ≥ 24 jam (25 Des ±17.00).
+- **EP 14 storytelling, ±5 jam (27 Des 00.02; angka masih naik):** **10.758 tayangan**, 8.313 pemirsa, ±8× garis reel biasa di jam yang sama. Tertinggi di seri ini. Rincian & kurva: `content/episodes/ep-13-15-storytelling.md` (*Performa EP 14*).
+  1. **Skip 20,0%** (EP 13 34,9%, EP 07–10 38,7–45,1%) dan **waktu nonton 22 dtk = 50%**: dua-duanya lolos patokan 11.7.
+  2. **Follow 23** dalam ±5 jam, setara EP 07 (23 di ±10 jam). Per pemirsa 0,28%, masih di bawah patokan 0,45%.
+  3. **Yang lemah:** bagikan 3 (0,04%) padahal diajak di VO penutup; suka 3,4% & simpan 0,7% di bawah reel biasa.
+  4. **Kurva:** 71% di dtk 5 (EP 13 52%), turun ke 52% di dtk 9 pas perkenalan Dexter, lalu landai: 42% lihat kabelnya lepas (dtk 27).
+  5. Penyebabnya belum bisa dipastikan: pembuka, jam posting, dan libur berubah barengan. Dicatat ulang 28 Des, poin berikut.
+- **EP 14, ±41,5 jam (28 Des 12.34; memperbarui poin di atas):** IG **131.815 tayangan**, 101.332 pemirsa, waktu nonton **29 dtk (66%)**, skip **17,0%**, follow **353** (0,35% pemirsa), suka 4,3 rb (4,2%), simpan 540 (0,5%), komentar 93, bagikan 128 (0,13%), posting ulang 151. TikTok (tayang 26 Des 18.59) **53,9 rb tayangan**, waktu nonton 22,6 dtk (51%), ditonton penuh 16%, **317 pengikut baru**, suka 2.270, simpan 442, komentar 100, bagikan 88.
+  1. **Naik di dua platform sekaligus**, jadi kecil kemungkinan cuma kebetulan algoritma satu platform.
+  2. **Dugaan terkuat: pembukanya.** EP 13 formatnya sama dan juga tayang pas liburan, tapi ±7,7 rb di tiap platform. EP 14 dibuka pertanyaan yang baru kejawab di dtk 27; masih nonton di dtk 5: 80% (EP 13 52%). Baru satu video, belum pasti.
+  3. **Masih di bawah patokan 11.7:** bagikan 0,13% (≥ 0,4%) dan follow 0,35% (≥ 0,45%). Patokannya dibuat dari video 2–3 ribu pemirsa, jadi belum tentu pas buat jangkauan sebesar ini.
+  4. **Gelombang IG sudah lewat puncak:** ±6 rb tayangan/jam (27 Des 10.00–22.00) → ±0,5 rb/jam (28 Des 01.00–10.00), diukur dari grafik.
+- **Profil 28 Des 12.35:** follower IG **868** (510 per 26 Des 22.25), TikTok **443**. Grid IG: EP 09 2.485 · EP 10 5.846 · EP 11 2.961 · EP 12 3.235 · EP 13 7.669 · EP 14 131 rb → EP 09–13 ikut naik ±5,8 rb sejak 26 Des 22.25. Grid TikTok: EP 09 1.024 · EP 10 3.709 · EP 11 4.568 · EP 12 1.387 · EP 13 7.764 · EP 14 53,8 rb.
+- **GitHub (statistik repo):** 27 pengunjung unik di 26 Des, tertinggi dalam 14 hari; rujukan terbanyak dari Instagram.
+- **Profil 26 Des 22.25:** follower **510** (463 per 16 Des), dasbor **22,9 rb** tayangan/30 hari. Grid: EP 09 1.826 · EP 10 4.365 · EP 11 2.092 · EP 12 2.124 · EP 13 6.025 · EP 14 6.433.
+- **Facebook (profil pribadi Raihan, tab Reels, 25 Des 02.20):** EP 08 260 · EP 09 255 · EP 10 22 · EP 11 226 · EP 12 200 · POV 235 · **EP 13 2.532** (±10× biasanya). Isinya baru mulai dari EP 08; Vlog #1–5, EP 06, Aesthetic, dan EP 07 belum ada. **Trial Reel cuma "tersembunyi" di IG:** crosspost POV-nya sudah muncul di tab Reels Facebook.
+- **Profil 23 Des 12.00:** follower **482** (463 per 16 Des), dasbor **21,2 rb** tayangan/30 hari. Grid: EP 07 3.423 · EP 08 2.484 · EP 09 1.752 · EP 10 3.961 · EP 11 1.996 · EP 12 2.013.
 - **Temuan penting:** post aesthetic yang hampir tanpa edit **mengalahkan** EP 06 yang makan berjam-jam. Baru satu data, tapi cukup untuk menjadikan jalur pengisi jalur utama penjaga konsistensi.
 - Penonton India hampir pasti tidak follow akun berbahasa gue/lu → yang dipantau di Insights adalah **jumlah follow per post**, bukan views.
 - **EP 07 tayang 4 Des** (IG + TikTok). Rincian Insights + kurva retensi: `content/episodes/ep-07.md` bagian *Performa*. Separuh penonton pergi di 5 detik pertama; yang lewat itu hampir semua nonton sampai habis.
@@ -178,11 +207,11 @@ Aturan yang tetap: tidak menambah SFX baru tiap EP (satu masuk, satu keluar) —
 - **Tes 3 Des (project EP 6 di CapCut free):** aset Pro di timeline membuat **ekspor diblokir** (bukan sekadar watermark). Yang Pro: **Enhance voice, Auto captions + template caption `逐词高亮-黄`, font Poppins, animasi Shake Blur, transisi Slide Left**. Yang tidak muncul di daftar → aman: Montserrat, Drift Down, Slide Unfurl, Text Fade In, Showing Right/Down, Fade Out, transisi Left, SFX & musik library EP 6, Adjust/HSL/keyframe.
 - Penggantinya: **style pack bebas Pro** `.claude/skills/vo-dokumenter-capcut/assets/style-free.json` (dibuat `scripts/make_style_free.py`): Poppins → Montserrat Bold, Shake Blur → Showing Down, Slide Left & template caption dibuang, peran baru `caption_free` (caption = teks biasa dari naskah, kata kunci kuning). **VO dibersihkan pakai ffmpeg** (resep EP 06 di bagian 7). Builder dipanggil dengan `--style …/style-free.json` — default-nya masih `style-ep6.json` (berisi aset Pro).
 - SFX & musik library EP 6 gratis → EP 07 tidak harus menunggu kit audio.
-- **Jangan update CapCut dari v9.8** — project dari versi lebih baru bisa terenkripsi dan builder tidak bisa menulisnya. **Temuan 4 Des:** CapCut ternyata sudah ter-update sendiri ke **9.9.0.4252** (3 Des 21:26, `ProductInfo.xml`). Draft 9.9 masih JSON polos (`version` 360000 / `new_version` 195.0.0), builder bisa menulis, CapCut bisa membuka & mengekspor. Matikan auto-update supaya tidak lompat ke versi berikutnya.
+- **Tetap di CapCut 9.9.0.4252, jangan update lagi** — project dari versi lebih baru bisa terenkripsi dan builder tidak bisa menulisnya. (Dulu 9.8; ter-update sendiri 3 Des 21:26, `ProductInfo.xml`, dicek lagi 27 Des.) Draft 9.9 masih JSON polos (`version` 360000 / `new_version` 195.0.0), builder bisa menulis, CapCut bisa membuka & mengekspor. Matikan auto-update supaya tidak lompat ke versi berikutnya.
 - **Terbukti di EP 07 (4 Des):** `build_draft.py --style style-free.json` + caption `caption_free` → ekspor CapCut free **tanpa jendela Pro**. Alur lengkap: VO ffmpeg → plan → dry run → `--write` → finishing Raihan ±30 mnt → `qc_export.py` → `master_loudness.py` → sampul.
 - **Caption harus dicek ke ucapan, bukan naskah.** Di EP 07, kalimat 3 & 7 diucapkan beda dari naskah. Claude Code sekarang punya transkripsi lokal **faster-whisper** (model `small`, venv `C:\Users\User\.venvs\whisper`, offline) untuk mencocokkan teks + memberi waktu per kata. Bisikan −8 dB tidak tertangkap whisper → bagian seperti itu tetap dicek telinga/energi.
 - Cadangan kalau CapCut free mentok: **Kdenlive** (gratis, open-source, file project berupa teks → bisa ditulis Claude Code; builder harus ditulis ulang, ±1–2 sesi).
-- Cadangan kedua: **`.claude/skills/claude-editing-kit/`** — kit pihak ketiga yang merender video langsung (ffmpeg + whisper + HyperFrames), tanpa aplikasi edit. Dinilai 3 Des: menghilangkan masalah Pro dan memberi timing caption per kata, **tapi** dibuat untuk video bicara ke kamera (mirror semua footage, caption di bawah dagu, potong semua jeda ≥ 0,1 dtk), setup-nya macOS, revisi kecil harus lewat render ulang, lisensi SFX/musik bawaannya tidak jelas, efek HyperFrames kelihatannya butuh login/kuota. **Keputusan:** EP 07 tetap CapCut free; kalau finishing EP 07 > 45 mnt, EP 08 dicoba lewat render (ambil intinya: ffmpeg + whisper + caption, dengan aturan format kita).
+- Cadangan kedua (tidak jadi dipakai, foldernya sudah tidak ada per 27 Des): **`claude-editing-kit`** — kit pihak ketiga yang merender video langsung (ffmpeg + whisper + HyperFrames), tanpa aplikasi edit. Dinilai 3 Des: menghilangkan masalah Pro dan memberi timing caption per kata, **tapi** dibuat untuk video bicara ke kamera (mirror semua footage, caption di bawah dagu, potong semua jeda ≥ 0,1 dtk), setup-nya macOS, revisi kecil harus lewat render ulang, lisensi SFX/musik bawaannya tidak jelas, efek HyperFrames kelihatannya butuh login/kuota. **Keputusan:** EP 07 tetap CapCut free; kalau finishing EP 07 > 45 mnt, EP 08 dicoba lewat render (ambil intinya: ffmpeg + whisper + caption, dengan aturan format kita).
 
 **Skill Claude Code:** `.claude/skills/vo-dokumenter-capcut/` (commit 371a4bf) mereproduksi gaya EP 6 (struktur, ritme, teks, grading, mix, SFX) lewat style pack dari draft EP 6, plus skrip `build_draft.py`, `master_loudness.py`, `qc_export.py`. `SKILL.md` sudah disesuaikan 3 Des (label `EP NN · FASE N`, caption dari Claude Code, VO ffmpeg, durasi 30–45 dtk). `build_draft.py` **tidak perlu diubah** untuk CapCut free — cukup `--style style-free.json` + caption sebagai `texts` peran `caption_free` (terbukti di dry run EP 07, 4 Des). `SKILL.md` belum menyebut keduanya → diperbarui setelah EP 07 terbukti bisa diekspor.
 
@@ -297,7 +326,7 @@ Hasil ukur ffmpeg terhadap EP 01–05 vs akun referensi:
 - **Nol kotak hitam / letterbox** — satu-satunya aturan tanpa pengecualian (EP 01–03 membuang 65% layar → views setengahnya).
 - Ekspor **1080×1920, 30 fps**. Cek resolusi (EP 02 pernah keluar 478×850).
 - Durasi EP progress **30–45 dtk** (EP 06 ±60 dtk).
-- Audio **−14 LUFS, true peak −1 dBTP, loudness range ≤ 7 LU**.
+- Audio **±−12 LUFS, true peak −1 dBTP** (yang tayang sejak EP 07: −11,9 s.d. −12,2; target audit 22 Nov dulu −14). Perintahnya `master_loudness.py --I -12 --TP -1.0`, bawaan skrip masih −14. Loudness range ≤ 7 LU, kecuali ada bagian yang sengaja sepi.
 - Ritme potong "secepat narasi melepas informasi" — ±≤ 2 dtk/shot untuk episode footage.
 - Sampul **full-bleed**, objek/hasil jadi fokus, teks 2 baris tebal kontras tinggi (format EP 04/05 terbukti).
 - **Tanpa watermark** `@raihan.alfarij` (keputusan setelah EP 06, dikonfirmasi 3 Des); teks hook di sepertiga atas, hindari 20% bawah.
@@ -306,7 +335,7 @@ Hasil ukur ffmpeg terhadap EP 01–05 vs akun referensi:
 
 **Spek rekam VO:** ruang kecil berkain, AC mati, HP 15–20 cm dari mulut sedikit menyamping, rekam per kalimat jeda 2 dtk, naskah ditulis dengan bahasa lisan gue/lu.
 
-**Alat:** HP 1 dipegang (close-up, portrait 1080p30), HP 2 tripod (jaring pengaman / time-lapse / klip aesthetic), laptop rekam layar (OBS / Win+Alt+R, zoom 125–150%), edit **CapCut free** (Windows, **tetap v9.8.0**, jangan update).
+**Alat:** HP 1 dipegang (close-up, portrait 1080p30), HP 2 tripod (jaring pengaman / time-lapse / klip aesthetic), laptop rekam layar (OBS / Win+Alt+R, zoom 125–150%), edit **CapCut free** (Windows, **tetap 9.9.0**, jangan update).
 
 **Privasi sebelum posting:** jangan tampilkan password WiFi, API key, token, isi `.config.yaml`, email pribadi, **alamat IP publik** (IPv6 rumah sempat kerekam di error `docker compose` — EP 08 wajib blur). Alamat lokal (`10.42.0.1`, `192.168.x.x`, `172.x`) aman.
 
@@ -358,12 +387,12 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 - `content/plan.md` — rencana konten ringkas versi 3 Des (rujukan utamanya dokumen ini).
 - `content/kit-audio/` — kit audio tetap (dicari Raihan, belum ada).
 - `.claude/skills/vo-dokumenter-capcut/` — skill edit lewat draft CapCut (gaya EP 6). Style pack bebas Pro: `assets/style-free.json` (dari `scripts/make_style_free.py`).
-- `content/episodes/` — brief per EP (daftar shot, hasil rekam, naskah, serah terima edit): `ep-07.md`, `ep-08.md`, `ep-09.md`, `ep-10.md`, `ep-10-inventaris.md`, `ep-10-naskah.md`, `ep-11.md` (kerangka 16 Des).
-- `.claude/skills/claude-editing-kit/` — kit edit render pihak ketiga, cadangan (lihat 3.8). Setup aslinya untuk macOS — jangan dijalankan apa adanya.
+- `content/episodes/` — brief per EP (daftar shot, hasil rekam, naskah, serah terima edit): `ep-07.md` s.d. `ep-13.md` (EP 10–12 punya `-inventaris`, EP 10 & 12 punya `-naskah`, EP 12 punya `-analisis-suara`). EP 13–15 storytelling: `ep-13-15-storytelling.md` (rencana, hasil, performa) + VO final di `ep-13/14/15-story-naskah.md`.
+- `content/Analisis konten/` — screenshot Insight EP 10 (IG & TikTok, 23 Des). **Belum di-ignore git**: jangan ikut di-commit, repo ini publik.
 - `docs/decisions/0005`, `0006`, `0008`, `0009` — riwayat keputusan format konten (**0009 = 1 progress 1 EP, yang berlaku**).
 - `content/arsip/` — **jangan dipakai sebagai acuan**: rencana v2 (VO per fase, blok A/B/C), capture brief fase 2 (EP 07–12), brief EP 06, template carousel/episode/capture brief, naskah Vlog #1–#4.
-- Media (di-ignore git, tidak ikut ke GitHub): `content/Footage/` (±25 GB: `EP #6`, `EP #7`, `EP #8` (±1,3 GB), `EP #9`, `EP #10` (sampel suara, log relay, rekaman muka OLED before/after + take mikir/senyum), `Referensi`, `Vlog #4` 16 GB rekaman mentah, `Vlog #5`), `content/Hasil/` (video final EP 01–06, sampul, screenshot insight), `content/_analisis-claude/` (contact sheet & pratinjau analisis Claude, boleh dihapus).
-- ⚠️ **Jangan pindahkan `content/Footage/EP #6`** — draft CapCut EP 6 menyimpan path absolut ke situ.
+- Media (di-ignore git, tidak ikut ke GitHub): `content/Footage/` (±36 GB: `EP #6` s.d. `EP #15`, `Referensi`, `Vlog #4` 16 GB rekaman mentah, `Vlog #5`; `EP #10` juga berisi sampel suara & log relay), `content/Hasil/` (±1,9 GB: video final EP 01–15, sampul, caption, screenshot Insight), `content/_analisis-claude/` (±480 MB, contact sheet & pratinjau analisis Claude, boleh dihapus). **Footage & Hasil tidak punya cadangan di GitHub.**
+- ⚠️ **Jangan pindahkan atau ganti nama folder `content/Footage/EP #6` s.d. `EP #15`** — draft CapCut menyimpan path absolut ke situ, dan satu draft bisa mengambil dari banyak folder (EP 15 dari 7 folder; EP 09 juga dari `content/Hasil/EP 08 + Claude Edit`). `Vlog #4` cuma dipakai project lama `1120` (dicek 27 Des).
 - `.gitignore` sudah menangkap media (`*.mp4`, `*.wav`, `*.zip`, `content/Footage/`, `content/Hasil/`, dll.) dan rahasia (`**/.config.yaml`, `.env`).
 
 ## 10. Yang masih terbuka
@@ -375,11 +404,20 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.
 6. ~~Latar panel `alert_panel` tidak tampil~~ — diperbaiki 4 Des di `make_style_free.py` (bit 16 `check_flag` + setelan Raihan: hitam, alpha 0,725). EP 08 tidak perlu pasang manual.
 7. Matikan auto-update CapCut (sudah lompat ke 9.9.0): ternyata `joinBeta=true` (ikut program beta). Di CapCut → Settings: matikan **"Beta test version"** dan **"Automatic updates"**. Tetap di 9.9.0.4252 (terbukti jalan), jangan turun ke 9.8.
-8. **EP 13–15 (bagian 11):** angka jam nyolder asli untuk teks EP 14 · rekam glitch WiFi sebelum dibetulkan · lagu bebas royalti untuk take EP 15 · catat Insight EP 11–12 · EP 13: Trial Reel tayang 22 Des → catat Insight 23 Des (24 jam) & putuskan 25 Des (72 jam), patokan di 11.7.
+8. **EP 13–15 (bagian 11):** ~~angka jam nyolder asli~~ (5 jam, EP 13) · ~~rekam glitch WiFi sebelum dibetulkan~~ (tidak terekam, EP 15 pakai cerita sekrup) · ~~EP 14~~ (tayang 26 Des ±19.00) → ~~Insight 24 jam~~ (dicatat 28 Des, ±41,5 jam) → cek 72 jam 29 Des ±19.00 · posting EP 15 Rab 30 Des 19.00 · catat Insight EP 11–12 · EP 13: Trial Reel tayang 22 Des → Insight 23 Des belum lolos patokan (11.7) → cek terakhir 25 Des (72 jam). · ~~**23 Des malam:** rekam footage + VO EP 13–15 versi storytelling (11.0)~~ · **EP 13 storytelling tayang 24 Des ±17.00**; Insight ±9 jam dicatat (bagian 2) → catat ulang 25 Des ±17.00 · ~~Trial Reel POV: cek 72 jam~~ (±1,8 rb, tidak jauh beda dari 23 Des → belum dibagikan) · jadwal EP 14–15 & 3 POV: 11.0.
 
 ---
 
-## 11. Fase 3 — EP 13–15 format POV (keputusan 21 Des)
+## 11. Fase 3 — EP 13–15 (storytelling utama, POV kedua)
+
+### 11.0 Perubahan 23 Des (mengalahkan 11.1–11.6 kalau bertentangan)
+- **Dua format (keputusan Raihan):** storytelling (VO dokumenter gaya EP 10–12) = **utama**, POV = **kedua**. EP 13, 14, 15 dibuat versi storytelling; footage + VO direkam 23 Des malam. Naskah & daftar shot: `content/episodes/ep-13-15-storytelling.md` (EP 13 & 14 sudah tayang, EP 15 siap posting).
+- ~~**EP 14 diposting sebagai Trial dulu**, ditinjau setelah 24 jam.~~ → **25 Des: EP 14 & 15 diposting biasa**, seperti EP 13 (keputusan Raihan).
+- **Jadwal liburan (rencana 25 Des, jeda 3 hari per konten):** ~~Min 27 Des EP 14~~ (tayang duluan, 26 Des ±19.00) · Rab 30 Des EP 15 · Sab 2 Jan POV 1 kabel jumper · Sel 5 Jan POV 2 nyolok setelah nyolder · Jum 8 Jan POV 3 masuk boks.
+  - **POV 1 tidak dihapus & tidak diupload ulang:** dibiarkan jadi Trial, lalu *Share to everyone* pada tanggalnya (bisa kapan saja, dan Trial yang isinya pernah dibagikan bisa dibatasi jangkauannya; `help.instagram.com/1013292530224018`, dibaca 25 Des).
+  - **Usulan Claude:** POV 2 dibuat dulu dengan kejadian di detik pertama; kalau hasilnya sama dengan POV 1, POV 3 tidak usah. Klip musik mandek untuk POV 3 tidak ketemu di `content/Footage/EP #15/` → ganti kejadian asli lain (sekrup tutup belum kepasang).
+- **Setelah EP 15 tayang: 3 POV** sebagai stok: kabel jumper (sudah jadi, `ep-13.md`), nyolok setelah nyolder, masuk boks lalu WiFi mandek. Dua yang belum jadi diambil di sesi rekam yang sama. POV tanpa nomor EP → hapus `EP 13 · Phase 3` dari caption POV pertama waktu dibagikan ke semua.
+- Alasan: EP 07–10 ditonton rata-rata 17–20 dtk, POV EP 13 7 dtk; simpan & komentar storytelling juga lebih tinggi. POV unggul di beban edit, dan bagikannya setara EP 10 (0,4%).
 
 ### 11.1 Keputusan
 - **Seri build Dexter selesai di EP 15** (Dexter punya rumah baru). Fase 3 = **breadboard → PCB bolong → boks Tunebox**. Desain 3D & PCB cetak (rencana 17 Des) tidak masuk seri ini.
@@ -472,6 +510,8 @@ Ukuran utama tetap **follow dari reel** + **bagikan per jangkauan**. Hasilnya me
 - **Dua-duanya lolos** → *Share to everyone*, format POV lanjut.
 - **Satu lolos** → jangan dibagikan dulu, perbaiki bagian yang gagal di EP 14 (skip tinggi = pembuka, waktu nonton rendah = panjang/tengah).
 - **Dua-duanya gagal di EP 13 dan EP 14** → balik ke format lama. Satu video belum cukup buat menilai format.
+
+**Hasil Trial EP 13 (23 Des, ±33 jam):** waktu nonton 7 dtk (32%) dan skip 42,6% → **dua-duanya belum lolos**. Bagikan 0,4% lolos, follow 0,14% (2 orang) tidak. Belum dibagikan ke semua; format dinilai setelah EP 14. Pelajaran: sepertiga penonton pergi di 2 dtk pertama (belum ada kejadian), dan penutup di dtk 12 cuma dilihat ±19%. Rincian: `content/episodes/ep-13.md`.
 
 Sumber: `help.instagram.com/1013292530224018`, `creators.instagram.com/blog/instagram-trial-reels`, `buffer.com/resources/instagram-trial-reels/` (dibaca 22 Des).
 

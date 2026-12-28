@@ -1,7 +1,7 @@
 # 0009 — Konten: 1 progress 1 EP (EP berlanjut, penanda fase)
 
 - **Tanggal:** 2026-12-03
-- **Status:** Diterima
+- **Status:** Diterima. Dilengkapi [0014](0014-konten-storytelling-pov.md) (23 Des 2026)
 - **Menggantikan:** [0008](0008-konten-milestone.md) (konten hanya di 7 milestone, penanda `ASISTEN PINTAR · N/7`, ritme minimal 1 post/minggu). Gaya VO dokumenter tanpa muka dari [0006](0006-format-vo-dokumenter.md) tetap dipakai.
 
 ## Konteks

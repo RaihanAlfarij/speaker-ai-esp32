@@ -18,6 +18,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 - **Dexter's face** on a 1.3" OLED: an idle clock, plus listening, thinking, talking and smiling eyes. Boot, Wi-Fi setup and update screens use the same face.
 - Volume control with two buttons or by voice, with an on-screen volume popup.
 - **Battery power**: two 18650 cells behind a 5 V UPS module. Unplug the USB cable and Dexter keeps running, even while music plays. Battery life hasn't been measured yet.
+- **Power button and battery gauge**: hold the button to switch Dexter on or off, tap it to see the battery percentage and voltage. A small battery icon sits on the clock, music and lyric screens. The firmware also warns at 20% and 10% and shuts down at 3.3 V.
 - Voice control of a demo lamp over MCP (the Model Context Protocol, which lets the AI call device functions).
 - With the self-hosted server: real-time Gemini Live voice, Google Search for live information (e.g. today's gold price), a custom persona and voice, and memory of past conversations.
 - With the self-hosted server: **Spotify music from the speaker itself** (Premium required). Soloist, Spotify's official headless Connect client, runs on the server, and the relay streams its audio to the speaker. Pick Dexter in the Spotify app: the song plays right away while Dexter is awake, or once you wake it with the wake word or BOOT. Music paused for a question resumes by itself afterwards. The OLED shows the title, artist and progress, or the line being sung (synced lyrics from [LRCLIB](https://lrclib.net)). Hold BOOT to switch views. See [how playback works](server/relay/README.md#music-spotify) and [lyrics](server/relay/README.md#lyrics).
@@ -26,7 +27,6 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 **Planned**
 
 - WS2812 LED ring as a status light.
-- Battery level on the OLED, and a working power button. For now Dexter stays on as long as a battery is fitted.
 - A printed circuit board and a 3D-printed enclosure (later).
 - MQTT and Home Assistant integrations.
 - Bluetooth output to other speakers. This is postponed because the ESP32-S3 has no Bluetooth Classic.
@@ -38,9 +38,9 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 | 0 | Parts, repository, product spec | ✅ Done (17 Nov 2026) |
 | 1 | Breadboard + stock xiaozhi firmware | ✅ Done (19 Nov 2026) |
 | 2 | Self-built firmware + self-hosted AI server | 🟡 Firmware ✅ (1 Dec). Gemini Live relay running since 6 Dec, now tuning |
-| 3 | Firmware mods: OLED face, buttons, LED ring | 🟡 OLED face ✅, volume buttons ✅, music & lyric screens ✅, LED ring pending |
+| 3 | Firmware mods: OLED face, buttons, LED ring | 🟡 OLED face ✅, volume and power buttons ✅, music & lyric screens ✅, LED ring pending |
 | 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), lyrics ✅ (22 Dec), IoT pending |
-| 5 | Battery power + enclosure | 🟡 5 V UPS module + 2 × 18650, perfboard inside a reused Bluetooth speaker case (21 Dec). Battery gauge and power button pending |
+| 5 | Battery power + enclosure | 🟡 5 V UPS module + 2 × 18650, perfboard inside a reused Bluetooth speaker case (21 Dec), power button and battery gauge (28 Dec). Battery life not measured yet |
 | 6 | v1.0 release | ⚪ Not started |
 
 Day-to-day progress is logged in [`docs/devlog.md`](docs/devlog.md) (in Indonesian).
@@ -67,9 +67,10 @@ Day-to-day progress is logged in [`docs/devlog.md`](docs/devlog.md) (in Indonesi
 | MAX98357A × 2 | I2S class-D amplifier, 3.2 W into 4 Ω at 5 V. One per driver |
 | Speaker | 2 × 4 Ω, 10 W drivers in their original enclosure (a reused Bluetooth speaker) |
 | SH1106 OLED | 1.3", 128×64, I2C |
-| 3 push buttons | Volume +, volume −, Play/Pause (parallel to BOOT). Dexter reuses the speaker case's buttons. 10 kΩ pull-ups |
+| 4 push buttons | Volume +, volume −, Play/Pause (parallel to BOOT), power. Dexter reuses the speaker case's buttons. 10 kΩ pull-ups |
 | LED + 470 Ω | IoT demo lamp |
 | 5 V UPS module | LX-2BUPS: charger, battery protection and 5 V boost in one, 2 × 18650 in parallel. See the note below |
+| Power switch (optional) | P-channel MOSFET, BC547, 2 × 1N4148 and a few resistors and capacitors. See the note below |
 
 Full bill of materials: [`docs/hardware/bom.md`](docs/hardware/bom.md).
 
@@ -82,10 +83,15 @@ Full bill of materials: [`docs/hardware/bom.md`](docs/hardware/bom.md).
 | SH1106 OLED | SDA / SCL | 41 / 42 | 3V3 |
 | Volume − button | to GND | 47 | 10 kΩ pull-up to 3V3 |
 | Volume + button | to GND | 40 | 10 kΩ pull-up to 3V3 |
+| Power button | to GND through a 1N4148 | 39 | 10 kΩ pull-up to 3V3 |
+| Power switch hold | BC547 base via 10 kΩ | 8 | — |
+| Battery / charger sensing | voltage dividers | 9 / 10 | — |
 | Demo lamp | via 470 Ω to LED | 18 | — |
 | BOOT button + Play/Pause in parallel | onboard / to GND | 0 | — |
 
 > **5 V note:** on the clone devkit used here, the 5V pin is not powered from USB. A separate 5 V supply (here the UPS module's output) feeds the devkit's 5V pin and both amplifiers. Never connect that supply to your computer's USB 5 V.
+
+> **Power switch and battery sensing:** the diagram above doesn't show them yet. The circuit is in [`docs/hardware/power.md`](docs/hardware/power.md) (in Indonesian). Both are optional: without them the same firmware runs, and the battery features stay off.
 
 > **Speaker load:** one 4 Ω or 8 Ω speaker per MAX98357A. Two 4 Ω drivers in parallel make 2 Ω, below what the amplifier is specified for, and can cut out or brown out the board at high volume.
 
@@ -110,7 +116,7 @@ More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md
 
 Prefer the command line? `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.1.0-esp32s3-n16r8.bin`
 
-The prebuilt v0.1.0 firmware has an Indonesian UI and the "Hi, Jason" wake word. "Hi Dexter", the music and lyric screens and push-button support are already in the source (branch `speaker-ai`) and will be in the next release. For English or another wake word, build from source.
+The prebuilt v0.1.0 firmware has an Indonesian UI and the "Hi, Jason" wake word. "Hi Dexter", the music and lyric screens, push-button support, the power button and the battery gauge are already in the source (branch `speaker-ai`) and will be in the next release. For English or another wake word, build from source.
 
 **Option B: build from source.** Use this if you want to change the code or the options. You need **ESP-IDF v6.1.1** (v6.0.1 or newer; 5.x is not supported).
 
@@ -140,6 +146,8 @@ On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `
 | End the conversation | Click **BOOT**, or just say goodbye (self-hosted relay) |
 | Volume | V+ = +10, V− = −10 (touch pads on v0.1.0), hold to repeat. Or ask: "set the volume to 50" |
 | Music view | Hold **BOOT** about 1.5 s while music plays: music screen → smiling face → lyrics (self-hosted relay, not in v0.1.0) |
+| Power on / off | Hold the power button about 1 s / 2 s (not in v0.1.0) |
+| Battery level | Tap the power button, or hold **BOOT** about 1.5 s while Dexter is idle (not in v0.1.0) |
 | Wi-Fi setup | Press **BOOT** once while the speaker is connecting at startup |
 
 ## Repository layout

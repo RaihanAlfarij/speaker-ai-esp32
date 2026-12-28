@@ -16,11 +16,12 @@ Almost all changes are in `main/boards/bread-compact-wifi/`. The only change out
 
 | File | Change |
 |---|---|
-| `dexter_display.h/.cc` (new) | `DexterDisplay`, a subclass of `OledDisplay`. It draws Dexter's full-screen face: an idle clock with scrolling digits (dimmed, shifted 2 px a minute against burn-in), eyes for listening, thinking and talking, and a smile. The boot, Wi-Fi setup, activation and update screens use Dexter's eyes plus one line of text. Volume changes show a popup on the right edge |
+| `dexter_display.h/.cc` (new) | `DexterDisplay`, a subclass of `OledDisplay`. It draws Dexter's full-screen face: an idle clock with scrolling digits (dimmed, shifted 2 px a minute against burn-in), eyes for listening, thinking and talking, and a smile. The boot, Wi-Fi setup, activation and update screens use Dexter's eyes plus one line of text. Volume changes show a popup on the right edge. A small battery icon sits on the idle, music and lyric screens, and a popup with the percentage and voltage slides down on request |
 | `dexter_musik.h/.cc` (new) | `LayarMusik`, the music screen: scrolling title, artist, a progress line, and the position and duration. It appears when the self-hosted relay sends song info (a subtitle starting with `#MUSIK`). `LayarLirik`, the lyric screen: the line being sung (up to two rows) above a divider and the next line, sliding up on each new line, from `#LIRIK` subtitles |
-| `font_jam_dexter.c`, `font_ikon_dexter.c` (new) | Clock font (Inter, 20×24), icons, and the small digits and player icons of the music screen |
-| `compact_wifi_board.cc` | Uses `DexterDisplay`. The volume buttons step ±10 per press and auto-repeat when held. Holding BOOT while music plays cycles the music view (music screen → smile → lyrics) |
-| `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `VOLUME_BUTTON_ACTIVE_HIGH false` (push buttons to GND since 22 Dec; set `true` for TTP223 touch pads, as release v0.1.0 uses) |
+| `dexter_daya.h/.cc`, `dexter_baterai.h/.cc` (new) | Power button and battery. Drives GPIO 8 HIGH before `app_main` to keep the power switch on, and LOW after a 2 s press. Reads the battery and charger voltage once a second, warns at 20% and 10%, and shuts down at 3.3 V. Without the battery divider these features stay off |
+| `font_jam_dexter.c`, `font_ikon_dexter.c` (new) | Clock font (Inter, 20×24), icons, and the small digits and player icons of the music and battery screens |
+| `compact_wifi_board.cc` | Uses `DexterDisplay`. The volume buttons step ±10 per press and auto-repeat when held. Holding BOOT while music plays cycles the music view (music screen → smile → lyrics); while idle it shows the battery |
+| `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `VOLUME_BUTTON_ACTIVE_HIGH false` (push buttons to GND since 22 Dec; set `true` for TTP223 touch pads, as release v0.1.0 uses). New: `POWER_BUTTON_GPIO` 39, `POWER_HOLD_GPIO` 8, `BATTERY_GPIO` 9, `USB_GPIO` 10, and `BATTERY_KOREKSI` to calibrate the voltage reading |
 | `config.json` | `CONFIG_SEND_WAKE_WORD_DATA=n`: plays a "ting" when ready to listen and doesn't upload the wake-word audio. Custom wake word "Hi Dexter": `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, threshold 15, English MultiNet7 model (`CONFIG_SR_MN_EN_MULTINET7_QUANT`) |
 | `scripts/build.py` | New `--wake-word custom` value. It turns on the MultiNet custom wake word and takes the phrase from `config.json`. Upstream `build.py` always forces the custom wake word off |
 
@@ -41,7 +42,7 @@ The image covers the whole flash from `0x0`, so it **erases saved Wi-Fi settings
 |---|---|---|---|
 | v0.1.0 | `4b43b84` (branch `speaker-ai`) | xiaozhi-esp32 v2.6.0 | Indonesian / "Hi, Jason" |
 
-Since v0.1.0 the `speaker-ai` branch has gained the custom wake word "Hi Dexter" (`c3961e8`), the music screen (`ac78a2f`), push buttons instead of touch pads (`31fc3e8`) and the lyric screen (`f7bfba4`). None of these are in a release yet.
+Since v0.1.0 the `speaker-ai` branch has gained the custom wake word "Hi Dexter" (`c3961e8`), the music screen (`ac78a2f`), push buttons instead of touch pads (`31fc3e8`), the lyric screen (`f7bfba4`), and the power button and battery gauge (`2d1903a`). None of these are in a release yet.
 
 v0.1.0 expects TTP223 touch pads (active HIGH) on GPIO 47 and 40. Wire it as in the [v0.1.0 diagram](https://github.com/RaihanAlfarij/speaker-ai-esp32/blob/v0.1.0/hardware/schematics/wiring.svg), not the current one.
 
@@ -134,6 +135,9 @@ To get back to the setup page later, restart the speaker and press **BOOT** once
 | "Hi Dexter" | Wake word ("Hi, Jason" on v0.1.0) |
 | BOOT (GPIO 0) or Play/Pause, click | Start / stop a conversation. While connecting at boot: open Wi-Fi setup |
 | BOOT, hold about 1.5 s while music plays | Cycle the music screen, the smiling face and the lyric screen (lyrics need the self-hosted relay with `RELAY_LIRIK=on`). The choice is kept until power-off |
+| BOOT, hold about 1.5 s while idle | Show the battery percentage and voltage |
+| POWER button (GPIO 39), tap | Show the battery percentage and voltage |
+| POWER button (GPIO 39), hold 2 s | Switch off. If USB still powers the board it goes to deep sleep instead; press Play/Pause to wake it |
 | V+ button (GPIO 40) | Volume +10, hold to repeat |
 | V− button (GPIO 47) | Volume −10, hold to repeat |
 | Voice | "Set the volume to 50", "turn on the lamp" |

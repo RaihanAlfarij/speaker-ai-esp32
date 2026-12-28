@@ -1,6 +1,39 @@
 # Desain Daya
 
-> **Diganti 20 Des 2026.** Rancangan yang dipakai: satu modul UPS 5 V (**LX-2BUPS**) yang sudah berisi charger, proteksi baterai, pengalih daya, dan step-up; Dexter disuplai dari **UPS+/UPS−**, IP2312 cuma jadi colokan USB-C ke input modul. Hasil ukur & aturan pasang: [`teknis.md`](../catatan/teknis.md) bagian 3, *Fase 3*. Rancangan di bawah adalah rencana lama, disimpan untuk PCB cetak nanti.
+> **Diganti 20 Des 2026.** Rancangan yang dipakai: satu modul UPS 5 V (**LX-2BUPS**) yang sudah berisi charger, proteksi baterai, pengalih daya, dan step-up; Dexter disuplai dari **UPS+/UPS−**, IP2312 cuma jadi colokan USB-C ke input modul. Hasil ukur & aturan pasang: [`teknis.md`](../catatan/teknis.md) bagian 3, *Fase 3*. Rancangan lama ada di bagian bawah, disimpan untuk PCB cetak nanti.
+
+## Saklar daya & baca baterai (dipakai sejak 28 Des 2026)
+
+```
+UPS+ ──┬──────────── S │ P-MOSFET │ D ──────► 5V Dexter (devkit + 2× MAX98357A)
+       ├── 100k ──┐      G
+       └── 100nF ─┴──────┴── Rg ── PULL
+
+PULL ─────►|── 1N4148 ──┬── tombol POW ── GND
+GPIO 39 ──►|── 1N4148 ──┘                          (GPIO 39: pull-up 10k ke 3V3)
+
+PULL ── C │ BC547 │ E ── GND
+            B ──┬── 47 µF (+ ke basis) ── GND
+                └── 10k ── GPIO 8
+
+BAT+ ── 100k ──┬── GPIO 9            5V+ (input charger) ── 68k ──┬── GPIO 10
+               ├── 100k ── GND                                    └── 100k ── GND
+               └── 100nF ── GND
+```
+
+- **Cara kerja:** POW ditekan → gate turun → listrik masuk → firmware bikin GPIO 8 HIGH → BC547 menahan gate, tombol boleh dilepas. Mati: GPIO 8 LOW.
+- **Rg:** 1k untuk IRF4905, 10k untuk AO3401A. IRF4905 bukan tipe logic-level: ambang gate −2 sampai −4 V, RDS(on) cuma dijamin di −10 V. Dengan 10k ada unit yang tidak mau nyala (simulasi).
+- **47 µF di basis**, bukan di kolektor. Ini yang menahan saklar waktu ESP32 restart (±3 detik di tes meja).
+- **100 nF gate–source** wajib: meredam lonjakan arus waktu elko di sisi Dexter terisi.
+- **BC547:** urutan kaki standar dari sisi datar C-B-E. Di rakitan ini yang jalan justru posisi kebalikannya, jadi cek dulu (soket hFE, atau tes nahan pakai LED).
+- **GND = UPS−**, bukan minus baterai (proteksi modul ada di jalur minus).
+- Jalur 5 V jangan lewat breadboard. Puncak arus waktu bass keras diperkirakan ±2,5 A.
+- Tes tanpa ESP32: beban LED + 330 Ω, ujung 10k (yang ke GPIO 8) ditempel ke 5V Dexter = tetap nyala, ke GND = mati.
+- **USB devkit nyolok ke laptop:** listrik tidak bisa diputus, jadi Dexter tidur (*deep sleep*). Bangunin lewat Play/Pause.
+
+---
+
+## Rancangan lama (sebelum 20 Des)
 
 ```
 USB-C 5V ──► IP2312 ──► BMS 1S ──► Baterai 1S2P (18650)

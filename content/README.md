@@ -19,6 +19,10 @@ Detailed status and data: [`docs/catatan/konten.md`](../docs/catatan/konten.md).
 | EP 08 | The new brain speaks for the first time | [`ep-08.md`](episodes/ep-08.md) |
 | EP 09 | It knows today's gold price | [`ep-09.md`](episodes/ep-09.md) |
 | EP 10 | My DIY speaker refuses to be called Jason | [`ep-10.md`](episodes/ep-10.md) · [script](episodes/ep-10-naskah.md) · [footage list](episodes/ep-10-inventaris.md) |
+| EP 11 | My DIY speaker can play music now | [`ep-11.md`](episodes/ep-11.md) · [footage list](episodes/ep-11-inventaris.md) |
+| EP 12 | My DIY speaker gets drivers from a broken speaker | [`ep-12.md`](episodes/ep-12.md) · [script](episodes/ep-12-naskah.md) · [footage list](episodes/ep-12-inventaris.md) · [sound analysis](episodes/ep-12-analisis-suara.md) |
+| EP 13 | Five hours of soldering. Will it turn on? | [`ep-13-15-storytelling.md`](episodes/ep-13-15-storytelling.md) · [script](episodes/ep-13-story-naskah.md) · [POV version, no voice-over](episodes/ep-13.md) |
+| EP 14 | I pull the power cable. Does Dexter die? | [`ep-13-15-storytelling.md`](episodes/ep-13-15-storytelling.md) · [script](episodes/ep-14-story-naskah.md) |
 
 ## Not in git
 
@@ -26,7 +30,7 @@ Raw and exported media are too big for git and are ignored:
 
 | Folder | Contents |
 |---|---|
-| `Footage/` | Raw footage per episode. Don't move `Footage/EP #6`: the EP 6 CapCut draft uses absolute paths into it |
+| `Footage/` | Raw footage per episode. Don't move or rename the episode folders: the CapCut drafts use absolute paths into them |
 | `Hasil/` | Exported episodes and masters |
 | `_analisis-claude/` | Working files from video analysis |
 | `kit-audio/` | Fixed audio kit (background music + SFX). Planned, not created yet |

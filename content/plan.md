@@ -31,9 +31,11 @@
 
 Patokan info terkini: **harga emas Antam 1 gram**. Rekaman "before": Jason ditanya harga emas & berita hari ini (detail di `docs/catatan/konten.md` 4.3).
 
-## Fase 3 — Rumah baru (EP 13–15, format POV)
+## Fase 3 — Rumah baru (EP 13–15)
 
-Berlaku khusus tiga EP ini sebagai tes format: tanpa VO & tanpa muka, teks layar bahasa Inggris, 9–12 dtk (EP 13: 22 dtk), tiap video berdiri sendiri. Seri build Dexter selesai di EP 15. Rincian: `docs/catatan/konten.md` bagian 11.
+**Sejak 23 Des: storytelling (VO) = format utama, POV = format kedua.** Naskah & daftar shot storytelling: `content/episodes/ep-13-15-storytelling.md`. Tabel di bawah = versi POV.
+
+Format POV: tanpa VO & tanpa muka, teks layar bahasa Inggris, 9–12 dtk (EP 13: 22 dtk), tiap video berdiri sendiri. Seri build Dexter selesai di EP 15. Rincian: `docs/catatan/konten.md` bagian 11.
 
 | EP | Progress | Lelucon |
 |---|---|---|

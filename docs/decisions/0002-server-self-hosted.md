@@ -1,7 +1,7 @@
 # 0002 — Server AI self-hosted
 
 - **Tanggal:** 2026-11-17
-- **Status:** Diterima
+- **Status:** Diterima. Rantai STT → LLM → TTS digantikan [0012](0012-otak-gemini-live-relay.md) (6 Des 2026)
 
 ## Konteks
 Server resmi xiaozhi.me gratis untuk pribadi tapi bukan untuk komersial, dan ASR default-nya (SenseVoice) tidak mendukung Bahasa Indonesia. Plugin buatan sendiri juga butuh server yang bisa diubah.

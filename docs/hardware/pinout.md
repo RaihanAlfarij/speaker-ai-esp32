@@ -2,7 +2,7 @@
 
 ![Wiring](../../hardware/schematics/wiring.svg)
 
-Mengikuti board profile `bread-compact-wifi` di xiaozhi-esp32 (`main/boards/bread-compact-wifi/config.h`, fork `RaihanAlfarij/xiaozhi-esp32` branch `speaker-ai`). Baris bertanda **(mod)** adalah perubahan kita dari config asli. Status: 22 Des 2026 (tombol Tunebox menggantikan touch TTP223, terpasang & jalan normal; 2× MAX98357A terpasang). Diagram di atas: kondisi 22 Des (PCB bolong di boks Tunebox).
+Mengikuti board profile `bread-compact-wifi` di xiaozhi-esp32 (`main/boards/bread-compact-wifi/config.h`, fork `RaihanAlfarij/xiaozhi-esp32` branch `speaker-ai`). Baris bertanda **(mod)** adalah perubahan kita dari config asli. Status: 28 Des 2026 (tombol POWER, saklar daya, dan baca baterai terpasang). Diagram di atas: kondisi 22 Des (PCB bolong di boks Tunebox), **belum memuat saklar daya & baca baterai** — rangkaiannya di [`power.md`](power.md).
 
 > **Rilis `v0.1.0` masih memakai TTP223** (`TOUCH_ACTIVE_HIGH true`). Branch `speaker-ai` memakai tombol Tunebox sejak fork `31fc3e8` (22 Des). Rincian: [`teknis.md`](../catatan/teknis.md) bagian 3, *Fase 3*.
 
@@ -19,13 +19,15 @@ Mengikuti board profile `bread-compact-wifi` di xiaozhi-esp32 (`main/boards/brea
 | Tombol BOOT + Tunebox PP | — | 0 | — | BOOT onboard, PP diparalel. Klik = mulai/akhiri obrolan; saat masih menyambung = masuk setelan WiFi. Jangan ditahan saat menyalakan (mode download) |
 | Tombol Tunebox V− (PREV) | ke GND | 47 **(mod)** | — | Volume −. Aktif LOW, pull-up 10 kΩ ke 3V3 dekat ESP32. Tekan = −10, tahan = jalan terus |
 | Tombol Tunebox V+ (NEXT) | ke GND | 40 | — | Volume +. Aktif LOW, pull-up 10 kΩ ke 3V3 dekat ESP32. Tekan = +10, tahan = jalan terus |
-| Tombol Tunebox POW | ke GND | 39 **(rencana)** | — | Cadangan: nanti saklar P-MOSFET + baca tombol. Belum dipakai firmware |
+| Tombol Tunebox POW | ke GND | 39 **(mod)** | — | Lewat dioda 1N4148 (gelang ke tombol), pull-up 10 kΩ ke 3V3. Dari mati: tahan ±1 dtk = nyala. Sentuh = popup baterai, tahan 2 dtk = mati |
+| Saklar daya | basis BC547 lewat 10 kΩ | 8 **(mod)** | — | HIGH = listrik ditahan nyala, LOW = mati |
 | Lampu demo IoT | — | 18 | — | GPIO18 → R 470 Ω → LED → GND. `LAMP_GPIO` di config asli (demo MCP) |
 | LED onboard | — | 48 | — | Dipakai config asli, jangan dipakai lagi |
 | WS2812B ring 16 | DIN | 21 **(mod, rencana)** | 5V | **Belum terpasang.** Resistor seri 330 Ω, elco 470–1000 µF di 5V, brightness ≤ 20 % |
-| ADC baterai | — | 1 / 2 **(rencana, ADC1)** | — | Pembagi 100k/100k + 100 nF (fase 5) |
+| Baca baterai | titik tengah 100k/100k + 100 nF | 9 **(mod, ADC1)** | — | Dari BAT+. Maks 2,1 V di pin |
+| Baca charger | titik tengah 68k/100k | 10 **(mod, ADC1)** | — | Dari 5V+ (input modul UPS). ±3 V di pin waktu charger nyolok |
 
-**(mod) di config.h:** `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk pindah ke tombol BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → 47, `VOLUME_BUTTON_ACTIVE_HIGH false` (sejak 21 Des; dulu `TOUCH_ACTIVE_HIGH true` untuk TTP223). GPIO 39 kosong, disiapkan untuk tombol POW.
+**(mod) di config.h:** `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk pindah ke tombol BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → 47, `VOLUME_BUTTON_ACTIVE_HIGH false` (sejak 21 Des; dulu `TOUCH_ACTIVE_HIGH true` untuk TTP223). Sejak 28 Des: `POWER_BUTTON_GPIO` 39, `POWER_HOLD_GPIO` 8, `BATTERY_GPIO` 9, `USB_GPIO` 10. Pin baterai harus GPIO 1–10 (ADC1), karena ADC2 dipakai bareng WiFi.
 
 ## Pin yang TIDAK boleh dipakai (N16R8)
 - GPIO 26–32: flash SPI

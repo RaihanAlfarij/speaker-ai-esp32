@@ -4,6 +4,151 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-28 (malam) — Tombol POWER + indikator baterai jalan di Dexter
+
+- **Saklar daya:** P-MOSFET di jalur UPS+ → Dexter. POW menyalakan, firmware menahan lewat GPIO 8. Sementara IRF4905 (AO3401A belum ada).
+- **Baterai:** tegangan di GPIO 9, charger di GPIO 10. Awalnya GPIO 1/2, dipindah biar satu sisi dengan GPIO 8.
+- **Masalah waktu merakit:** saklar tidak nahan. Yang ketemu: kaki + 47 µF salah jalur (bukan di basis), resistor yang dikira 10M hampir pasti jauh lebih kecil (dilepas, ternyata tidak perlu), dan BC547 jalan di posisi kebalikan dari gambar. Setelah beres, saklar nahan ±3 detik waktu jalur GPIO 8 dicabut (tes meja).
+- **Firmware (2 kali build, fork `2d1903a`):** sentuh POW = popup baterai, tahan 2 dtk = mati, peringatan 20%/10%, mati otomatis 3,3 V, ikon baterai di muka diam/playlist/lirik (hilang waktu ngobrol), tahan BOOT waktu diam = persen + tegangan. Popup volume yang bisa muncul sendiri setelah ±25 hari nyala ikut dibetulkan.
+- **Hasil:** di-flash 20.32 dan 21.02, dilaporkan Raihan beres. App 3.195.072 B (sisa ±23%).
+- **Belum:** kalibrasi tegangan popup vs multimeter · 5V Dexter di volume penuh · peringatan & mati otomatis di baterai yang benar-benar habis · lama tahan baterai · ganti AO3401A · `wiring.svg` belum memuat saklar & baca baterai.
+- **Pelajaran:** resistor diukur dulu sebelum dipasang, jangan percaya gelang warna · folder backup ternyata sudah pindah ke `D:\VScode\esp-backup\`, catatan masih menyebut `D:\esp-backup\` → backup pertama gagal disimpan.
+- **Bahan konten:** belum dicatat.
+- **Di-push:** fork `2d1903a` (22.18). **Belum:** upload ulang `teknis.md` & `konten.md` ke Project claude.ai (manual; terlalu besar untuk diunggah dari sesi Claude).
+
+**File:** fork — `dexter_daya.h/.cc`, `dexter_baterai.h/.cc` (baru), `compact_wifi_board.cc`, `config.h`, `dexter_display.h/.cc`, `dexter_musik.h/.cc`, `font_ikon_dexter.c`; repo — `README.md`, `firmware/README.md`, `docs/catatan/teknis.md`, `docs/hardware/pinout.md`, `docs/hardware/power.md`, `docs/hardware/bom.md`, `CLAUDE.md`, devlog ini. Lokal: `D:\VScode\esp-backup\full-28des-sebelum-tombol-power.bin`.
+
+---
+
+## 2026-12-28 (siang) — Insight EP 14 ±41,5 jam: 131.815 tayangan IG, 53,9 rb TikTok
+
+- **IG (12.34):** 101.332 pemirsa, waktu nonton 29 dtk (66%), skip 17,0%, follow 353, simpan 540, komentar 93, bagikan 128. Follower 510 → 868.
+- **TikTok (12.36):** waktu nonton 22,6 dtk (51%), 317 pengikut baru (total 443), komentar 100, bagikan 88.
+- **Patokan:** waktu nonton & skip lolos. Bagikan (0,13%) dan follow per pemirsa (0,35%) belum.
+- **Dugaan terkuat:** pembuka berupa pertanyaan yang baru kejawab di dtk 27. EP 13 (format sama, juga pas liburan) ±7,7 rb di tiap platform. Baru satu video, belum pasti.
+- **Ikut naik:** EP 09–13 ±5,8 rb tayangan; repo GitHub 27 pengunjung di 26 Des. README di GitHub masih versi lama (belum ada peringatan wiring v0.1.0).
+- **File:** 4 screenshot di `content/Hasil/EP 14 + Claude Edit/` diganti nama; satu (Insight TikTok) tadinya di folder EP 13.
+- **Berikutnya:** cek 72 jam (29 Des ±19.00) → posting EP 15 Rabu 30 Des 19.00 (hook & sampul tetap, keputusan Raihan) → upload ulang `konten.md` ke Project claude.ai.
+
+**File:** `docs/catatan/konten.md`, `content/episodes/ep-13-15-storytelling.md`, devlog ini.
+
+---
+
+## 2026-12-28 — PRD, bom, dan ADR dikejar; teks GitHub dibetulkan
+
+- **PRD v0.4:** ikut kondisi 27 Des (relay Gemini Live, "Hi Dexter", tombol Tunebox, modul UPS, Spotify, status tiap fase). Spotify Premium Rp59.900/bulan ditulis di luar target biaya < Rp50 rb.
+- **bom:** perfboard & holder jadi "ada"; BMS, 75k, 68k, Schottky tidak perlu lagi sejak pakai modul UPS. Sisa stok komponen belum dicatat.
+- **ADR baru:** 0012 (otak = relay Gemini Live, 6 Des), 0013 (daya = modul UPS, 20 Des), 0014 (storytelling utama, POV kedua, 23 Des). Di ADR 0002, 0003, 0009 hanya baris Status yang berubah.
+- **GitHub (langsung publik):** deskripsi repo jadi "push-button volume, battery power" · link skema di catatan rilis v0.1.0 diarahkan ke versi v0.1.0 (sebelumnya ke skema terbaru, tombolnya beda).
+- **Belum:** upload ulang `teknis.md` & `konten.md` ke Project claude.ai (manual) · commit & push · foto README (setelah EP 15 tayang) · `content/Analisis konten/` belum di-ignore.
+
+**File:** `docs/PRD.md`, `docs/hardware/bom.md`, `docs/decisions/` (0012, 0013, 0014 baru; 0002, 0003, 0009, README), `docs/README.md`, `CLAUDE.md`, `docs/catatan/teknis.md`, devlog ini.
+
+---
+
+## 2026-12-27 (dini hari) — Audit repo: catatan & README disamakan dengan kenyataan
+
+- **Yang dicek:** isi folder, catatan, dan README dibandingkan dengan kode firmware, compose, project CapCut, dan GitHub. Kode firmware, pinout, skema wiring, dan compose cocok; yang ketinggalan catatannya. Mini PC tidak dicek.
+- **Temuan utama:** README menyuruh flash rilis v0.1.0, padahal skema wiring yang dipajang sudah tombol aktif LOW. v0.1.0 masih untuk TTP223 (aktif HIGH) → dua tombol volume kebaca ditekan terus. Ditambah peringatan + link skema versi v0.1.0.
+- **Dibetulkan:** `teknis.md` (tombol, relay r6, status push, tes cabut USB 23 Des, riwayat 23–26 Des) · `konten.md` (CapCut 9.9.0, target ±−12 LUFS, daftar & ukuran folder) · `CLAUDE.md` (folder Footage EP 6–15 jangan dipindah, peta repo) · README depan, `firmware/`, `content/`.
+- **Belum:** `PRD.md`, `bom.md`, ADR untuk Gemini Live / modul UPS / storytelling · foto README masih breadboard (ganti setelah EP 15 tayang) · deskripsi repo & catatan rilis v0.1.0 di GitHub · `content/Analisis konten/` belum di-ignore.
+- **Risiko:** `content/Footage/` (36 GB) & `content/Hasil/` (1,9 GB) tidak ada di GitHub; catatan sejak 23 Des juga baru ada di laptop.
+- **Berikutnya:** upload ulang `teknis.md` & `konten.md` ke Project claude.ai → commit & push (nunggu Raihan).
+
+**File:** `README.md`, `firmware/README.md`, `content/README.md`, `CLAUDE.md`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, devlog ini.
+
+---
+
+## 2026-12-27 — EP 14 tayang (26 Des ±19.00), Insight ±5 jam
+
+- **Angka (27 Des 00.02):** 10.758 tayangan, 8.313 pemirsa, waktu nonton 22 dtk (50%), skip 20,0%, follow 23, suka 300, simpan 60, komentar 8, bagikan 3. Tertinggi di seri ini, ±8× reel biasa di jam yang sama.
+- **Lolos patokan:** waktu nonton & skip. **Belum:** bagikan 0,04% dan follow 0,28% per pemirsa.
+- **Dari kurva:** 71% di dtk 5, 52% di dtk 9 (hilang pas perkenalan Dexter), 42% lihat kabel lepas, lalu 37% → 21% begitu ajakan follow/share muncul.
+- **Belum pasti:** pembagian IG/Facebook, dan penyebab naiknya (pembuka, jam posting, libur berubah barengan).
+- **Berikutnya:** Insight 24 jam (27 Des ±19.00) + pembagian Facebook → EP 15 Rabu 30 Des → upload ulang `konten.md` ke Project claude.ai.
+
+**File:** `docs/catatan/konten.md`, `content/episodes/ep-13-15-storytelling.md`, devlog ini.
+
+---
+
+## 2026-12-25 — EP 15 versi storytelling selesai diedit, siap posting
+
+- **Alur (24–25 Des):** cek footage → naskah direvisi & direkam Raihan → timeline → pratinjau HP → draft ditulis ke project CapCut kosong → VO "otaknya ... sampe batrenya" diganti rekaman v2 (ditambal, bukan dibangun ulang) → ekspor → cek → master. 46,2 dtk, 28 klip, CapCut free tanpa aset Pro. **Belum diposting.**
+- **Beda dari rencana:** glitch tidak terekam, jadi VO-nya diganti sekrup tutup yang memang belum kepasang. Penutupnya layar balik ke jam, bukan pamitan.
+- **Cek ekspor:** caption cocok dengan ucapan, tidak ada IP/nama WiFi/alamat/isi layar laptop, warna suara lagu sama dengan aslinya.
+- **Masalah:** di dtk 2,2–3,4 ada pantulan samar bagian bawah muka di kaca Dexter. Lolos di cek pratinjau karena frame-nya kurang diterangin. Dibiarkan (keputusan Raihan); pengganti yang kacanya bersih dicatat di `ep-13-15-storytelling.md`.
+- **Master:** −12,0 LUFS, puncak −1,4 dB, geseran keras-pelan terbesar 0,6 dB.
+- **Pelajaran:** kaca jendela boks itu cermin. Cek pantulan pakai gamma ±0,45 di ukuran penuh sebelum milih shot, bukan setelah ekspor.
+- **Sampul:** A `SPEAKER RUSAK INI` / `SEKARANG BISA NGOBROL` (pilihan Raihan). Caption IG & TikTok siap.
+- **Berikutnya:** posting (rencana Rabu 30 Des) → catat tanggal tayang di `konten.md`. Potongan buat POV sudah ditandai di `ep-13-15-storytelling.md`.
+
+**File:** `content/episodes/ep-13-15-storytelling.md`, `content/episodes/ep-15-story-naskah.md`, devlog ini. Di luar git: `content/Hasil/EP 15 + Claude Edit/` (ekspor, master, 3 sampul, caption IG & TikTok), `content/Footage/EP #15/` (5 footage diganti nama, `Suara utuh - *.wav`, `_backup-draft/`).
+
+---
+
+## 2026-12-25 — EP 13 storytelling tayang (24 Des ±17.00), Insight ±9 jam
+
+- **Angka (25 Des 02.10):** 4.882 tayangan = IG 2.365 + Facebook 2.517, 1.870 pemirsa, waktu nonton 19 dtk (±38%), skip 34,9% (paling rendah di antara EP yang Insight-nya dicatat), suka 5,3%.
+- **Yang lemah:** follow 2, komentar 0, simpan 0,8%, bagikan 0,2%.
+- **Dari kurva:** ±34% penonton di dtk 14, masih ±30% di dtk 46; turun lagi begitu ajakan like/share/follow muncul.
+- **Catatan:** jeda dari EP 12 jadi ±6 hari, bukan 7 seperti rencana tes. Facebook yang tiba-tiba besar belum diketahui penyebabnya, jadi pembanding antar EP tetap angka IG.
+- **Trial Reel POV (72 jam):** ±1,8 rb tayangan, tidak jauh beda dari 23 Des → dibiarkan jadi Trial, tidak dihapus.
+- **Rencana (Raihan):** EP 14 & 15 diposting biasa, jeda 3 hari per konten; jadwal sampai 8 Jan di `konten.md` 11.0.
+- **Facebook:** EP 13 2.532, EP lain 22–260. Raihan mau Vlog #1 – EP 07 ikut tayang di Facebook dengan urutan tanggal yang sama; belum dites.
+- **Berikutnya:** Insight EP 13 lagi setelah ≥ 24 jam (25 Des ±17.00) → upload ulang `konten.md` ke Project claude.ai.
+
+**File:** `docs/catatan/konten.md`, `content/episodes/ep-13-15-storytelling.md`, `content/episodes/ep-13.md`, devlog ini.
+
+---
+
+## 2026-12-25 — EP 14 versi storytelling selesai diedit, siap posting
+
+- **Alur (24–25 Des):** cek footage → naskah VO direvisi & direkam Raihan → timeline → pratinjau HP → draft ditulis ke project CapCut kosong → Raihan edit & ekspor → cek → master. 44,0 dtk, 22 klip, CapCut free tanpa aset Pro. **Belum diposting.**
+- **Hasil tes baterai (dari rekaman 23 Des):** USB dicabut 2 kali, sekali pas musik jalan dan sekali tanpa musik. Dexter tetap nyala, tidak restart; musik lanjut ±100 dtk setelah kabel lepas (sampai rekaman selesai). Lama tahan baterai belum diukur.
+- **Cek ekspor:** 19 klip suara cocok dengan file sumbernya, momen cabut 99,9% sama dengan rekaman asli, tidak ada IP/nama WiFi/alamat/isi layar laptop/boks jadi, QR modul ESP32 tidak terbaca.
+- **Master:** −12,1 LUFS, puncak −1,4 dB, geseran keras-pelan terbesar 0,5 dB.
+- **Suara:** HP merekam stereo dari dua mic yang saling meniadakan kalau digabung (turun ±10 dB di 800–1600 Hz), jadi semua rekaman EP 14 pakai kanal kiri saja.
+- **Sampul:** C `KABELNYA LEPAS,` / `MASIH IDUP NGGAK?` (pilihan Raihan). Caption IG & TikTok siap.
+- **Berikutnya:** posting sebagai Trial Reel → isi tabel 24 jam & 72 jam di `ep-13-15-storytelling.md` → EP 15.
+
+**File:** `content/episodes/ep-13-15-storytelling.md`, `content/episodes/ep-14-story-naskah.md`, devlog ini. Di luar git: `content/Hasil/EP 14 + Claude Edit/` (master, 3 sampul, caption IG & TikTok, QC), `content/Footage/EP #14/` (8 footage diganti nama, `Suara utuh - *.wav`, `_backup-draft/`).
+
+---
+
+## 2026-12-24 — EP 13 versi storytelling selesai diedit, siap posting
+
+- **Alur:** footage + VO 23 Des → plan → pratinjau HP (2 putaran revisi) → draft ditulis ke project CapCut kosong → Raihan edit & ekspor → cek → master. 50,0 dtk, 17 klip, CapCut free tanpa aset Pro. **Belum diposting.**
+- **Revisi Raihan:** hook pakai Stop The Wedding (klip yang sama dengan POV) · jawaban Dexter dipotong di "profesional" · VO "yes nyala" dibuang karena kaku, jadi teks `[ YES, NYALA! ]` di posisi caption · baris kedua hook berlatar putih · `FOLLOW` cuma ±2 dtk terakhir.
+- **Cek ekspor:** VO utuh, caption pas, tidak ada IP/nama WiFi/wajah/boks jadi. Layar laptop kelihatan ±1 dtk (dtk 44–45), isinya kosong.
+- **Masalah master:** `master_loudness.py` (loudnorm) jatuh ke mode dinamis dan menaikkan bagian sepi momen colok & lagu hook ±5 dB. Diganti satu gain + limiter (`master_story.py`): −12,1 LUFS, puncak −1,6 dB, selisih antar bagian ≤ 0,5 dB. **`master_loudness.py` di skill sudah diganti ke cara ini** (oke Raihan): tes ekspor EP 10–13 lolos, ada cek keseimbangan per 0,5 dtk + peringatan kalau limiter kerja terlalu keras.
+- **Sampul:** C1 `5 JAM NYOLDER` / `NYALA NGGAK YA?` (pilihan Raihan).
+- **Project CapCut:** versi POV dihapus Raihan dari CapCut; nama `EP 13 + Claude Edit` sekarang isinya versi storytelling. Video POV aman di folder Hasil, namanya jadi `EP 13 + Claude Edit (POV).mp4`.
+- **Berikutnya:** posting EP 13 → catat tanggal tayang di `konten.md` → cek terakhir Trial Reel POV 25 Des → lanjut EP 14 & 15 (draft CapCut keduanya sudah ditulis 24 Des di luar sesi ini).
+
+**File:** `content/episodes/ep-13-15-storytelling.md`, `content/episodes/ep-13-story-naskah.md`, `.claude/skills/vo-dokumenter-capcut/scripts/master_loudness.py`, devlog ini. Di luar git: `content/Hasil/EP 13 + Claude Edit/` (master, sampul, caption), `content/Footage/EP #13/_backup-draft/story/` (plan, skrip tambal, master, sampul).
+
+---
+
+## 2026-12-23 — Insight Trial Reel EP 13 (±33 jam)
+
+- **Angka:** 1.795 tayangan, 1.380 pemirsa, waktu nonton 7 dtk (32%), skip 42,6%, bagikan 0,4%, follow 2. Waktu nonton & skip belum lolos patokan `konten.md` 11.7.
+- **Dari kurva:** sepertiga penonton pergi di 2 dtk pertama; penutup di dtk 12 cuma dilihat ±19%.
+- **Berikutnya:** cek terakhir 25 Des (72 jam), belum dibagikan ke semua. Usulan ke Raihan: EP 14 dibuat lebih pendek dengan kejadian langsung di pembuka. Upload ulang `konten.md` ke Project claude.ai.
+
+**File:** `content/episodes/ep-13.md`, `docs/catatan/konten.md`, devlog ini.
+
+### Siang — EP 10 dibedah, EP 13–15 jadi storytelling
+- **EP 10 setelah 9 hari:** IG 3.974 tayangan, follow 20; terus naik setelah hari pertama. Pola jeda 7 hari cocok di 2 dari 2 post, belum terbukti sebagai penyebab. Rincian: `konten.md` bagian 2.
+- **Keputusan Raihan:** storytelling = format utama, POV = kedua (`konten.md` 11.0). Rekam footage + VO EP 13–15 malam ini.
+- **Naskah + daftar shot** EP 13 (solder), EP 14 (baterai), EP 15 (boks) ditulis, menunggu oke Raihan. Konsep storytelling 17 Des (desain 3D → PCB → badan baru) cuma kerangka dan desain 3D-nya batal, jadi disusun ulang dari kejadian asli.
+- **Layar Dexter kelihatan dari jendela bulat boks** (foto Raihan). Pembuka & penutup EP 15 disesuaikan: dibuka jam → mata melek, ditutup pamit → mata merem.
+- **OLED asli semi permanen di jendela boks**, jadi adegan papan (EP 13 & 14) pakai OLED cadangan tipe sama lewat kabel konektor (rencana Raihan), dilepas lagi sebelum rakit.
+- **Berikutnya:** rekam malam ini → dump footage → naskah final → edit EP 13.
+
+**File:** `content/episodes/ep-13-15-storytelling.md` (baru), `content/episodes/ep-10.md`, `content/plan.md`, `docs/catatan/konten.md`, devlog ini.
+
+---
+
 ## 2026-12-22 (sore, sesi claude.ai) — README & skema wiring disamakan dengan hardware sekarang
 
 - **Skema** (`gen_wiring.py` → `wiring.svg` + `wiring.png`): 3 tombol Tunebox (V+ 40, V− 47 dengan pull-up 10 kΩ; Play/Pause paralel BOOT), MAX98357A #2 + driver 2 (jalur I2S lewat label), modul UPS LX-2BUPS menggantikan "External 5 V supply", catatan baru (beban 2 Ω, TTP223 untuk v0.1.0). PNG dirender `cairosvg` (dipasang `pip --user` di VM laptop).
@@ -282,10 +427,10 @@ Jawaban: sudah (Echo/Nest; DIY terdekat Home Assistant Voice PE + Music Assistan
 - **Dites Raihan di speaker (±11.50): lancar** (esptool-js: Erase Flash → 0x0 → Program, lalu setel Wi-Fi ulang). **Berikutnya:** README di-push dulu, lalu release `v0.1.0` dibuat Raihan lewat web GitHub (tag dari commit README baru).
 - **Persona Dexter hilang & disusun ulang:** setelah flash dari 0x0 perangkat harus di-delete lalu di-approve ulang di dashboard relay → config perangkat (persona, suara) ikut terhapus. Teks persona lama ternyata tidak pernah tercatat → disusun ulang dari `DEFAULT_PROMPT` `app.js` + perubahan 8 Des (nama Dexter, gue/lu, jawab nama = Dexter), disimpan di `server/relay/persona-dexter.md` (+ setelan Voice Orus & Expose Tools). README relay menautkan file itu. Kode aktivasi `123456` = kode tetap relay untuk perangkat belum disetujui (`app.js`), tidak dimasukkan ke mana-mana.
 
-**File baru:** `dist/dexter-v0.1.0-esp32s3-n16r8.bin`, `dist/SHA256SUMS.txt`, `dist/RELEASE_NOTES_v0.1.0.md` (semua di-ignore git). - **Rilis terbit:** `v0.1.0` "Dexter firmware v0.1.0" dibuat Raihan lewat `gh release create` (tag di commit `08cfbfb`, status Latest; aset `.bin` + `SHA256SUMS.txt`, catatan dari `dist/RELEASE_NOTES_v0.1.0.md`). About repo diisi lewat `gh repo edit` (deskripsi, link IG, topic esp32-s3/xiaozhi/voice-assistant/smart-speaker/gemini-live/esp-idf/oled/diy). Link repo untuk bio IG & TikTok.
-- **Versi:** OLED tetap menampilkan 2.6.0 (versi firmware xiaozhi), rilis proyek v0.1.0. `PROJECT_VER` sengaja tidak diubah (firmware auto-upgrade kalau server OTA melapor versi lebih baru). Catatan README soal kemungkinan auto-upgrade di server resmi: ditunda (Raihan).
-- **Cara orang lain ikut:** pakai saja = download `.bin` dari Releases → flash browser → setup (tanpa fork/akun GitHub); ngoprek = `git clone --recurse-submodules`; fork hanya untuk menyimpan perubahan / PR (firmware perlu fork `xiaozhi-esp32` juga + ganti URL `.gitmodules`).
-
+**File baru:** `dist/dexter-v0.1.0-esp32s3-n16r8.bin`, `dist/SHA256SUMS.txt`, `dist/RELEASE_NOTES_v0.1.0.md` (semua di-ignore git). - **Rilis terbit:** `v0.1.0` "Dexter firmware v0.1.0" dibuat Raihan lewat `gh release create` (tag di commit `08cfbfb`, status Latest; aset `.bin` + `SHA256SUMS.txt`, catatan dari `dist/RELEASE_NOTES_v0.1.0.md`). About repo diisi lewat `gh repo edit` (deskripsi, link IG, topic esp32-s3/xiaozhi/voice-assistant/smart-speaker/gemini-live/esp-idf/oled/diy). Link repo untuk bio IG & TikTok.
+- **Versi:** OLED tetap menampilkan 2.6.0 (versi firmware xiaozhi), rilis proyek v0.1.0. `PROJECT_VER` sengaja tidak diubah (firmware auto-upgrade kalau server OTA melapor versi lebih baru). Catatan README soal kemungkinan auto-upgrade di server resmi: ditunda (Raihan).
+- **Cara orang lain ikut:** pakai saja = download `.bin` dari Releases → flash browser → setup (tanpa fork/akun GitHub); ngoprek = `git clone --recurse-submodules`; fork hanya untuk menyimpan perubahan / PR (firmware perlu fork `xiaozhi-esp32` juga + ganti URL `.gitmodules`).
+
 **File baru (git):** `server/relay/persona-dexter.md`. **File diubah:** `README.md`, `firmware/README.md`, `server/relay/README.md`, `.gitignore`, devlog ini (di-push `08cfbfb`); penutup sesi: `docs/catatan/teknis.md` (+ Project), `CLAUDE.md`, devlog ini — belum di-commit.
 
 ---

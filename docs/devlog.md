@@ -14,7 +14,9 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 - **Belum:** kalibrasi tegangan popup vs multimeter · 5V Dexter di volume penuh · peringatan & mati otomatis di baterai yang benar-benar habis · lama tahan baterai · ganti AO3401A · `wiring.svg` belum memuat saklar & baca baterai.
 - **Pelajaran:** resistor diukur dulu sebelum dipasang, jangan percaya gelang warna · folder backup ternyata sudah pindah ke `D:\VScode\esp-backup\`, catatan masih menyebut `D:\esp-backup\` → backup pertama gagal disimpan.
 - **Bahan konten:** belum dicatat.
-- **Di-push:** fork `2d1903a` (22.18). **Belum:** upload ulang `teknis.md` & `konten.md` ke Project claude.ai (manual; terlalu besar untuk diunggah dari sesi Claude).
+- **Di-push:** fork `2d1903a` (22.18), repo utama `2262c55` (22.25). Salinan `teknis.md` & `konten.md` di Project claude.ai sudah disamakan dengan repo.
+- **EP 15 tayang** 28 Des ±16.00, lebih cepat dari rencana 30 Des.
+- **Berikutnya:** modul kontrol AC workshop, mulai dari relay yang melapor "berhasil" walau modulnya tidak menjawab.
 
 **File:** fork — `dexter_daya.h/.cc`, `dexter_baterai.h/.cc` (baru), `compact_wifi_board.cc`, `config.h`, `dexter_display.h/.cc`, `dexter_musik.h/.cc`, `font_ikon_dexter.c`; repo — `README.md`, `firmware/README.md`, `docs/catatan/teknis.md`, `docs/hardware/pinout.md`, `docs/hardware/power.md`, `docs/hardware/bom.md`, `CLAUDE.md`, devlog ini. Lokal: `D:\VScode\esp-backup\full-28des-sebelum-tombol-power.bin`.
 

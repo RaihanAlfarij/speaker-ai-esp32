@@ -1,6 +1,6 @@
 # EP 13–15 · FASE 3 — versi storytelling (naskah VO + daftar shot 23 Des malam)
 
-> **EP 13: tayang 24 Des ±17.00** (lihat *Hasil EP 13* dan *Performa EP 13*). **EP 14: tayang 26 Des ±19.00** (lihat *Hasil EP 14* dan *Performa EP 14*). EP 15: selesai diekspor 25 Des, siap posting (lihat *Hasil EP 15*).
+> **EP 13: tayang 24 Des ±17.00** (lihat *Hasil EP 13* dan *Performa EP 13*). **EP 14: tayang 26 Des ±19.00** (lihat *Hasil EP 14* dan *Performa EP 14*). **EP 15: tayang 28 Des ±16.00** (lihat *Hasil EP 15*).
 > **Status: usulan Claude 23 Des 2026, menunggu oke Raihan.** VO masih polos, Raihan yang menyesuaikan ke gayanya.
 > Format utama = VO dokumenter (gaya EP 10–12, label `EP NN · FASE 3` di layar). Versi POV = format kedua, lihat `ep-13.md` dan `docs/catatan/konten.md` bagian 11.
 > `[N]` = angka asli dari Raihan, jangan dikira-kira. `[ASLI]` = suara asli dari rekaman.

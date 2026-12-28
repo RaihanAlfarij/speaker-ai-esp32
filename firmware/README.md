@@ -41,7 +41,9 @@ The image covers the whole flash from `0x0`, so it **erases saved Wi-Fi settings
 |---|---|---|---|
 | v0.1.0 | `4b43b84` (branch `speaker-ai`) | xiaozhi-esp32 v2.6.0 | Indonesian / "Hi, Jason" |
 
-Since `c3961e8` the `speaker-ai` branch uses the custom wake word "Hi Dexter", and since `ac78a2f` it has the music screen. Neither is in a release yet.
+Since v0.1.0 the `speaker-ai` branch has gained the custom wake word "Hi Dexter" (`c3961e8`), the music screen (`ac78a2f`), push buttons instead of touch pads (`31fc3e8`) and the lyric screen (`f7bfba4`). None of these are in a release yet.
+
+v0.1.0 expects TTP223 touch pads (active HIGH) on GPIO 47 and 40. Wire it as in the [v0.1.0 diagram](https://github.com/RaihanAlfarij/speaker-ai-esp32/blob/v0.1.0/hardware/schematics/wiring.svg), not the current one.
 
 ### Making a release image
 

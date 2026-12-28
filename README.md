@@ -6,6 +6,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 
 <p align="center">
   <img src="hardware/photos/breadboard-dexter.jpg" width="600" alt="Dexter on the breadboard: ESP32-S3 devkit, OLED face, microphone, amplifier and speaker">
+  <br><em>The breadboard prototype. Since 21 December 2026 Dexter runs on perfboard inside a reused Bluetooth speaker case.</em>
 </p>
 
 ## Features
@@ -16,6 +17,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 - Natural voice conversation in Indonesian and English.
 - **Dexter's face** on a 1.3" OLED: an idle clock, plus listening, thinking, talking and smiling eyes. Boot, Wi-Fi setup and update screens use the same face.
 - Volume control with two buttons or by voice, with an on-screen volume popup.
+- **Battery power**: two 18650 cells behind a 5 V UPS module. Unplug the USB cable and Dexter keeps running, even while music plays. Battery life hasn't been measured yet.
 - Voice control of a demo lamp over MCP (the Model Context Protocol, which lets the AI call device functions).
 - With the self-hosted server: real-time Gemini Live voice, Google Search for live information (e.g. today's gold price), a custom persona and voice, and memory of past conversations.
 - With the self-hosted server: **Spotify music from the speaker itself** (Premium required). Soloist, Spotify's official headless Connect client, runs on the server, and the relay streams its audio to the speaker. Pick Dexter in the Spotify app: the song plays right away while Dexter is awake, or once you wake it with the wake word or BOOT. Music paused for a question resumes by itself afterwards. The OLED shows the title, artist and progress, or the line being sung (synced lyrics from [LRCLIB](https://lrclib.net)). Hold BOOT to switch views. See [how playback works](server/relay/README.md#music-spotify) and [lyrics](server/relay/README.md#lyrics).
@@ -24,7 +26,8 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 **Planned**
 
 - WS2812 LED ring as a status light.
-- Battery power (1S2P 18650) and a 3D-printed enclosure.
+- Battery level on the OLED, and a working power button. For now Dexter stays on as long as a battery is fitted.
+- A printed circuit board and a 3D-printed enclosure (later).
 - MQTT and Home Assistant integrations.
 - Bluetooth output to other speakers. This is postponed because the ESP32-S3 has no Bluetooth Classic.
 
@@ -37,7 +40,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 | 2 | Self-built firmware + self-hosted AI server | 🟡 Firmware ✅ (1 Dec). Gemini Live relay running since 6 Dec, now tuning |
 | 3 | Firmware mods: OLED face, buttons, LED ring | 🟡 OLED face ✅, volume buttons ✅, music & lyric screens ✅, LED ring pending |
 | 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), lyrics ✅ (22 Dec), IoT pending |
-| 5 | Battery power + enclosure | 🟡 5 V UPS module + 2 × 18650, perfboard inside a reused Bluetooth speaker case (21 Dec). Battery gauge pending |
+| 5 | Battery power + enclosure | 🟡 5 V UPS module + 2 × 18650, perfboard inside a reused Bluetooth speaker case (21 Dec). Battery gauge and power button pending |
 | 6 | v1.0 release | ⚪ Not started |
 
 Day-to-day progress is logged in [`docs/devlog.md`](docs/devlog.md) (in Indonesian).
@@ -96,6 +99,8 @@ More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md
 
 **Option A: prebuilt firmware (no ESP-IDF needed).** This is the quickest way to get started.
 
+> **v0.1.0 needs the older wiring.** It expects TTP223 touch pads (active HIGH) on GPIO 47 and 40, so follow the [v0.1.0 wiring diagram](https://github.com/RaihanAlfarij/speaker-ai-esp32/blob/v0.1.0/hardware/schematics/wiring.svg), not the one above. With push buttons and pull-ups, v0.1.0 reads both volume buttons as held down. For push buttons, use Option B.
+
 1. Download `dexter-v0.1.0-esp32s3-n16r8.bin` from the [latest release](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases/latest).
 2. Open [esptool-js](https://espressif.github.io/esptool-js/) in **Chrome or Edge** on a computer. It flashes over USB straight from the browser.
 3. Plug in the devkit's USB port, click **Connect**, and pick its serial port. If it won't connect, hold **BOOT** while you click Connect.
@@ -105,7 +110,7 @@ More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md
 
 Prefer the command line? `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.1.0-esp32s3-n16r8.bin`
 
-The prebuilt v0.1.0 firmware has an Indonesian UI and the "Hi, Jason" wake word. "Hi Dexter" is already in the source (branch `speaker-ai`) and will be in the next release. For English or another wake word, build from source.
+The prebuilt v0.1.0 firmware has an Indonesian UI and the "Hi, Jason" wake word. "Hi Dexter", the music and lyric screens and push-button support are already in the source (branch `speaker-ai`) and will be in the next release. For English or another wake word, build from source.
 
 **Option B: build from source.** Use this if you want to change the code or the options. You need **ESP-IDF v6.1.1** (v6.0.1 or newer; 5.x is not supported).
 
@@ -133,15 +138,15 @@ On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `
 |---|---|
 | Start talking | Say "Hi Dexter" ("Hi, Jason" on v0.1.0), or click **BOOT** / Play/Pause |
 | End the conversation | Click **BOOT**, or just say goodbye (self-hosted relay) |
-| Volume | V+ = +10, V− = −10, hold to repeat. Or ask: "set the volume to 50" |
-| Music view | Hold **BOOT** about 1.5 s while music plays: music screen → smiling face → lyrics (self-hosted relay) |
+| Volume | V+ = +10, V− = −10 (touch pads on v0.1.0), hold to repeat. Or ask: "set the volume to 50" |
+| Music view | Hold **BOOT** about 1.5 s while music plays: music screen → smiling face → lyrics (self-hosted relay, not in v0.1.0) |
 | Wi-Fi setup | Press **BOOT** once while the speaker is connecting at startup |
 
 ## Repository layout
 
 ```
 firmware/        xiaozhi-esp32 fork (git submodule) + build guide
-hardware/        wiring schematic, photos, enclosure (planned)
+hardware/        wiring schematic and photos
 server/          self-hosted brain: Gemini Live relay, xiaozhi-esp32-server config, gold-price service
 docs/            status notes, product spec, hardware design, decision records, devlog
 content/         planning for the "Asisten Pintar" video series (raw media is git-ignored)

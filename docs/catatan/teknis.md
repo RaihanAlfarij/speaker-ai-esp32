@@ -1,8 +1,8 @@
 # Catatan Proyek — Hardware, Firmware & Server
 
-**Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des; rilis v0.1.0 masih "Hi, Jason")
+**Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des, di rilis publik sejak v0.2.0)
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 27 Des 2026 (dicocokkan dengan isi repo & kode firmware; mini PC tidak dicek ulang); saklar daya, tombol POWER, dan baterai per 28 Des malam
+**Status per:** 27 Des 2026 (dicocokkan dengan isi repo & kode firmware; mini PC tidak dicek ulang); saklar daya, tombol POWER, dan baterai per 28 Des malam; relay r7 di mini PC per 28 Des tengah malam; firmware rilis v0.2.0 per 29 Des
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -37,7 +37,7 @@ Acuan pengalaman: **Google Nest Mini gen 2** milik Raihan (dipakai >5 tahun).
 | F1 | Ngobrol dengan AI, "berpikir" sebelum jawab | P1 | ID & EN |
 | F2 | Putar musik | P2 | YouTube via server (jalur tidak resmi), Spotify (Connect, butuh Premium) |
 | F2a | Akun Google/YouTube/Spotify | P2–P3 | "Google" = Gemini API + API Google via OAuth di server; Google Assistant tidak bisa ditanam |
-| F3 | Kontrol IoT | P2 | Modul sendiri via **MQTT**; Home Assistant via **MCP** (opsional) |
+| F3 | Kontrol IoT | P2 | Modul AC workshop: perangkat **MCP** lewat relay (28 Des). Rencana lama: modul sendiri via **MQTT**, Home Assistant via MCP (opsional) |
 | F4 | WiFi multi-SSID | P1 | ≥3 SSID, auto-pindah |
 | F5 | Kompak & portable | P2 | Baterai 1S, casing 3D print |
 | F6 | OLED interaktif | P1 | Status, teks/emoji, ekspresi |
@@ -60,7 +60,7 @@ Ide tambahan (28 Nov): **kamera** sebagai "mata" — ESP32-CAM terpisah dulu (2 
                               ├ Galeri24: dibaca server                Galeri24 (harga emas)
                               └ Logam Mulia: dilaporkan HP Artharium   Musik / MQTT / HA (nanti)
 ```
-Sejak 6 Des malam speaker dilayani **relay Gemini Live** (`server/relay/`, port 3000): satu model langsung dengar & ngomong + Google Search, menggantikan rantai STT → LLM → TTS. Server xiaozhi lama tetap jalan di sampingnya (catatan 8c & langkah 9). Sejak 15 Des malam **musik Spotify**: Soloist (klien resmi, layanan user di mini PC) → speaker bayangan PipeWire `dexter_music` → relay (`parec` → penguat + limiter → Opus 24 kHz) → speaker, lewat tool `putar_lagu` / `kontrol_musik`. Sejak 16 Des OLED menampilkan **layar musik** selama lagu jalan (bagian 6, *Spotify*). Sejak 22 Des (relay r6) penyanyi/durasi lagu dilengkapi dari Spotify Web API dan lirik dari **LRCLIB** tampil di OLED (mode lirik, `RELAY_LIRIK=on`, bagian 6 *Bagian 7*).
+Sejak 6 Des malam speaker dilayani **relay Gemini Live** (`server/relay/`, port 3000): satu model langsung dengar & ngomong + Google Search, menggantikan rantai STT → LLM → TTS. Server xiaozhi lama tetap jalan di sampingnya (catatan 8c & langkah 9). Sejak 15 Des malam **musik Spotify**: Soloist (klien resmi, layanan user di mini PC) → speaker bayangan PipeWire `dexter_music` → relay (`parec` → penguat + limiter → Opus 24 kHz) → speaker, lewat tool `putar_lagu` / `kontrol_musik`. Sejak 16 Des OLED menampilkan **layar musik** selama lagu jalan (bagian 6, *Spotify*). Sejak 22 Des (relay r6) penyanyi/durasi lagu dilengkapi dari Spotify Web API dan lirik dari **LRCLIB** tampil di OLED (mode lirik, `RELAY_LIRIK=on`, bagian 6 *Bagian 7*). Modul IoT menyambung ke relay lewat jalur `/mcp`; sejak 28 Des (relay r7) perintah ke perangkat yang gagal dilaporkan gagal (bagian 6, *Modul IoT*).
 
 ---
 
@@ -200,6 +200,12 @@ Mono, 1 driver 4 Ω + passive radiator, box tertutup rapat; ukuran dari paramete
   - **Cek sebelum flash:** kompilasi per file dengan toolchain & flag asli (0 error/warning) · 26 skenario di simulator (kode papan, tombol, dan LVGL asli; rangkaian saklar tiruan) · 2.260 frame layar lama identik. App 3.195.072 B, sisa ±23%.
   - **Di speaker:** dilaporkan Raihan beres (28 Des ±22.00). **Belum dites:** peringatan 20%/10% dan mati otomatis di baterai yang benar-benar habis.
   - Cadangan sebelum flash: `D:\VScode\esp-backup\full-28des-sebelum-tombol-power.bin` (16 MB, build mode lirik 22 Des + WiFi & Custom OTA URL).
+- **Build kesebelas 29 Des — nama papan sendiri** (fork `b34642f`, jadi rilis v0.2.0):
+  - **Diubah:** cuma `config.json` board. `type` dan `builds[].name` dari `bread-compact-wifi` jadi **`raihan-dexter`** (varian OLED SSD1306: `raihan-dexter-128x64`). Nama ini yang dilaporkan ke server OTA. Folder source tetap `bread-compact-wifi`.
+  - **Kenapa:** xiaozhi v2.6.1 keluar 25 Des, sementara Dexter melapor sebagai papan bawaan versi 2.6.0. `docs/custom-board.md` xiaozhi memperingatkan firmware custom bisa ketimpa lewat OTA. Yang berisiko pemakai rilis di server resmi, bukan Dexter yang di relay. Belum dibuktikan apakah nama lama memang bakal ditimpa.
+  - **Cek:** `sdkconfig`, bootloader, tabel partisi, otadata, dan assets sama persis dengan build 28 Des. Yang beda cuma app (3.195.072 B, sisa 22,6%).
+  - **Tes di server resmi (Custom OTA URL kosong):** log `SKU=raihan-dexter`, `Current version: 2.6.0`, `Current is the latest version`. Hi Dexter, ngobrol, tombol volume, dan baca baterai jalan. Di sana dia menyebut diri Jason, karena nama & persona datang dari akun xiaozhi.me.
+  - Cadangan sebelum tes: `D:\VScode\esp-backup\full-29des-sebelum-tes-rilis.bin` (16 MB). Sesudah tes dipulihkan dari situ; dilaporkan Raihan normal ±15.00. Belum dipastikan build ini sudah di-flash lagi sesudahnya (cek `SKU=` di log serial); bedanya cuma nama papan.
 
 ### Toolchain (laptop Windows Raihan)
 - **ESP-IDF v6.1.1** di `C:\esp\v6.1.1\esp-idf`, tools di `C:\Espressif\tools`, venv `C:\Espressif\tools\python\v6.1.1\venv`. Dipasang lewat **EIM** (cara resmi sejak v6.0). Source butuh ≥ 6.0.1; IDF 5.x tidak didukung. Versi extension VS Code (v2.3.x) **bukan** versi ESP-IDF.
@@ -213,8 +219,9 @@ Mono, 1 driver 4 Ω + passive radiator, box tertutup rapat; ukuran dari paramete
 
 ### Perintah build yang terbukti jalan (PowerShell)
 ```
-python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word custom --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
+python scripts/build.py --% bread-compact-wifi --name raihan-dexter --language id-ID --wake-word custom --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
 ```
+Sejak 29 Des pakai `--name raihan-dexter`: `bread-compact-wifi` cuma nama folder, `raihan-dexter` nama papan yang dilaporkan ke server. `idf.py flash` sesudahnya tetap membawa nama itu.
 Sejak 15 Des pakai `--wake-word custom` (Hi Dexter; frasa, threshold & model di `main/boards/bread-compact-wifi/config.json`). Balik ke Hi Jason: `--wake-word wn9_hijason_tts2`. `build.py` asli selalu menulis `CONFIG_USE_CUSTOM_WAKE_WORD=n`, dan opsi CLI menang atas `config.json` board — makanya perlu tambalan `[Raihan]` di `build.py`.
 `--%` (stop-parsing) + escape `\"` **wajib** — tanpa itu PowerShell memakan tanda kutip dan JSON rusak (penyebab gagal 22 Nov). Pakai `scripts/build.py` (jalur resmi), bukan menuconfig manual.
 
@@ -225,6 +232,7 @@ Sejak 15 Des pakai `--wake-word custom` (Hi Dexter; frasa, threshold & model di 
 | `CONFIG_LANGUAGE_ID_ID` | y |
 | `CONFIG_OLED_SH1106_128X64` | y |
 | `CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI` | y |
+| `BOARD_TYPE` / `BOARD_NAME` (dari `config.json` board, tidak ada di `sdkconfig`) | `raihan-dexter` (29 Des; sebelumnya `bread-compact-wifi`) |
 | `CONFIG_USE_CUSTOM_WAKE_WORD` | y (15 Des; sebelumnya `CONFIG_USE_AFE_WAKE_WORD` + `CONFIG_SR_WN_WN9_HIJASON_TTS2`) |
 | `CONFIG_CUSTOM_WAKE_WORD` / `_DISPLAY` / `_THRESHOLD` | `"hi dexter"` / `"Hi Dexter"` / 15 |
 | `CONFIG_SR_MN_EN_MULTINET7_QUANT` | y (model Cina: None) |
@@ -241,6 +249,7 @@ Opsi yang **belum** diubah, untuk nanti:
 ### Flash & log
 - **Utama:** `idf.py -p COM5 flash monitor` — tulis per-partisi, **NVS tidak tertimpa** (kredensial WiFi aman).
 - Cadangan: esptool-js (espressif.github.io/esptool-js), `merged-binary.bin` @ **0x0**, port CH343. Gagal Connect → tahan BOOT. Ini menimpa seluruh flash.
+- **Rilis publik [`v0.2.0`](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases/tag/v0.2.0) (29 Des):** `dexter-v0.2.0-esp32s3-n16r8.bin` = build kesebelas (fork `b34642f`), 11.419.962 byte, SHA-256 `67437d38…8f36`. File lokal di `dist/v0.2.0/`, catatan rilis di `dist/RELEASE_NOTES_v0.2.0.md` (di-ignore git). Di-flash ke Dexter lewat esptool-js (75 dtk, md5 cocok) dan dites kayak pengguna baru di server resmi. Yang dari v0.1.0 harus ganti touch pad ke tombol dulu.
 - **Rilis publik [`v0.1.0`](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases/tag/v0.1.0) (15 Des):** `dexter-v0.1.0-esp32s3-n16r8.bin` = build kelima (fork `4b43b84`) digabung jadi satu image @ 0x0 (cara bikin: `firmware/README.md` → *Making a release image*; file lokal di `dist/`, di-ignore git). Dites di speaker Raihan: lancar. Flash dari 0x0 **menghapus NVS** → Wi-Fi + Custom OTA URL hilang, perangkat di dashboard relay harus di-delete lalu approve ulang (config perangkat ikut hilang → persona dari `server/relay/persona-dexter.md`, Voice Orus, centang Expose Tools). Kode aktivasi `123456` di OLED = kode tetap relay untuk perangkat belum disetujui. Versi di OLED tetap **2.6.0** (`PROJECT_VER` xiaozhi) — jangan diganti: firmware auto-upgrade kalau server OTA melapor versi lebih baru (`application.cc`), angka lebih kecil bisa memicu firmware resmi menimpa Dexter.
 - Log: `idf.py monitor` (keluar `Ctrl+]`) atau Serial Monitor 115200. `>>` = ucapan dikenali (STT), `<<` = jawaban.
 - Kontrol (sejak 21 Des): wake word **"Hi Dexter"** (sejak 15 Des; "Hai Dex" juga nyaut) · **BOOT** atau **Play/Pause** Tunebox klik = mulai/akhiri obrolan (saat masih menyambung = masuk setelan WiFi) · **V+** = volume +10, **V−** = volume −10, tahan = jalan terus · volume juga lewat suara ("turunin ke 50") · tahan BOOT / Play/Pause ±1,5 dtk saat musik = ganti tampilan (playlist → senyum → lirik). **POW** (sejak 28 Des): tahan ±1 dtk = nyala, sentuh = popup baterai, tahan 2 dtk = mati · tahan BOOT waktu Dexter diam = popup baterai. Jangan tahan Play/Pause saat menyalakan (mode download).
@@ -255,6 +264,7 @@ Balik ke popup volume sebelum layar teknis (build keempat, touch sudah benar): s
 **Sejak 16 Des (layar musik):** balik ke Hi Dexter tanpa layar musik (build keenam + WiFi + Custom OTA URL): `python -m esptool --chip esp32s3 -p COM5 -b 921600 write-flash 0x0 D:\VScode\esp-backup\full-16des-hi-dexter-sebelum-layar-musik.bin` (16 MB, dibaca 16 Des ±00.3x).
 **Sejak 22 Des (tombol Tunebox + mode lirik):** balik ke build tombol 21 Des tanpa mode lirik (+ WiFi & Custom OTA URL): `python -m esptool --chip esp32s3 -p COM5 -b 921600 write-flash 0x0 D:\VScode\esp-backup\full-22des-sebelum-lirik.bin` (16 MB, dibaca 22 Des ±14.1x). Relay ikut diubah ke `RELAY_LIRIK=log`: firmware tanpa mode lirik menutup layar musik kalau dapat `#LIRIK`.
 **Sejak 28 Des (tombol POWER + baterai):** balik ke build mode lirik (+ WiFi & Custom OTA URL): `python -m esptool --chip esp32s3 -p COM5 -b 921600 write-flash 0x0 D:\VScode\esp-backup\full-28des-sebelum-tombol-power.bin`. ⚠️ Firmware lama **tidak menahan GPIO 8**: selama saklar daya terpasang, Dexter mati begitu POW dilepas. Sambungkan dulu UPS+ langsung ke 5V Dexter.
+**Sejak 29 Des (nama papan `raihan-dexter`):** balik ke build 28 Des (+ WiFi & Custom OTA URL): `python -m esptool --chip esp32s3 -p COM5 -b 921600 write-flash 0x0 D:\VScode\esp-backup\full-29des-sebelum-tes-rilis.bin` (16 MB, dibaca 29 Des 14.31; sudah dipakai balik sekali). Bedanya cuma nama papan.
 
 ### Koreksi atas catatan lama (1 Des 2026)
 - `wn9_hijason_tts2` **ada** di source — ikut komponen ESP-SR (muncul setelah `set-target`/`reconfigure`), bukan eksklusif builder xiaozhi.me. Terbukti di `scripts/build.py --list-wake-words`. Wake word **tidak hilang** saat build sendiri.
@@ -299,7 +309,7 @@ Sudah dicek: RAM dibersihkan (alkohol 99%), CMOS > 3 V, kapasitor dekat jack DC 
 | SSH | `ssh ai-server@10.42.0.1` dari PowerShell laptop (cadangan: `ssh ai-server@192.168.18.79` via LAN) |
 | Suspend | dimatikan total: `systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target` |
 | Docker | Docker Engine via `get.docker.com`, user di grup `docker`, `hello-world` lolos |
-| Container | `xiaozhi-esp32-server` (8000 WebSocket, 8003 OTA) + `harga-emas` (8090) sejak 5 Des; **`xiaozhi-relay`** (3000: dashboard + OTA + WebSocket, relay Gemini Live) sejak 6 Des. Sejak 15 Des malam relay `network_mode: host` + soket `/run/user/1000/pulse`. Image sejak 22 Des **`e60ce48-r6-lirik`**; image, folder, dan compose lama (r1–r5) disimpan, daftar di bagian 11. Folder `~/xiaozhi-server/`, `restart: always` |
+| Container | `xiaozhi-esp32-server` (8000 WebSocket, 8003 OTA) + `harga-emas` (8090) sejak 5 Des; **`xiaozhi-relay`** (3000: dashboard + OTA + WebSocket, relay Gemini Live) sejak 6 Des. Sejak 15 Des malam relay `network_mode: host` + soket `/run/user/1000/pulse`. Image sejak 28 Des **`e60ce48-r7-iot`**; image, folder, dan compose lama (r1–r6) disimpan, daftar di bagian 11. Folder `~/xiaozhi-server/`, `restart: always` |
 | Soloist (musik) | layanan user `soloist.service` (`~/.config/systemd/user/`), key di `~/xiaozhi-server/soloist.env` (600), data `~/.local/share/soloist`, WebSocket `127.0.0.1:9090`, perangkat Spotify **Dexter**; speaker bayangan `dexter_music` (`~/.config/pipewire/pipewire.conf.d/dexter-music.conf`); `loginctl enable-linger ai-server`; **avahi-daemon dimatikan permanen** (bentrok UDP 5353) |
 | Dari HP di WiFi rumah | `http://192.168.18.79:8090` bisa (tidak ada AP isolation); dari data seluler tidak (Tahap 2) |
 
@@ -624,6 +634,27 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Firmware mode lirik + `on` (22 Des siang–sore):** build kedelapan (bagian 4) di-flash, `RELAY_LIRIK=on` (backup compose di mini PC `docker-compose.yml.r6-log`), offset dicoba 300 (kecepetan) → 1300 (sedikit telat) → **1000** (pas, Raihan). Compose repo disamakan.
 - **Terlihat di log 22 Des (masalah lama):** tepat setelah musik lanjut, Dexter menjawab bunyi ("kurang jelas…"); subtitle jawaban itu menutup layar musik sampai `#MUSIK` berikutnya.
 
+### Modul IoT — relay r7 (28 Des tengah malam)
+
+Modul IoT menyambung sebagai perangkat MCP sendiri: `ws://<mini PC>:3000/mcp?device_id=<id>&token=<token>` (token pertama dikunci ke `device_id`), lalu Approve di tab *MCP Devices* dan dicentang di Config Dexter. Yang pertama: AC workshop (Sharp + Panasonic), hardware belum dirakit.
+
+- **Masalah di r6:** perintah yang tidak dijawab 5 dtk dan perintah yang dibalas error sama-sama sampai ke Gemini sebagai `success: true` → Dexter mengaku berhasil. Modul yang listriknya dicabut tetap dianggap tersambung, dan waktu nyala lagi perintahnya masuk ke sambungan lama yang mati. Volume Dexter kena juga kalau sambungannya putus mendadak.
+- **Perbaikan (`app.js`, tanda `[Raihan] 28 Des 2026`):**
+  - Tidak dijawab 5 dtk, dibalas error / `isError`, atau tidak tersambung → `{ok: false, alasan}` ke Gemini. Khusus yang tidak dijawab: dilarang mengulang sendiri.
+  - Ping `/mcp` tiap 3 dtk dicek balasannya; 3 kali tidak dibalas → diputus (9–12 dtk).
+  - Perangkat dengan ID sama tersambung lagi → sambungan lamanya dilepas. Speaker cuma dicoret dari daftar tool, sesi suaranya tidak diputus.
+  - Data WebSocket yang rusak dari modul/speaker tidak lagi mematikan relay.
+- **Uji tiruan** (relay utuh, Gemini & perangkat tiruan): kode r6 22/38, r7 38/38; modul tiruan 12/12; diulang dengan setelan compose. Skrip: `server/relay/tmp/r7/uji/` (tidak ikut git).
+- **Deploy ±23.45:** staging `baru-r7` (SHA-256 cocok), backup `relay.r6` + `docker-compose.yml.r6` (image `r6-lirik` tetap) → `docker compose up -d --build relay`. Jalan pulang: `cp docker-compose.yml.r6 docker-compose.yml`, `cp relay.r6/app.js relay/app.js`, `docker compose up -d relay`.
+- **Tes speaker 23.49–23.57:** volume, lampu, status baterai normal (perangkat menjawab 6–8 ms). Modul AC tiruan: normal → "Oke, AC udah gue nyalain di suhu 30 derajat Celcius"; diam → setelah 5 dtk "Perintah matiin AC gagal karena perangkatnya nggak merespons"; error → "gagal karena pemancar IR-nya nggak respons".
+- **Modul tiruan** (`server/relay/tmp/r7/modul-tiruan.js`, di mini PC `baru-r7/`): `docker run --rm -it --network host -v ~/xiaozhi-server/baru-r7:/tes:ro xiaozhi-relay-raihan:e60ce48-r7-iot node /tes/modul-tiruan.js`, lalu ketik `n` / `d` / `e`. Tool-nya bernama `atur_ac`, jadi hapus `modul-tiruan` dari dashboard sebelum modul asli dipasang.
+- **Syarat buat firmware modul:** `device_id` unik (dua modul ber-ID sama saling memutus) · loop tidak tertahan > 9 dtk (ping tidak terbalas) · jawab perintah < 5 dtk.
+- **Terlihat waktu tes, belum dikerjakan:**
+  1. Modul mati sebelum sesi dibuka → tool-nya tidak didaftarkan ke Gemini → Dexter kemungkinan bilang fiturnya belum ada (belum dites).
+  2. Dexter kadang ngomong sebelum tool dipanggil (volume: suara mulai 0,2 dtk lebih dulu, kalimatnya kedobel) → bisa bilang "udah" lalu "gagal". Tidak terjadi di tes modul AC.
+  3. Suhu dikarang: "nyalain AC" tanpa suhu → sekali Dexter nanya, sekali langsung mengisi 22.
+  4. Suara latar di atas ambang menahan "selesai ngomong" (37,5 dtk) — masalah yang sama dengan ruangan ramai 15 Des (bagian 9).
+
 ---
 
 ## 7. Keputusan yang sudah diambil
@@ -664,15 +695,17 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - **Mic: INMP441 tetap**, dipasang di lubang mic bawaan Tunebox (searah driver; rencana lubang jack + gasket batal); AEC ditunda ke PCB cetak / modul ber-AEC — 21–22 Des.
 - **Fase 3 diubah:** PCB bolong + boks Tunebox, seri build selesai di EP 15; EP 13–15 format POV — 21 Des. Sejak 23 Des storytelling (VO) format utama, POV kedua.
 - **Musik: penyanyi dari Spotify Web API** kalau Soloist tidak mengirim; **lirik dari LRCLIB** lewat relay (`RELAY_LIRIK=on`, `LIRIK_OFFSET_MS=1000`); mode lirik di OLED (baris sekarang + berikut, animasi naik; tanpa lirik → playlist; tahan BOOT muter 3 mode) — 22 Des (bagian 6 *Bagian 7*).
+- **Modul IoT = perangkat MCP lewat relay** (WebSocket `/mcp`), bukan MQTT; yang pertama AC workshop. Perintah yang tidak dijawab, ditolak, atau perangkatnya tidak tersambung dilaporkan gagal, dan perintah yang tidak dijawab tidak diulang sendiri (ON/OFF AC bisa toggle) — 28 Des (bagian 6, *Modul IoT*).
+- **Nama papan firmware: `raihan-dexter`**, bukan `bread-compact-wifi`, supaya OTA server resmi tidak menimpa Dexter. `PROJECT_VER` tetap 2.6.0. Image rilis dites dulu di server resmi sebelum terbit — 29 Des (bagian 4).
 
 ## 8. Belum diputuskan
 
 - Mic jangka panjang (INMP441 dipakai dulu, 21 Des): ReSpeaker Lite (modul, AEC di chip) vs ES7210 + 2 mic (PCB cetak); AEC software di xiaozhi belum dicek
 - 1S2P (dipakai dulu, modul UPS 2 holder) vs 1S4P → setelah ukur pemakaian; driver final (Tunebox sekarang vs Dayton DMA58-4 + passive radiator); ~~modul daya~~ (LX-2BUPS, 20 Des); ~~1 vs 2 MAX98357A~~ (2, 21 Des)
-- Saklar on/off: tombol POWER Tunebox + P-MOSFET (GPIO 39 sudah disiapkan)
+- ~~Saklar on/off: tombol POWER Tunebox + P-MOSFET (GPIO 39 sudah disiapkan)~~ ✓ 28 Des (bagian 4)
 - LLM final: `gemini-3.5-flash-lite` (500 RPD) vs `gemini-3.8-flash` (20 RPD); mode "thinking". Jeda 8–12 dtk kemungkinan di TTS (tes 8e) — TTS tetap Edge atau ganti
 - Persona Dexter (prompt): nama Dexter + gaya gue/lu sudah (8 Des); larangan mengarang aksi/ingatan + minta ulang kalau kepotong sudah jadi aturan relay (9 Des); sisa: jangan menjanjikan fitur yang belum ada
-- ~~Wake word custom "Dexter"~~ → **"Hi Dexter"** jalan 15 Des (MultiNet, threshold 15). Sisa: rilis v0.2.0 dengan Hi Dexter
+- ~~Wake word custom "Dexter"~~ → **"Hi Dexter"** jalan 15 Des (MultiNet, threshold 15), ikut rilis v0.2.0 (29 Des)
 - Tahap 2 server: VPS vs Cloudflare Tunnel
 - Sumber berita untuk plugin (harga emas sudah: ADR 0011)
 - **Google Search grounding**: ditunda 5 Des (tidak bisa lewat endpoint kompatibel OpenAI; Gemini 3 free tier 0, berbayar $14/1.000 setelah 5.000/bulan). **Update 6 Des:** lewat Gemini Live 2.5 native audio gratis 1.500/hari, terbukti di relay & speaker.
@@ -706,7 +739,7 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - ~~Hapus `.git/stale-HEAD-lock-20261206` & `.git/stale-maintenance-lock-20261206`~~ — sudah tidak ada (dicek 15 Des). 15 Des: `index.lock` nyangkut sejak 12 Des 00.24 di `.git/modules/firmware/xiaozhi-esp32/` → dihapus setelah cek tidak ada proses git.
 - Sapaan & wake word bawaan **server xiaozhi lama** masih Mandarin (lihat langkah 6) — hanya perlu dibereskan kalau server lama dipakai lagi (speaker sekarang lewat relay).
 - `12 updates` di mini PC: jalankan `apt upgrade` di terminal mini PC langsung, bukan lewat SSH hotspot.
-- **Relay di ruangan ramai (15 Des, speaker di WiFi lain 192.168.0.x):** jawaban telat ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit nangkep obrolan sekitar (VAD relay tidak pernah lihat hening). Bersamaan firmware log `EspTcp: Send failed ... errno=11` dan `TCP receive failed ... errno=104` — cek ulang di WiFi rumah.
+- **Relay di ruangan ramai (15 Des, speaker di WiFi lain 192.168.0.x):** jawaban telat ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit nangkep obrolan sekitar (VAD relay tidak pernah lihat hening). Bersamaan firmware log `EspTcp: Send failed ... errno=11` dan `TCP receive failed ... errno=104` — cek ulang di WiFi rumah. **Terulang di rumah 28 Des:** "matiin lampu" baru diproses setelah 37,5 dtk (derau median 480–646, ambang 542).
 - Persona bocor (15 Des): "**Kamu** tertarik coba…" dan "(Sumber: Wikipedia)" ikut diucapkan.
 - ~~Hapus `sdkconfig.sebelum-hi-dexter` & `sdkconfig.hi-dexter-manual` di `firmware/xiaozhi-esp32` (salinan pembanding 15 Des, tidak ikut git)~~ ✓ dihapus 17 Des.
 - **Spotify — selesai 16 Des dini hari:** ~~(1) musik lebih keras~~ (r3) · ~~(2) shot before~~ · ~~(3) layar musik OLED~~ (build ketujuh) · ~~(4) Hi Dexter di atas musik keras~~ (tembus, agak budeg) · ~~(5) README relay musik~~ · ~~(6) bersihkan tes~~.
@@ -715,13 +748,14 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
   2. ~~Relay: musik lanjut otomatis setelah disela~~ ✓ r4 17 Des. Sisa: ganti tampilan musik lewat suara (ide Raihan).
   3. Sesi lain: rapikan mini PC (`harga-emas` & server xiaozhi lama → `profiles`; `relay.r1` + image r1 kalau r3 sudah stabil).
   4. Tahap 2 lagu dari HP: speaker bangun sendiri saat Dexter dipilih / diputar dari HP (butuh firmware).
-  5. Bersih-bersih setelah r5 stabil — mini PC: `baru-r4`, `baru-r5`, `~/relay-node_modules.tgz`, `~/log-r4-tes.txt`, lalu `relay.r3`/`relay.r4` + image r1/r2-musik; setelah r6 stabil juga `baru-r6`; laptop: isi `server/relay/tmp/` (`r4/`, `r5/`, `r6/`, `lirik/`, `relay-node_modules.tgz`, `log-r4-tes.txt`, patch commit 17 Des).
+  5. Bersih-bersih setelah r5 stabil — mini PC: `baru-r4`, `baru-r5`, `~/relay-node_modules.tgz`, `~/log-r4-tes.txt`, lalu `relay.r3`/`relay.r4` + image r1/r2-musik; setelah r6 stabil juga `baru-r6`; setelah r7 stabil `baru-r7`; laptop: isi `server/relay/tmp/` (`r4/`, `r5/`, `r6/`, `lirik/`, `relay-node_modules.tgz`, `log-r4-tes.txt`, patch commit 17 Des); `r7/` disimpan dulu (modul tiruan + skrip uji relay).
   6. ~~**Lirik (22 Des):** firmware mode lirik → flash → `RELAY_LIRIK=on` → setel offset~~ ✓ 22 Des (offset 1000). Sisa: hapus `~/cek_lrclib.py` di mini PC · opsional: offset lirik di tab Suara (tanpa restart) · relay: jawaban Dexter yang keluar saat musik jangan menutup layar musik / jangan menjawab bunyi tepat setelah musik lanjut.
 - **Daya speaker (17 Des malam):** cek jenis "mati" di volume penuh (OLED/serial `Brownout`), tes satu driver, ~~putuskan topologi ampli sebelum PCB bolong~~ (2× MAX98357A, 21 Des). Rincian: bagian 3, *Kondisi rakitan breadboard*.
 - **Suara di boks (18 Des):** ~~coba setelan tab Suara yang disarankan~~ (dicoba Raihan, dibahas 22 Des), Tes 1 cabut satu driver (polaritas + beban 4 Ω), goyang jumper. Rincian: bagian 3, *Analisis suara EP 12*.
 - **Fase 3 (21 Des):** sekrup tutup boks belum kepasang (rekaman EP 15, 23–24 Des) · catat apa saja yang sudah terpasang di PCB bolong (cek waktu bongkar EP 14) · continuity warna kabel tombol → V−/PP/V+/POW · ~~firmware tombol (aktif LOW)~~ ✓ (uji lulus, di-push 22 Des) · tes modul UPS: tanpa charger aman, tidak drop (22 Des); cabut USB saat musik jalan aman (23 Des); angka UPS+ di volume penuh (USB nyolok vs dicabut) & lama tahan baterai belum diukur · **glitch WiFi: tes buka vs tutup boks & betulkan posisi antena** (tidak sempat terekam buat EP 15) · cek tulisan baterai Tunebox (kalau mau dipakai) · ~~beli modul daya~~ (LX-2BUPS) · cek AEC software di kode xiaozhi.
 - **Daya & baterai (28 Des), sisa:** tegangan popup vs multimeter → isi `BATTERY_KOREKSI` · 5V Dexter dan tegangan source–drain IRF4905 di volume penuh (target 5V Dexter ≥ 4,4 V) · peringatan 20%/10% & mati otomatis 3,3 V di baterai asli · lama tahan baterai · ganti AO3401A (gate balik ke 10k) · gambar `wiring.svg` belum memuat saklar & baca baterai.
-- Rilis `v0.2.0` (Hi Dexter, layar musik & lirik, tombol aktif LOW, tombol POWER + baterai): image gabungan + uji di speaker, cara di `firmware/README.md`.
+- ~~Rilis `v0.2.0` (Hi Dexter, layar musik & lirik, tombol aktif LOW, tombol POWER + baterai): image gabungan + uji di speaker~~ ✓ 29 Des (bagian 4, *Flash & log*).
+- **IoT — AC workshop:** ~~relay lapor berhasil walau modul diam~~ ✓ r7 (28 Des). Berikutnya: rekam kode remote Sharp & Panasonic → pengirim IR → firmware modul → tes suara. Sisa relay yang ketahuan waktu tes r7: bagian 6, *Modul IoT*.
 - ~~**Sebelum push (22 Des):** samakan README & `wiring.svg` dengan tombol Tunebox~~ ✓ 22 Des sore (juga 2× MAX98357A, modul UPS, mode lirik). Di-push 22 Des: fork (`31fc3e8`, `f7bfba4`), lalu repo utama (`b2c2e64`).
 
 ## 10. Risiko
@@ -758,8 +792,8 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 - Laptop Windows (Git Bash/MINGW64 + PowerShell). Repo **`D:\VScode\Speaker-AI-Esp32`** (pindah 22 Nov dari path berspasi), GitHub **`RaihanAlfarij/speaker-ai-esp32`** (branch main, MIT).
 - Port speaker: **COM5** (CH343).
 - Server: mini PC `~/xiaozhi-server/` (salinan dari repo `server/`, ditambah `data/.config.yaml`, `harga-emas.env`, `harga-emas-data/` yang tidak ada di repo). Relay: `relay.env` (rahasia) + volume Docker `relay-data` juga hanya di mini PC. Halaman tes: `D:\digital-human`.
-- Relay di mini PC (22 Des): image yang jalan **`xiaozhi-relay-raihan:e60ce48-r6-lirik`**; image lama `r1`, `r2-musik`, `r3-keras`, `r4-lanjut`, `r5-suara`; sumber & compose lama `relay.r1`–`relay.r5`, `docker-compose.yml.r1`–`.r5`. Setelan tuning tersimpan di volume `relay-data` (`suara.json`).
-- Backup firmware: `D:\VScode\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume), `xiaozhi-app-9des-volume.bin` (build keempat — popup volume, sebelum layar teknis), `xiaozhi-app-9des-layar-teknis.bin` (build kelima — layar teknis Dexter, sebelum Hi Dexter), `full-15des-sebelum-hi-dexter.bin` (flash penuh 16 MB, 15 Des — build kelima + WiFi & Custom OTA URL; satu-satunya jalan balik penuh dari Hi Dexter), `full-16des-hi-dexter-sebelum-layar-musik.bin` (flash penuh 16 MB, 16 Des — build keenam Hi Dexter + WiFi & Custom OTA URL, sebelum layar musik), `full-22des-sebelum-lirik.bin` (flash penuh 16 MB, 22 Des — build tombol Tunebox 21 Des + WiFi & Custom OTA URL, sebelum mode lirik), `full-28des-sebelum-tombol-power.bin` (flash penuh 16 MB, 28 Des — build mode lirik 22 Des + WiFi & Custom OTA URL). Foldernya dulu di `D:\esp-backup\`; ketahuan sudah pindah 28 Des (devlog lama masih memakai path itu).
+- Relay di mini PC (28 Des): image yang jalan **`xiaozhi-relay-raihan:e60ce48-r7-iot`**; image lama `r1`, `r2-musik`, `r3-keras`, `r4-lanjut`, `r5-suara`, `r6-lirik`; sumber & compose lama `relay.r1`–`relay.r6`, `docker-compose.yml.r1`–`.r6`. Setelan tuning tersimpan di volume `relay-data` (`suara.json`).
+- Backup firmware: `D:\VScode\esp-backup\` — `xiaozhime-v2.6.0-hijason.bin` (flash penuh versi xiaozhi.me, 1 Des) dan `xiaozhi-app-8des-ting.bin` (partisi app build kedua, 8 Des), `xiaozhi-app-8des-muka.bin` (partisi app build ketiga — muka Dexter, sebelum popup volume), `xiaozhi-app-9des-volume.bin` (build keempat — popup volume, sebelum layar teknis), `xiaozhi-app-9des-layar-teknis.bin` (build kelima — layar teknis Dexter, sebelum Hi Dexter), `full-15des-sebelum-hi-dexter.bin` (flash penuh 16 MB, 15 Des — build kelima + WiFi & Custom OTA URL; satu-satunya jalan balik penuh dari Hi Dexter), `full-16des-hi-dexter-sebelum-layar-musik.bin` (flash penuh 16 MB, 16 Des — build keenam Hi Dexter + WiFi & Custom OTA URL, sebelum layar musik), `full-22des-sebelum-lirik.bin` (flash penuh 16 MB, 22 Des — build tombol Tunebox 21 Des + WiFi & Custom OTA URL, sebelum mode lirik), `full-28des-sebelum-tombol-power.bin` (flash penuh 16 MB, 28 Des — build mode lirik 22 Des + WiFi & Custom OTA URL), `full-29des-sebelum-tes-rilis.bin` (flash penuh 16 MB, 29 Des — build tombol POWER 28 Des + WiFi & Custom OTA URL, sebelum tes rilis v0.2.0). Foldernya dulu di `D:\esp-backup\`; ketahuan sudah pindah 28 Des (devlog lama masih memakai path itu).
 - Peta repo: `CLAUDE.md` (pintu masuk) · `docs/catatan/` (status terkini: `teknis.md`, `konten.md`) · `docs/PRD.md` (spesifikasi) · `docs/hardware/` (pinout, power, bom) · `hardware/schematics/` (wiring.svg) · `firmware/README.md` (panduan build, EN; versi lama `docs/arsip/build-firmware-22nov.md`) · `docs/devlog.md` (log harian, terbaru di atas) · `docs/decisions/` (ADR 0001–0014) · `docs/sessions/` (brief lintas proyek: plugin harga emas ⇄ Artharium) · `firmware/xiaozhi-esp32` (submodule) · `server/` (compose, Dockerfile, config contoh tanpa key, plugin `get_gold_price`, layanan `harga-emas`, tes Gemini Live `tes-live/` + sampel suara `sampel_suara.py`, relay Gemini Live `relay/`) · `docs/arsip/` (dokumen lama, jangan dipakai sebagai acuan).
 
 ---
@@ -787,4 +821,5 @@ Soloist = klien Spotify Connect resmi tanpa layar (diumumkan 13 Agt 2026): Linux
 | 21 Des | Wiring disepakati: 2× MAX98357A, tombol Tunebox (V− 47, V+ 40, PP 0, POW 39), mic INMP441 di lubang jack, IP2312 cuma colokan USB-C. Malam: **Dexter pindah ke PCB bolong + boks Tunebox** (tanpa shot). Glitch: suara + musik hilang bareng, musik mandek lalu ngebut (dugaan WiFi/antena). Fase 3 diubah → EP 13–15 format POV |
 | 22 Des | **EP 13 tayang sebagai Trial Reel IG** (POV, 22 dtk). Konfirmasi hardware: 2× MAX98357A terpasang, mic di lubang mic bawaan (searah driver), tombol Tunebox normal semua, jalan dari baterai aman. Firmware tombol di-commit di fork. Siang: **relay r6-lirik** — penyanyi lagu berikutnya dari Spotify Web API (layar playlist beres), lirik LRCLIB mode `log` (4/4 lagu ketemu); desain mode lirik OLED diputuskan; sore **firmware mode lirik** (build kedelapan, fork `f7bfba4`) di-flash, `RELAY_LIRIK=on`, offset 1000 ms; fork & repo utama di-push |
 | 23–26 Des | Rekam EP 13–15 storytelling: USB dicabut 2 kali, sekali pas musik jalan → Dexter tetap nyala dari baterai. **EP 13 storytelling tayang 24 Des, EP 14 tayang 26 Des**; EP 15 (boks Tunebox) selesai diedit, belum tayang. Firmware & relay tidak berubah |
-| 28 Des | Dini hari–siang: PRD, bom, ADR 0012–0014 dikejar. ±16.00: **EP 15 tayang**. Malam: **tombol POWER + indikator baterai** dirakit dan di-flash (saklar P-MOSFET ditahan GPIO 8, baterai GPIO 9, charger GPIO 10, ikon di muka diam/playlist/lirik) |
+| 28 Des | Dini hari–siang: PRD, bom, ADR 0012–0014 dikejar. ±16.00: **EP 15 tayang**. Malam: **tombol POWER + indikator baterai** dirakit dan di-flash (saklar P-MOSFET ditahan GPIO 8, baterai GPIO 9, charger GPIO 10, ikon di muka diam/playlist/lirik). Tengah malam: **relay r7-iot** — perintah ke perangkat yang gagal dilaporkan gagal, modul mati ketahuan 9–12 dtk; lulus tes suara pakai modul AC tiruan |
+| 29 Des | **Rilis firmware `v0.2.0`** (Hi Dexter, layar musik & lirik, tombol volume, POWER + baterai). Ketahuan sebelum terbit: Dexter masih melapor sebagai papan bawaan xiaozhi, jadi bisa ketimpa OTA server resmi → nama papan sendiri `raihan-dexter` (fork `b34642f`), image dites di server resmi. README dan foto depan diperbarui |

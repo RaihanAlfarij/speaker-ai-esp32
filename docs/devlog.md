@@ -4,6 +4,55 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-29 (siang) — Rilis firmware v0.2.0
+
+- **Isi:** semua yang jalan di Dexter sejak v0.1.0: Hi Dexter, layar musik & lirik, tombol volume, tombol POWER + baterai. `dexter-v0.2.0-esp32s3-n16r8.bin`, 11.419.962 byte, SHA-256 `67437d38…8f36`.
+- **Ketahuan sebelum terbit:** firmware masih melapor sebagai papan bawaan `bread-compact-wifi` versi 2.6.0, sementara xiaozhi v2.6.1 keluar 25 Des. Di server resmi, firmware custom bisa ketimpa lewat OTA. Nama papan diganti jadi `raihan-dexter` (fork `b34642f`, cuma `config.json`), lalu build ulang.
+- **Dites kayak pengguna baru:** backup flash penuh → image di-flash lewat esptool-js (75 dtk) → server resmi, Custom OTA URL kosong. Log: `SKU=raihan-dexter`, `Current is the latest version`. Hi Dexter, ngobrol, tombol volume, dan baterai jalan.
+- **"Dia balik ke Jason":** normal. Nama dan persona datang dari akun xiaozhi.me, "Dexter" cuma ada di relay sendiri. Sekarang ditulis di README.
+- **Dexter dikembalikan** dari backup, normal lagi (dilaporkan Raihan ±15.00). Belum dipastikan build rilis sudah di-flash lagi sesudahnya; bedanya cuma nama papan.
+- **Repo:** README depan dan `firmware/README.md` pindah ke v0.2.0, peringatan wiring v0.1.0 di README depan dibuang, foto depan jadi Dexter di boks (diambil dari klip musik EP 15).
+- **Terbit 15.14** lewat `gh release create`, tag `v0.2.0` di commit `0e8b6da`. Dicek dari luar: file yang di-download cocok SHA-256, tautan ke repo di catatan rilis kebuka semua.
+- **Kelewat:** commit rilisnya cuma memuat 4 dari 8 file. Foto README dan tiga catatan ketinggalan, jadi foto di halaman depan sempat kosong. Disusul commit kedua, tag tidak digeser. Lain kali cek `git status -s` sebelum commit.
+- **Belum dibuktikan:** apakah v0.1.0 memang bakal ditimpa server resmi.
+- **Bahan konten:** belum dicatat.
+- **Berikutnya:** rekam kode remote AC Sharp & Panasonic (ESP32 WROOM-32 + VS1838B).
+
+**File:** fork — `main/boards/bread-compact-wifi/config.json`; repo — `README.md`, `firmware/README.md`, `docs/hardware/pinout.md`, `hardware/photos/dexter.jpg` (baru), `docs/catatan/teknis.md`, `CLAUDE.md`, devlog ini. Lokal: `dist/v0.2.0/`, `dist/RELEASE_NOTES_v0.2.0.md`, `D:\VScode\esp-backup\full-29des-sebelum-tes-rilis.bin`.
+
+---
+
+## 2026-12-29 — Panduan upload YouTube Shorts
+
+- **Dibuat:** `content/panduan-yt-shorts.md` untuk 16 video (Vlog #1–5, EP 06–15, POV): file & sampul yang dipakai, judul, deskripsi, jadwal 30 Des – 9 Jan, langkah YouTube Studio.
+- **Temuan:** Short di atas 1 menit yang kena klaim hak cipta diblokir di semua negara. EP 11 (64,6 dtk, dua lagu asli) dipotong; Vlog #1–5 juga di atas 1 menit, dicek lewat *Checks*.
+- **EP 12:** pakai `master.mp4`, bukan `master HP.mp4` (bitrate 3,8 Mbps, file lain ±12).
+- **EP 11 versi Shorts:** 54,7 dtk, −12,0 LUFS / TP −1,4. Dibuang dtk 36,23–46,07 (dua mode layar). Titik awalnya maju 0,37 dtk dari rencana 36,6 supaya loncatan lagu honeybee pas satu birama (±1,82 dtk). Dipotong dari master HP dengan ffmpeg; master dan draft CapCut tidak berubah (SHA-256 sama).
+- **Diubah Raihan:** mulai dari Vlog #4, bukan Vlog #1, supaya grid di HP pas 3-3 (Vlog #4 – EP 15 = 12 video). Vlog #1–3 dilewati, POV ditahan sampai ada tiga.
+- **Profil channel YouTube sudah diisi lewat Chrome Raihan:** nama `Raihan Alfarij | Hardware Engineer`, handle `@raihan.alfarij`, bio ikut IG, link IG/TikTok/GitHub, tiga video lama dan playlist musik pribadi jadi *Private* (tidak dihapus). Dicek tanpa login: nama dan handle sudah berubah, channel tampil kosong. Isinya di panduan.
+- Foto profil & banner sudah diganti Raihan, nomor HP sudah terverifikasi (sampul sendiri bisa dipasang). 12 video dikumpulkan di `content/Hasil/_upload-yt/` (hard link, bernomor sesuai urutan tayang), karena tool Chrome Claude cuma bisa mengirim file sampai 10 MB: Raihan yang drag videonya, Claude yang isi teks, sampul, dan jadwal.
+- **Terjadwal 10 video:** Vlog #4, Vlog #5, EP 06 (30 Des 19.00/19.15/19.30), lalu EP 07–13 satu per hari jam 19.00 (31 Des – 6 Jan). Daftar Shorts dicek ulang: semuanya *Dijadwalkan*, tanggal benar. Pemeriksaan hak cipta sepuluh-sepuluhnya bersih, termasuk EP 11–13 yang ada lagu aslinya (kata YouTube belum final).
+- **Mentok batas harian YouTube:** upload berhenti setelah 10 video, sampul setelah 2 (Vlog #4 dan EP 06).
+- **Belum:** upload + jadwal EP 14 (7 Jan) dan EP 15 (8 Jan) · sampul Vlog #5 dan EP 07–15.
+
+**File:** `content/panduan-yt-shorts.md` (baru), devlog ini. Di luar git: `content/Hasil/EP 11 + Claude Edit/EP 11 + Claude Edit - master Shorts.mp4` (baru).
+
+---
+
+## 2026-12-28 (tengah malam) — Relay r7: perintah yang gagal dilaporkan gagal
+
+- **Masalah:** perangkat yang diam 5 dtk atau membalas error sama-sama dilaporkan "berhasil" ke Gemini, jadi Dexter ikut bilang berhasil. Modul yang listriknya dicabut tetap dianggap tersambung, dan waktu nyala lagi perintahnya nyasar ke sambungan lama.
+- **Relay `r7-iot`:** yang gagal dilaporkan gagal + alasannya · balasan ping dicek (putus setelah 9–12 dtk) · sambungan lama dilepas waktu perangkat tersambung lagi · data rusak dari modul tidak lagi mematikan relay. Rincian: `teknis.md` bagian 6, *Modul IoT*.
+- **Uji tiruan:** kode r6 22/38, r7 38/38, modul tiruan 12/12.
+- **Deploy ±23.45** (backup `relay.r6` + `docker-compose.yml.r6`, SHA-256 cocok). **Tes suara lulus:** volume & lampu normal (perangkat menjawab 6–8 ms); modul AC tiruan dibikin diam → "Perintah matiin AC gagal karena perangkatnya nggak merespons."
+- **Terlihat, belum dikerjakan:** modul mati sebelum sesi dibuka → tool-nya tidak terdaftar · Dexter kadang ngomong sebelum tool dipanggil · suhu AC dikarang kalau tidak disebut · suara latar menahan "matiin lampu" 37,5 dtk.
+- **Bahan konten:** belum dicatat.
+- **Berikutnya:** rekam kode remote dua AC kalau komponennya lengkap; kalau belum, rilis firmware v0.2.0 dulu.
+
+**File:** `server/relay/app.js`, `server/docker-compose.yml`, `server/relay/README.md`, `docs/catatan/teknis.md`, devlog ini. Lokal: `server/relay/tmp/r7/` (staging, modul tiruan, skrip uji).
+
+---
+
 ## 2026-12-28 (malam) — Tombol POWER + indikator baterai jalan di Dexter
 
 - **Saklar daya:** P-MOSFET di jalur UPS+ → Dexter. POW menyalakan, firmware menahan lewat GPIO 8. Sementara IRF4905 (AO3401A belum ada).

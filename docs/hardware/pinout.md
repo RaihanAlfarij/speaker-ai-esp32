@@ -4,7 +4,7 @@
 
 Mengikuti board profile `bread-compact-wifi` di xiaozhi-esp32 (`main/boards/bread-compact-wifi/config.h`, fork `RaihanAlfarij/xiaozhi-esp32` branch `speaker-ai`). Baris bertanda **(mod)** adalah perubahan kita dari config asli. Status: 28 Des 2026 (tombol POWER, saklar daya, dan baca baterai terpasang). Diagram di atas: kondisi 22 Des (PCB bolong di boks Tunebox), **belum memuat saklar daya & baca baterai** — rangkaiannya di [`power.md`](power.md).
 
-> **Rilis `v0.1.0` masih memakai TTP223** (`TOUCH_ACTIVE_HIGH true`). Branch `speaker-ai` memakai tombol Tunebox sejak fork `31fc3e8` (22 Des). Rincian: [`teknis.md`](../catatan/teknis.md) bagian 3, *Fase 3*.
+> **Rilis `v0.1.0` memakai TTP223** (`TOUCH_ACTIVE_HIGH true`). Rilis `v0.2.0` dan branch `speaker-ai` memakai tombol Tunebox (sejak fork `31fc3e8`, 22 Des). Rincian: [`teknis.md`](../catatan/teknis.md) bagian 3, *Fase 3*.
 
 | Modul | Pin modul | GPIO | Daya | Catatan |
 |---|---|---|---|---|

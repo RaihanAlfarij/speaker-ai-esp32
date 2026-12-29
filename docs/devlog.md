@@ -4,6 +4,38 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-30 (dini hari) — EP 16 selesai diedit, siap posting
+
+- **Alur (29–30 Des):** brief → VO direkam Raihan → pratinjau HP (4 versi) → draft ditulis ke project CapCut kosong → ditambal 2 kali → ekspor → cek → master. 55,1 dtk, 19 klip, CapCut free tanpa aset Pro. **Belum diposting.**
+- **Beda dari brief:** lewat 1,1 dtk dari batas 54, karena popup batre dan jawaban utuh "dari Muslih Fvnky" dipertahankan · "galau mulu lu" dibuang · tiap hitungan 1/5–4/5 dikasih teks perintahnya · penutup pakai suara meme tidur.
+- **Masalah:** tabel harga emas kelihatan glitch di CapCut. Sebabnya geseran tabel terlalu cepat (±10 frame) dan Dexter nongol 0,2 dtk sebelum transisi. Tabelnya sekarang diam dan langsung dipotong ke klip berikutnya.
+- **Salah langkah:** dengkur buatan Claude dua kali tidak kepakai. Yang dipakai mp3 dari Raihan.
+- **Cek ekspor:** semua kalimat utuh di transkrip, kecuali "Siap" yang memang dibuat pelan. Tidak ada IP, email, atau nama WiFi di layar.
+- **Master:** −12,0 LUFS, puncak −1,4 dB, geseran keras-pelan terbesar 1,1 dB.
+- **Sampul:** A `5 PERINTAH,` / `SANGGUP SEMUA NGGAK?` (pilihan Raihan). Caption IG & TikTok siap.
+- **Berikutnya:** posting → catat tanggal tayang di `konten.md` → Insight ≥ 24 jam. EP 17 = AC-nya nyala beneran.
+
+**File:** `content/episodes/ep-16.md`, `docs/catatan/konten.md`, `CLAUDE.md` (larangan pindah folder sampai `EP #16`), devlog ini. Di luar git: `content/Hasil/EP 16 + Claude Edit/`, `content/Footage/EP #16/`.
+
+---
+
+## 2026-12-30 (dini hari) — Modul AC: dua AC nurut dari ESP32
+
+- **Remote terekam (29 Des sore):** Sharp = `SHARP_AC` A907, ON dan OFF kodenya beda. Panasonic = `PANASONIC_AC32`, **ON/OFF toggle** (kode sama persis). COOL 24 °C cocok di dua-duanya; kipas AUTO cocok di Panasonic, di Sharp kerekam paling kencang.
+- **Pengirim dirakit:** 2 LED IR, 2N2222 (pengganti BC547, kaki E-B-C), 47 Ω, 1k, elko. GPIO 25 Sharp, 26 Panasonic, 1838 di 27.
+- **Hasil ke AC (dilihat Raihan):** Sharp nyala, ganti suhu, mati: nurut. Panasonic 10 perintah kipas dan 6 ON/OFF: nurut semua setelah LED-nya lurus. Dari ±45° sering kelewat.
+- **Salah tebak yang kebukti di log:** "pulsa melebar karena silau" (ternyata 1–3 spasi lewat batas library, isinya benar) dan lampu meja (tidak ngaruh).
+- **Bug program tes, sudah diperbaiki:** Backspace dan tombol panah bikin perintah ditolak · tulisan "isi sama" muncul padahal tidak ada yang dibandingkan (16 baris log 00.55–00.58).
+- **PlatformIO:** compile pertama gagal, pustaka esptool tidak ikut terpasang. Cara beresin ada di `teknis.md`.
+- **Ide Raihan:** tes pakai kipas kencang/pelan daripada nunggu bip. Lebih jelas, dan tidak toggle.
+- **Bahan konten:** shot "before" EP 16 dan footage-nya sudah direkam (kata Raihan).
+- **Posisi LED:** dicari Raihan waktu pemasangan.
+- **Berikutnya:** firmware modul (WiFi + relay) dan tes suara.
+
+**File:** `docs/catatan/teknis.md`, devlog ini. Lokal, belum masuk git: `server/relay/tmp/kirim-ac/`, `server/relay/tmp/rekam-remote-ac/`.
+
+---
+
 ## 2026-12-29 (malam) — Insight EP 15 ±30 jam: 12.906 tayangan, EP 14 lewat 151 rb
 
 - **EP 15 (IG 22.13):** 8.461 pemirsa, waktu nonton 28 dtk (61%), skip 26,8%, follow 31, komentar 24, simpan 39, bagikan 5. Nomor dua di seri ini, ±7× reel biasa.

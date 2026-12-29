@@ -14,6 +14,8 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 - **Repo:** README depan dan `firmware/README.md` pindah ke v0.2.0, peringatan wiring v0.1.0 di README depan dibuang, foto depan jadi Dexter di boks (diambil dari klip musik EP 15).
 - **Terbit 15.14** lewat `gh release create`, tag `v0.2.0` di commit `0e8b6da`. Dicek dari luar: file yang di-download cocok SHA-256, tautan ke repo di catatan rilis kebuka semua.
 - **Kelewat:** commit rilisnya cuma memuat 4 dari 8 file. Foto README dan tiga catatan ketinggalan, jadi foto di halaman depan sempat kosong. Disusul commit kedua, tag tidak digeser. Lain kali cek `git status -s` sebelum commit.
+- **Di-push:** fork `b34642f` (15.02), repo utama `0e8b6da` dan `50305a4` (15.20). Foto di halaman depan sudah dicek muncul.
+- **v0.1.0:** peringatan buat halaman rilisnya disiapkan di `dist/RELEASE_NOTES_v0.1.0-peringatan.md` (bisa ketimpa firmware bawaan di server resmi, tombolnya beda dari v0.2.0). Dipasang Raihan lewat `gh release edit`.
 - **Belum dibuktikan:** apakah v0.1.0 memang bakal ditimpa server resmi.
 - **Bahan konten:** belum dicatat.
 - **Berikutnya:** rekam kode remote AC Sharp & Panasonic (ESP32 WROOM-32 + VS1838B).

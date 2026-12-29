@@ -142,6 +142,13 @@ Retensi (diukur dari piksel grafik, ± beberapa persen):
 
 - Penonton baru pergi lagi begitu ajakan like/share/follow muncul (dtk 46 → 50: 30% → ±14%).
 
+**±5 hari (29 Des 22.13)** — screenshot di `content/Hasil/IG RAIHAN/`
+
+- 8.170 tayangan (IG 5.145 + FB 3.025), 3.874 pemirsa, waktu nonton 23 dtk (46%), skip 30,6%, suka 207 (4,6%), simpan 25 (0,6%), bagikan 5, posting ulang 5, follow 7 (0,18%).
+- **Naik lagi sejak ±27 Des, sesudah EP 14 rame:** 37,1% tayangannya dari Profil, Tab Reels tinggal 46,4%.
+- Retensi: 3 dtk 73% · 5 dtk 61% · 10 dtk 49% · 14 dtk 46% · 28 dtk 41% · 46 dtk 36%. Semua titik naik 5–12 poin dari ±9 jam. Gambarnya kecil, jadi ± beberapa persen.
+- **Komentar masih 0** dari 3.874 pemirsa. Cek apakah komentarnya kematiin.
+
 ## EP 14 — kabel powernya gue cabut
 
 **Teks pembuka:** `KABELNYA GUE CABUT` / `DEXTER MATI NGGAK?`
@@ -233,17 +240,22 @@ Lagu: The End Of The World (SIENNA SPIRO)
 
 **EP 14 diposting biasa, bukan Trial** (keputusan Raihan 25 Des; EP 15 juga). Tabel di bawah tetap dipakai buat mencatat angkanya. **Tayang: 26 Des ±19.00** (dibaca dari grafik Insight; rencananya Min 27 Des).
 
-| Angka | Patokan | ±3,5 jam (26 Des 22.35) | ±5 jam (27 Des 00.02) | 24 jam | ±41,5 jam (28 Des 12.34) | 72 jam |
+| Angka | Patokan | ±3,5 jam (26 Des 22.35) | ±5 jam (27 Des 00.02) | 24 jam | ±41,5 jam (28 Des 12.34) | ±75 jam (29 Des 22.13) |
 |---|---|---|---|---|---|---|
-| Waktu nonton rata-rata | ≥ 22 dtk (50%) | 21 dtk (48%) | **22 dtk (50%), lolos** | tidak dicatat | **29 dtk (66%), lolos** | |
-| Lewati (skip) | ≤ 40% | 18,5% | **20,0%, lolos** | tidak dicatat | **17,0%, lolos** | |
-| Bagikan per pemirsa (kalau pemirsa ≥ 300) | ≥ 0,4% | 3 (0,06%) | 3 (0,04%), belum | tidak dicatat | 128 (0,13%), belum | |
-| Follow per pemirsa (kalau pemirsa ≥ 300) | ≥ 0,45% | 13 (0,25%) | 23 (0,28%), belum | tidak dicatat | 353 (0,35%), belum | |
-| Pemirsa / tayangan | – | 5.252 / 7.450 | 8.313 / 10.758 | tayangan ±98 rb (dibaca dari grafik) | 101.332 / 131.815 | |
+| Waktu nonton rata-rata | ≥ 22 dtk (50%) | 21 dtk (48%) | **22 dtk (50%), lolos** | tidak dicatat | **29 dtk (66%), lolos** | **29 dtk (66%), lolos** |
+| Lewati (skip) | ≤ 40% | 18,5% | **20,0%, lolos** | tidak dicatat | **17,0%, lolos** | **17,1%, lolos** |
+| Bagikan per pemirsa (kalau pemirsa ≥ 300) | ≥ 0,4% | 3 (0,06%) | 3 (0,04%), belum | tidak dicatat | 128 (0,13%), belum | 162 (0,14%), belum |
+| Follow per pemirsa (kalau pemirsa ≥ 300) | ≥ 0,45% | 13 (0,25%) | 23 (0,28%), belum | tidak dicatat | 353 (0,35%), belum | 443 (0,38%), belum |
+| Pemirsa / tayangan | – | 5.252 / 7.450 | 8.313 / 10.758 | tayangan ±98 rb (dibaca dari grafik) | 101.332 / 131.815 | 115.801 / 151.412 |
 
 ### Performa EP 14
 
-Screenshot: `content/Hasil/EP 14 + Claude Edit/`.
+Screenshot: `content/Hasil/EP 14 + Claude Edit/`, yang 29 Des di `content/Hasil/IG RAIHAN/`.
+
+**±75 jam (29 Des 22.13)**
+
+- Suka 5,3 rb (4,6%) · simpan 669 (0,6%) · komentar 101 · posting ulang 193 · bagikan 162. Sumber: Tab Reels 86,9% · Jelajahi 10,6% · Kabar 1,4% · Profil 0,9%.
+- **Masih nambah ±0,6 rb tayangan/jam** (+19,6 rb sejak 28 Des 12.34). Kurva retensinya sama dengan ±41,5 jam (beda paling banyak 1 poin).
 
 **±41,5 jam (28 Des 12.34)**
 
@@ -319,7 +331,7 @@ Retensi (diukur dari piksel grafik, ± beberapa persen):
 
 ### Hasil EP 15 (25 Des 2026)
 
-> **Hook tetap `SPEAKER RUSAK INI` / `SEKARANG BISA NGOBROL` (keputusan Raihan 28 Des).** Usulan Claude yang tidak dipakai: baris kedua jadi pertanyaan (`KENAPA BISA NYAUT?`). Bandingkan retensi dtk 5 dengan EP 14 (80%) setelah tayang.
+> **Hook tetap `SPEAKER RUSAK INI` / `SEKARANG BISA NGOBROL` (keputusan Raihan 28 Des).** Usulan Claude yang tidak dipakai: baris kedua jadi pertanyaan (`KENAPA BISA NYAUT?`). Bandingkan retensi dtk 5 dengan EP 14 (80%) setelah tayang. → **Hasil 29 Des: 69%** (*Performa EP 15* di bawah).
 
 Naskah dan peta adegan di atas = rencana awal. Yang dipakai: **46,2 dtk**, 28 klip (rata-rata 1,65 dtk), VO versi ucapan Raihan di `ep-15-story-naskah.md`.
 
@@ -340,6 +352,43 @@ Naskah dan peta adegan di atas = rencana awal. Yang dipakai: **46,2 dtk**, 28 kl
 - **Master:** −12,0 LUFS, puncak −1,4 dB (ekspor −12,6 / −0,3). Warna suara lagu sama dengan rekaman asli.
 - **Privasi:** tidak ada IP, nama WiFi, alamat, atau isi layar laptop. Ada pantulan samar bagian bawah muka di kaca, dtk 2,2–3,4 (**dibiarkan, keputusan Raihan 25 Des**). Kalau berubah pikiran, pengganti yang kacanya bersih: `B02` dtk 219,2–220,4, dan `B02` dtk 226,0–227,3 buat shot dtk 32,6.
 - **Sampul:** A `SPEAKER RUSAK INI` / `SEKARANG BISA NGOBROL` · B `HARUSNYA GUE BUANG,` / `KENAPA BISA NYAUT?` · C `SEKRUPNYA AJA BELUM,` / `UDAH BISA NGOBROL`. **Pilihan Raihan: A.**
+
+### Performa EP 15 (29 Des 22.13, ±30 jam)
+
+Screenshot: `content/Hasil/IG RAIHAN/`. Perbandingan antar EP: `docs/catatan/konten.md` bagian 2. **TikTok belum dicatat.**
+
+| | EP 15 | Patokan | EP 14 di pemirsa setara (±5 jam) |
+|---|---|---|---|
+| Tayangan / pemirsa | 12.906 / 8.461 | – | 10.758 / 8.313 |
+| Waktu nonton rata-rata | **28 dtk (61%), lolos** | ≥ 50% | 22 dtk (50%) |
+| Lewati | **26,8%, lolos** | ≤ 40% | **20,0%** |
+| Suka | 413 (4,7%) | – | 300 (3,4%) |
+| Simpan | 39 (0,4%) | – | 60 (0,7%) |
+| Komentar | 24 (0,3%) | – | 8 (0,1%) |
+| Bagikan | 5 (0,06%), belum | ≥ 0,4% | 3 (0,04%) |
+| Posting ulang | 20 (0,2%) | – | 9 (0,1%) |
+| Follow | 31 (0,37%), belum | ≥ 0,45% | 23 (0,28%) |
+
+Sumber: Tab Reels 80,8% · Profil 7,4% · Jelajahi 7,1% · Kabar 4,4%.
+
+Retensi (diukur dari piksel grafik, ± beberapa persen):
+
+| dtk | EP 15 | EP 14 ±5 jam | EP 14 ±75 jam | Yang lagi tayang di EP 15 |
+|---|---|---|---|---|
+| 3 | 77% | 81% | 86% | "Gimana rumah barunya?" |
+| 5 | 69% | 71% | 79% | *"Alhamdulillah, lancar pindahannya"* |
+| 7 | 65% | 63% | 75% | "Rumah barunya.. speaker rusak" |
+| 10 | 60% | 50% | 64% | boks kosong, papan nyala |
+| 14 | 56% | 47% | 60% | Jason di breadboard |
+| 27 | 50% | 42% | 54% | tutup renggang, sekrup |
+| 41 | 46% | 37% | 50% | mata senyum + lagu |
+| 43 | 45% | 21% | 29% | mulai `FOLLOW` |
+| 46 | 37% | – | – | layar balik ke jam |
+
+- **Yang bikin kalah dari EP 14 ada di 5 dtk pertama** (31% pergi, EP 14 21%). Setelah dtk 10 turunnya sama: ±14 poin sampai dtk 41.
+- **Perkenalannya lebih aman:** dtk 5–9 cuma turun ±7 poin (EP 14 ±13).
+- **Penutupnya jauh lebih kuat:** `FOLLOW` di atas gambar Dexter tidak bikin orang langsung pergi (43 dtk 45%, EP 14 29%).
+- **CTA "kirim ini ke dia" tidak jalan:** 5 kali dibagikan dari 8.461 pemirsa.
 
 **Bahan POV nanti (belum diedit), dari `content/Footage/EP #15/B02_BOKS_atas_ditutup-terus-ngobrol.mp4`:**
 - **Sekrup terakhir:** dtk 111–127 obeng muter dari atas (tangan nutupin sekrupnya) · dtk 128–133 boks diangkat, sekrupnya malah nempel di ujung obeng. Yang kedua paling cocok jadi punchline.

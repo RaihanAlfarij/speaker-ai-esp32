@@ -2,7 +2,7 @@
 
 **Proyek:** Speaker AI ESP32 (publik: "Asisten Pintar"), nama asisten **Dexter** (wake word **"Hi Dexter"** sejak 15 Des, di rilis publik sejak v0.2.0)
 **Pemilik:** Raihan — Hardware Engineer
-**Status per:** 27 Des 2026 (dicocokkan dengan isi repo & kode firmware; mini PC tidak dicek ulang); saklar daya, tombol POWER, dan baterai per 28 Des malam; relay r7 di mini PC per 28 Des tengah malam; firmware rilis v0.2.0 per 29 Des
+**Status per:** 27 Des 2026 (dicocokkan dengan isi repo & kode firmware; mini PC tidak dicek ulang); saklar daya, tombol POWER, dan baterai per 28 Des malam; relay r7 di mini PC per 28 Des tengah malam; firmware rilis v0.2.0 dan rencana modul AC per 29 Des
 **Lokasi:** `docs/catatan/teknis.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi firmware & hardware (diarsipkan di `docs/arsip/sessions/`) dan dokumen "Fase 2 Server" di Project akun lama. `docs/PRD.md` tetap berlaku sebagai spesifikasi; status & progres ada di sini.
 
@@ -655,6 +655,23 @@ Modul IoT menyambung sebagai perangkat MCP sendiri: `ws://<mini PC>:3000/mcp?dev
   3. Suhu dikarang: "nyalain AC" tanpa suhu → sekali Dexter nanya, sekali langsung mengisi 22.
   4. Suara latar di atas ambang menahan "selesai ngomong" (37,5 dtk) — masalah yang sama dengan ruangan ramai 15 Des (bagian 9).
 
+### Modul AC workshop — rencana & perekam remote (29 Des sore)
+
+Penerima IR 1838 dan satu LED bening sudah ada. ESP32 WROOM-32 belum dikonfirmasi. Belum ada yang dirakit, remote belum direkam.
+
+- **AC:** Sharp AH-A12SAY (dari foto label, belum dicocokkan ulang) dan Panasonic CS-PC18GKP. Library IRremoteESP8266 v2.9.0 mendukung Sharp AH-AxSAY (model A907). Panasonic seri GKP tidak ada di daftarnya, jadi kodenya direkam dulu; ON/OFF-nya kemungkinan toggle.
+- **Rencana hardware:** ESP32 DevKit WROOM-32 · 2 LED IR 940 nm, masing-masing lewat 1 BC547 (basis 1k, 47 Ω dari 5 V) · DHT22 (pull-up 10k kalau yang 4 kaki polos, jauhkan dari ESP32) · 220–470 µF di 5 V. LED bening yang ada belum dipastikan IR, cek pakai kamera HP. Urutan kaki BC547 dicek dulu: yang di saklar daya jalan di posisi kebalikan.
+- **Kabel penerima 1838** (modul kaki G, R, Y): G → GND, R → **3V3, jangan 5V** (keluarannya ikut tegangan ini), Y → GPIO 27. Cek kontinuitas sebelum dikasih listrik: kubah menghadap depan, kaki 1838 dari kiri OUT, GND, VCC. LED kecil di modul kedip kalau ada sinyal remote.
+- **Perekam remote:** `server/relay/tmp/rekam-remote-ac/` (tidak ikut git). PlatformIO + Arduino, bukan ESP-IDF, karena library IR-nya untuk Arduino. Versi dikunci: `espressif32@7.1.3` (Arduino core 2.0.17) + `IRremoteESP8266@2.9.0`. Buka foldernya di VS Code → PlatformIO → *perekam* → *Upload and Monitor*. Tiap tombol dicatat protokol, kode, arti, dan timing mentah; isi Monitor otomatis tersimpan di `logs/`. Label opsional: ketik nama tombol, Enter, baru pencet.
+- **Sudah dicek (workspace Claude):** kompilasi utuh dengan versi yang sama, dan 31 tes di PC pakai sinyal Sharp & Panasonic tiruan yang lebar pulsanya dibikin meleset sampai 140 µs (`uji-pc/`, butuh g++). **Belum:** jalan di board asli.
+- **Rekaman pertama:** dua remote di COOL, 24 °C, kipas AUTO, lalu ON/OFF dua kali masing-masing. Kode ON dan OFF Panasonic sama persis = toggle.
+- **Sebelum merakit pengirim, rekam shot "before" buat EP 16:** Dexter disuruh nyalain AC waktu modulnya belum ada. Tidak bisa diulang setelah modulnya jadi. Pastikan `modul-tiruan` tidak sedang jalan. Sekalian menjawab poin 1 di *Modul IoT* (tool tidak terdaftar, belum dites).
+- **Sambungan ke relay:**
+  - `ws://192.168.18.79:3000/mcp?device_id=ac-workshop&token=<acak>`. Token pertama dikunci ke ID itu, token lain ditolak (kode 1008). Token & password WiFi di `secrets.h` (di-ignore git).
+  - Cukup menjawab tiga pesan JSON-RPC 2.0 dengan `id` yang sama: `initialize`, `tools/list`, `tools/call`. Tanpa bungkus `{"type":"mcp"}`, itu khusus speaker. `notifications/initialized` tidak perlu dijawab. Contoh yang lulus tes: `server/relay/tmp/r7/modul-tiruan.js`.
+  - Tool `atur_ac`: `nyala` (boolean, wajib) dan `suhu` (16–30). Balasannya kalimat biasa, misalnya "IR terkirim: nyala, 24 C."
+  - Setelah tersambung: dashboard relay → *MCP Devices* → Approve, lalu Config Dexter → *Expose Tools from MCP Devices*. Hapus `modul-tiruan` dulu, nama tool-nya sama.
+
 ---
 
 ## 7. Keputusan yang sudah diambil
@@ -755,7 +772,7 @@ Modul IoT menyambung sebagai perangkat MCP sendiri: `ws://<mini PC>:3000/mcp?dev
 - **Fase 3 (21 Des):** sekrup tutup boks belum kepasang (rekaman EP 15, 23–24 Des) · catat apa saja yang sudah terpasang di PCB bolong (cek waktu bongkar EP 14) · continuity warna kabel tombol → V−/PP/V+/POW · ~~firmware tombol (aktif LOW)~~ ✓ (uji lulus, di-push 22 Des) · tes modul UPS: tanpa charger aman, tidak drop (22 Des); cabut USB saat musik jalan aman (23 Des); angka UPS+ di volume penuh (USB nyolok vs dicabut) & lama tahan baterai belum diukur · **glitch WiFi: tes buka vs tutup boks & betulkan posisi antena** (tidak sempat terekam buat EP 15) · cek tulisan baterai Tunebox (kalau mau dipakai) · ~~beli modul daya~~ (LX-2BUPS) · cek AEC software di kode xiaozhi.
 - **Daya & baterai (28 Des), sisa:** tegangan popup vs multimeter → isi `BATTERY_KOREKSI` · 5V Dexter dan tegangan source–drain IRF4905 di volume penuh (target 5V Dexter ≥ 4,4 V) · peringatan 20%/10% & mati otomatis 3,3 V di baterai asli · lama tahan baterai · ganti AO3401A (gate balik ke 10k) · gambar `wiring.svg` belum memuat saklar & baca baterai.
 - ~~Rilis `v0.2.0` (Hi Dexter, layar musik & lirik, tombol aktif LOW, tombol POWER + baterai): image gabungan + uji di speaker~~ ✓ 29 Des (bagian 4, *Flash & log*).
-- **IoT — AC workshop:** ~~relay lapor berhasil walau modul diam~~ ✓ r7 (28 Des). Berikutnya: rekam kode remote Sharp & Panasonic → pengirim IR → firmware modul → tes suara. Sisa relay yang ketahuan waktu tes r7: bagian 6, *Modul IoT*.
+- **IoT — AC workshop:** ~~relay lapor berhasil walau modul diam~~ ✓ r7 (28 Des). Berikutnya: rekam kode remote Sharp & Panasonic (perekam siap 29 Des, bagian 6 *Modul AC workshop*) → pengirim IR → firmware modul → tes suara. Sisa relay yang ketahuan waktu tes r7: bagian 6, *Modul IoT*.
 - ~~**Sebelum push (22 Des):** samakan README & `wiring.svg` dengan tombol Tunebox~~ ✓ 22 Des sore (juga 2× MAX98357A, modul UPS, mode lirik). Di-push 22 Des: fork (`31fc3e8`, `f7bfba4`), lalu repo utama (`b2c2e64`).
 
 ## 10. Risiko
@@ -822,4 +839,4 @@ Modul IoT menyambung sebagai perangkat MCP sendiri: `ws://<mini PC>:3000/mcp?dev
 | 22 Des | **EP 13 tayang sebagai Trial Reel IG** (POV, 22 dtk). Konfirmasi hardware: 2× MAX98357A terpasang, mic di lubang mic bawaan (searah driver), tombol Tunebox normal semua, jalan dari baterai aman. Firmware tombol di-commit di fork. Siang: **relay r6-lirik** — penyanyi lagu berikutnya dari Spotify Web API (layar playlist beres), lirik LRCLIB mode `log` (4/4 lagu ketemu); desain mode lirik OLED diputuskan; sore **firmware mode lirik** (build kedelapan, fork `f7bfba4`) di-flash, `RELAY_LIRIK=on`, offset 1000 ms; fork & repo utama di-push |
 | 23–26 Des | Rekam EP 13–15 storytelling: USB dicabut 2 kali, sekali pas musik jalan → Dexter tetap nyala dari baterai. **EP 13 storytelling tayang 24 Des, EP 14 tayang 26 Des**; EP 15 (boks Tunebox) selesai diedit, belum tayang. Firmware & relay tidak berubah |
 | 28 Des | Dini hari–siang: PRD, bom, ADR 0012–0014 dikejar. ±16.00: **EP 15 tayang**. Malam: **tombol POWER + indikator baterai** dirakit dan di-flash (saklar P-MOSFET ditahan GPIO 8, baterai GPIO 9, charger GPIO 10, ikon di muka diam/playlist/lirik). Tengah malam: **relay r7-iot** — perintah ke perangkat yang gagal dilaporkan gagal, modul mati ketahuan 9–12 dtk; lulus tes suara pakai modul AC tiruan |
-| 29 Des | **Rilis firmware `v0.2.0`** (Hi Dexter, layar musik & lirik, tombol volume, POWER + baterai). Ketahuan sebelum terbit: Dexter masih melapor sebagai papan bawaan xiaozhi, jadi bisa ketimpa OTA server resmi → nama papan sendiri `raihan-dexter` (fork `b34642f`), image dites di server resmi. README dan foto depan diperbarui |
+| 29 Des | **Rilis firmware `v0.2.0`** (Hi Dexter, layar musik & lirik, tombol volume, POWER + baterai). Ketahuan sebelum terbit: Dexter masih melapor sebagai papan bawaan xiaozhi, jadi bisa ketimpa OTA server resmi → nama papan sendiri `raihan-dexter` (fork `b34642f`), image dites di server resmi. README dan foto depan diperbarui. Sore: penerima IR 1838 datang, firmware perekam remote AC disiapkan (belum jalan di board asli) |

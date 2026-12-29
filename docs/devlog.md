@@ -4,6 +4,34 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-29 (malam) — Insight EP 15 ±30 jam: 12.906 tayangan, EP 14 lewat 151 rb
+
+- **EP 15 (IG 22.13):** 8.461 pemirsa, waktu nonton 28 dtk (61%), skip 26,8%, follow 31, komentar 24, simpan 39, bagikan 5. Nomor dua di seri ini, ±7× reel biasa.
+- **EP 14 (±75 jam):** 151.412 tayangan, follow 443, skip 17,1%. Masih nambah ±0,6 rb/jam. **EP 13:** 8.170 (IG 5.145 + FB 3.025), 37% dari profil.
+- **Follower IG 868 → 992**, dasbor 188,2 rb tayangan/30 hari.
+- **Temuan:** yang membedakan tiga EP itu 5 detik pertama (skip 17 / 27 / 31% → 151 rb / 12,9 rb / 5,1 rb di IG). Isi EP 15 malah lebih betah ditonton daripada EP 14 di jumlah pemirsa yang setara. Baru tiga video, jadi petunjuk.
+- **Buat EP 16:** pembuka di brief polanya sama dengan EP 14, usulan Claude dipertahankan. Ajakan bagikan tidak usah.
+- **Perlu dicek Raihan:** komentar EP 13 (0, mungkin kematiin) · crosspost Facebook EP 14 & 15 (tulisannya tidak ada di layar Insight).
+- **Belum:** Insight TikTok EP 15 · isi komentar belum dibaca · salinan `konten.md` di Project claude.ai belum disamakan.
+
+**File:** `docs/catatan/konten.md`, `content/episodes/ep-13-15-storytelling.md`, devlog ini.
+
+---
+
+## 2026-12-29 (sore) — Modul AC: perekam remote siap, lanjut di Claude Code
+
+- **Datang:** modul penerima IR 1838 (kaki G, R, Y) dan satu LED bening. ESP32 WROOM-32 belum dikonfirmasi ada.
+- **Dibuat:** firmware perekam remote AC (PlatformIO + Arduino, karena library IR-nya untuk Arduino). Tiap tombol dicatat protokol, kode, arti, dan timing mentah; log tersimpan sendiri.
+- **Dicek:** IRremoteESP8266 v2.9.0 mendukung Sharp AH-AxSAY, Panasonic GKP tidak ada di daftarnya. Kompilasi utuh lolos, 31 tes di PC lulus pakai sinyal tiruan.
+- **Belum:** kabel belum dipasang, belum pernah jalan di board asli, remote belum direkam.
+- **Dipindah ke repo:** rencana modul AC dan format pesan ke relay, yang tadinya cuma ada di Project claude.ai → `teknis.md` bagian 6, *Modul AC workshop*.
+- **Bahan konten:** belum dicatat.
+- **Berikutnya:** pasang tiga kabel, flash perekam, rekam ON/OFF dua remote.
+
+**File:** `docs/catatan/teknis.md`, devlog ini. Lokal: `server/relay/tmp/rekam-remote-ac/`.
+
+---
+
 ## 2026-12-29 (siang) — Rilis firmware v0.2.0
 
 - **Isi:** semua yang jalan di Dexter sejak v0.1.0: Hi Dexter, layar musik & lirik, tombol volume, tombol POWER + baterai. `dexter-v0.2.0-esp32s3-n16r8.bin`, 11.419.962 byte, SHA-256 `67437d38…8f36`.

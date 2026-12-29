@@ -2,7 +2,7 @@
 
 **Seri:** "Asisten Pintar" (internal: Speaker AI ESP32) di Instagram **@raihan.alfarij**
 **Pemilik:** Raihan
-**Status per:** 28 Des 2026
+**Status per:** 29 Des 2026
 **Lokasi:** `docs/catatan/konten.md` di repo = sumber utama. Salinan identik diupload ke Project claude.ai — kalau salah satu diubah, samakan yang lain.
 **Menggantikan:** catatan serah-terima sesi konten (diarsipkan di `docs/arsip/sessions/`), rencana konten lama (`content/arsip/`), serta dokumen Project akun lama: Proposal Pivot Konten, Analisis 5 Akun Referensi, Audit Produksi Vlog 1-5, Brief Claude Code EP 6. Konsep terbaru (3 Des, **1 progress 1 EP**) ada di bagian 3; rencana Fase 2 di bagian 4. **Fase 3 (EP 13–15) di bagian 11**: sejak 23 Des storytelling (VO) jadi format utama, POV format kedua — seri build Dexter selesai di EP 15.
 
@@ -59,9 +59,9 @@
 | **EP 11 · FASE 2** | **17 Des** (dini hari) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 64,6 dtk | IG **1.996** (grid 23 Des 12.00) |
 | **EP 12 · FASE 2** | **18 Des** (siang) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 53,4 dtk | IG **2.013** (grid 23 Des 12.00) |
 | **EP 13 · FASE 3** | **22 Des** (Trial Reel IG, belum ke follower) | POV tanpa VO, teks & caption Inggris, draft CapCut free via Claude Code, 22 dtk | IG **1.795** per 23 Des 10.37 (±33 jam, termasuk crosspost Facebook) · ±1,8 rb per 25 Des (72 jam, laporan Raihan) · rincian di `ep-13.md` |
-| **EP 13 · FASE 3 (storytelling)** | **24 Des** (±17.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 50 dtk | IG **2.365** + FB **2.517** = 4.882 per 25 Des 02.10 (±9 jam) · grid 7.669 per 28 Des 12.35 · TikTok **7.764** per 28 Des 12.33 |
-| **EP 14 · FASE 3 (storytelling)** | **26 Des** (±19.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 44 dtk | IG **131.815** per 28 Des 12.34 (±41,5 jam, pembagian Facebook belum dicek) · TikTok **53,9 rb** per 28 Des 12.36 |
-| **EP 15 · FASE 3 (storytelling)** | **28 Des** (±16.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 46 dtk | belum dicatat |
+| **EP 13 · FASE 3 (storytelling)** | **24 Des** (±17.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 50 dtk | IG **2.365** + FB **2.517** = 4.882 per 25 Des 02.10 (±9 jam) · grid 7.669 per 28 Des 12.35 · **IG 5.145 + FB 3.025 = 8.170** per 29 Des 22.13 · TikTok **7.764** per 28 Des 12.33 |
+| **EP 14 · FASE 3 (storytelling)** | **26 Des** (±19.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 44 dtk | IG **131.815** per 28 Des 12.34 (±41,5 jam) → **151.412** per 29 Des 22.13 (±75 jam) · TikTok **53,9 rb** per 28 Des 12.36 |
+| **EP 15 · FASE 3 (storytelling)** | **28 Des** (±16.00) | VO dokumenter (naskah & VO Raihan), draft CapCut free via Claude Code, 46 dtk | IG **12.906** per 29 Des 22.13 (±30 jam) · TikTok belum dicatat |
 
 - Follower 405 per 22 Nov → **447 per 8 Des** (+42); konversi follower ±0,28% → yang mau dinaikkan. Dasbor IG 8 Des: **15,5 rb tayangan dalam 30 hari**.
 - **Insight IG EP 07–09 (8 Des 11.40, dari layar *Insight reel*; screenshot di `content/Hasil/<folder EP>/Insight IG EP NN - 8 Des 2026.png`):**
@@ -123,6 +123,30 @@
   2. **Dugaan terkuat: pembukanya.** EP 13 formatnya sama dan juga tayang pas liburan, tapi ±7,7 rb di tiap platform. EP 14 dibuka pertanyaan yang baru kejawab di dtk 27; masih nonton di dtk 5: 80% (EP 13 52%). Baru satu video, belum pasti.
   3. **Masih di bawah patokan 11.7:** bagikan 0,13% (≥ 0,4%) dan follow 0,35% (≥ 0,45%). Patokannya dibuat dari video 2–3 ribu pemirsa, jadi belum tentu pas buat jangkauan sebesar ini.
   4. **Gelombang IG sudah lewat puncak:** ±6 rb tayangan/jam (27 Des 10.00–22.00) → ±0,5 rb/jam (28 Des 01.00–10.00), diukur dari grafik.
+- **EP 13–15 storytelling dibandingkan (IG, 29 Des 22.13; screenshot di `content/Hasil/IG RAIHAN/`).** Rincian & kurva: `content/episodes/ep-13-15-storytelling.md`.
+
+| | EP 13 (50 dtk) | EP 14 (44 dtk) | EP 15 (46 dtk) |
+|---|---|---|---|
+| Umur | ±5 hari | ±75 jam | ±30 jam |
+| Tayangan | 8.170 (IG 5.145 + FB 3.025) | **151.412** | 12.906 |
+| Pemirsa | 3.874 | 115.801 | 8.461 |
+| Waktu nonton rata-rata | 23 dtk (46%) | **29 dtk (66%)** | 28 dtk (61%) |
+| Lewati (skip) | 30,6% | **17,1%** | 26,8% |
+| Masih nonton di dtk 5 / 14 / 41 | 61 / 46 / ±39% | 79 / 60 / 50% | 69 / 56 / 46% |
+| Suka / simpan (kata IG) | 4,6% / 0,6% | 4,6% / 0,6% | 4,7% / 0,4% |
+| Komentar | **0** | 101 (0,09%) | 24 (**0,28%**) |
+| Bagikan / posting ulang | 5 (0,13%) / 5 | 162 (0,14%) / 193 | 5 (0,06%) / 20 |
+| Follow (per pemirsa) | 7 (0,18%) | **443 (0,38%)** | 31 (0,37%) |
+| Sumber teratas | Tab Reels 46,4% · **Profil 37,1%** | Tab Reels 86,9% · Jelajahi 10,6% | Tab Reels 80,8% · Profil 7,4% · Jelajahi 7,1% |
+
+  1. **EP 15 nomor dua di seri ini**, ±7× reel biasa di umur yang sama, tapi ±1/12 EP 14. Lajunya sudah turun: ±8,2 rb di 9 jam pertama, sekarang ±0,2–0,35 rb/jam (dibaca dari grafik).
+  2. **Bedanya di 5 detik pertama.** Urutan skip sama persis dengan urutan tayangan IG: EP 14 (17,1%) > EP 15 (26,8%) > EP 13 (30,6%). EP 14 dibuka pertanyaan yang belum kejawab; teks EP 15 langsung ngasih tau hasilnya. Baru tiga video dan jam posting ikut beda, jadi petunjuk kuat, bukan bukti.
+  3. **Isi EP 15 tidak lebih lemah.** Dibandingkan EP 14 waktu pemirsanya sama-sama ±8,3 rb (EP 14 di ±5 jam): nonton 28 vs 22 dtk, dtk 14 56 vs 47%, follow 31 vs 23, suka 413 vs 300, komentar 24 vs 8. Yang kalah: skip (26,8 vs 20,0%) dan simpan (39 vs 60). Catatan: EP 15 lebih banyak ditonton dari profil, jadi sebagian penontonnya sudah kenal.
+  4. **Ajakan "kirim ke temen" belum jalan dua kali:** bagikan EP 14 0,14%, EP 15 0,06% (patokan 11.7 ≥ 0,4%). Follow dua-duanya ±0,37%, juga masih di bawah patokan 0,45%.
+  5. **EP 14 menarik episode lain:** 37,1% tayangan EP 13 datang dari profil, dan grafiknya naik lagi sejak ±27 Des. EP 14 sendiri masih nambah ±0,6 rb/jam.
+  6. **Perlu dicek Raihan:** EP 13 0 komentar dari 3.874 pemirsa (EP 08 dapat 5 dari 1.593) → mungkin komentarnya kematiin. Di layar EP 14 & 15 tidak ada tulisan *Dicrossposting ke Facebook*, di EP 13 ada dan nyumbang 3.025 tayangan.
+  - **Buat EP 16:** pembuka di brief (`GUE KASIH 5 PERINTAH` / `SANGGUP SEMUA NGGAK?`, ditanya, Dexter jawab, hasilnya baru ketahuan di akhir) polanya sama dengan EP 14 → **usulan Claude: dipertahankan**. Penutup cukup follow dengan alasan konkret, tanpa ajakan bagikan.
+- **Profil 29 Des 22.14:** follower IG **992** (868 per 28 Des 12.35, **+124**; ±121 di antaranya dari EP 14 dan 15), dasbor **188,2 rb** tayangan/30 hari. Grid: EP 07 4.253 · EP 08 3.328 · EP 09 2.649 · EP 10 ±6,3 rb · EP 11 3.169 · EP 12 3.514 · EP 13 8.170 · EP 14 151 rb · EP 15 12,9 rb.
 - **Profil 28 Des 12.35:** follower IG **868** (510 per 26 Des 22.25), TikTok **443**. Grid IG: EP 09 2.485 · EP 10 5.846 · EP 11 2.961 · EP 12 3.235 · EP 13 7.669 · EP 14 131 rb → EP 09–13 ikut naik ±5,8 rb sejak 26 Des 22.25. Grid TikTok: EP 09 1.024 · EP 10 3.709 · EP 11 4.568 · EP 12 1.387 · EP 13 7.764 · EP 14 53,8 rb.
 - **GitHub (statistik repo):** 27 pengunjung unik di 26 Des, tertinggi dalam 14 hari; rujukan terbanyak dari Instagram.
 - **Profil 26 Des 22.25:** follower **510** (463 per 16 Des), dasbor **22,9 rb** tayangan/30 hari. Grid: EP 09 1.826 · EP 10 4.365 · EP 11 2.092 · EP 12 2.124 · EP 13 6.025 · EP 14 6.433.
@@ -390,6 +414,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 - `.claude/skills/vo-dokumenter-capcut/` — skill edit lewat draft CapCut (gaya EP 6). Style pack bebas Pro: `assets/style-free.json` (dari `scripts/make_style_free.py`).
 - `content/episodes/` — brief per EP (daftar shot, hasil rekam, naskah, serah terima edit): `ep-07.md` s.d. `ep-13.md` (EP 10–12 punya `-inventaris`, EP 10 & 12 punya `-naskah`, EP 12 punya `-analisis-suara`). EP 13–15 storytelling: `ep-13-15-storytelling.md` (rencana, hasil, performa) + VO final di `ep-13/14/15-story-naskah.md`.
 - `content/Analisis konten/` — screenshot Insight EP 10 (IG & TikTok, 23 Des). **Belum di-ignore git**: jangan ikut di-commit, repo ini publik.
+- `content/Hasil/IG RAIHAN/` — screenshot profil IG (Nov–Des) dan Insight EP 13–15 per 29 Des (di-ignore git).
 - `docs/decisions/0005`, `0006`, `0008`, `0009` — riwayat keputusan format konten (**0009 = 1 progress 1 EP, yang berlaku**).
 - `content/arsip/` — **jangan dipakai sebagai acuan**: rencana v2 (VO per fase, blok A/B/C), capture brief fase 2 (EP 07–12), brief EP 06, template carousel/episode/capture brief, naskah Vlog #1–#4.
 - Media (di-ignore git, tidak ikut ke GitHub): `content/Footage/` (±36 GB: `EP #6` s.d. `EP #15`, `Referensi`, `Vlog #4` 16 GB rekaman mentah, `Vlog #5`; `EP #10` juga berisi sampel suara & log relay), `content/Hasil/` (±1,9 GB: video final EP 01–15, sampul, caption, screenshot Insight), `content/_analisis-claude/` (±480 MB, contact sheet & pratinjau analisis Claude, boleh dihapus). **Footage & Hasil tidak punya cadangan di GitHub.**
@@ -405,7 +430,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 5. ~~Kalau finishing EP 07 > 45 mnt → pipeline render~~ — tidak perlu: finishing EP 07 ±30 mnt, EP 08 tetap CapCut free.
 6. ~~Latar panel `alert_panel` tidak tampil~~ — diperbaiki 4 Des di `make_style_free.py` (bit 16 `check_flag` + setelan Raihan: hitam, alpha 0,725). EP 08 tidak perlu pasang manual.
 7. Matikan auto-update CapCut (sudah lompat ke 9.9.0): ternyata `joinBeta=true` (ikut program beta). Di CapCut → Settings: matikan **"Beta test version"** dan **"Automatic updates"**. Tetap di 9.9.0.4252 (terbukti jalan), jangan turun ke 9.8.
-8. **EP 13–15 (bagian 11):** ~~angka jam nyolder asli~~ (5 jam, EP 13) · ~~rekam glitch WiFi sebelum dibetulkan~~ (tidak terekam, EP 15 pakai cerita sekrup) · ~~EP 14~~ (tayang 26 Des ±19.00) → ~~Insight 24 jam~~ (dicatat 28 Des, ±41,5 jam) → cek 72 jam 29 Des ±19.00 · ~~posting EP 15~~ (tayang 28 Des ±16.00) · catat Insight EP 11–12 · EP 13: Trial Reel tayang 22 Des → Insight 23 Des belum lolos patokan (11.7) → cek terakhir 25 Des (72 jam). · ~~**23 Des malam:** rekam footage + VO EP 13–15 versi storytelling (11.0)~~ · **EP 13 storytelling tayang 24 Des ±17.00**; Insight ±9 jam dicatat (bagian 2) → catat ulang 25 Des ±17.00 · ~~Trial Reel POV: cek 72 jam~~ (±1,8 rb, tidak jauh beda dari 23 Des → belum dibagikan) · jadwal EP 14–15 & 3 POV: 11.0.
+8. **EP 13–15 (bagian 11):** ~~angka jam nyolder asli~~ (5 jam, EP 13) · ~~rekam glitch WiFi sebelum dibetulkan~~ (tidak terekam, EP 15 pakai cerita sekrup) · ~~EP 14~~ (tayang 26 Des ±19.00) → ~~Insight 24 jam~~ (dicatat 28 Des, ±41,5 jam) → ~~cek 72 jam~~ (dicatat 29 Des, ±75 jam) · ~~posting EP 15~~ (tayang 28 Des ±16.00) → ~~Insight 24 jam~~ (dicatat 29 Des, ±30 jam) → TikTok EP 15 belum dicatat · cek komentar EP 13 & crosspost Facebook EP 14–15 (bagian 2) · catat Insight EP 11–12 · EP 13: Trial Reel tayang 22 Des → Insight 23 Des belum lolos patokan (11.7) → cek terakhir 25 Des (72 jam). · ~~**23 Des malam:** rekam footage + VO EP 13–15 versi storytelling (11.0)~~ · **EP 13 storytelling tayang 24 Des ±17.00**; Insight ±9 jam dicatat (bagian 2) → catat ulang 25 Des ±17.00 · ~~Trial Reel POV: cek 72 jam~~ (±1,8 rb, tidak jauh beda dari 23 Des → belum dibagikan) · jadwal EP 14–15 & 3 POV: 11.0.
 
 ---
 
@@ -425,7 +450,7 @@ Premis yang **gugur 3 Des**: "server sendiri memperbaiki salah tangkap" (payoff 
 - **EP 13–15 = tes satu format: POV** — tanpa VO, tanpa muka, teks layar **bahasa Inggris** (supaya bisa dinikmati penonton luar), 9–12 dtk. Menggantikan aturan 3.1 (durasi 30–45 dtk) dan alur VO 3.6 **khusus tiga EP ini**.
 - **Alur build tetap nyambung** (EP 13 breadboard → EP 14 PCB → EP 15 boks), tapi **lelucon tiap EP selesai di video itu sendiri** — tanpa cliffhanger.
 - Dexter muncul sebagai benda (muka OLED di akhir), bukan pusat cerita.
-- Sesudah EP 15: konten berikutnya kemungkinan **IoT** (alat kecil, 1 proyek jadi dalam 1 konten, Dexter yang ngontrol). Formatnya dipilih **setelah** data EP 13–15 masuk, supaya format & topik tidak berubah barengan.
+- Sesudah EP 15: konten berikutnya kemungkinan **IoT** (alat kecil, 1 proyek jadi dalam 1 konten, Dexter yang ngontrol). Formatnya dipilih **setelah** data EP 13–15 masuk, supaya format & topik tidak berubah barengan. → **Datanya masuk 29 Des:** waktu nonton storytelling 46–66%, skip 17–31%; POV 32% dan 42,6% (11.7). Brief EP 16 pakai storytelling.
 
 ### 11.2 Alasan (riset 21 Des)
 - Data akun: momen penting EP 10 (dtk 28 & 36) cuma dilihat ±¼ penonton; 62–74% tayangan dari Tab Reels (belum follow).

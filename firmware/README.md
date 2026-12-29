@@ -21,8 +21,8 @@ Almost all changes are in `main/boards/bread-compact-wifi/`. The only change out
 | `dexter_daya.h/.cc`, `dexter_baterai.h/.cc` (new) | Power button and battery. Drives GPIO 8 HIGH before `app_main` to keep the power switch on, and LOW after a 2 s press. Reads the battery and charger voltage once a second, warns at 20% and 10%, and shuts down at 3.3 V. Without the battery divider these features stay off |
 | `font_jam_dexter.c`, `font_ikon_dexter.c` (new) | Clock font (Inter, 20×24), icons, and the small digits and player icons of the music and battery screens |
 | `compact_wifi_board.cc` | Uses `DexterDisplay`. The volume buttons step ±10 per press and auto-repeat when held. Holding BOOT while music plays cycles the music view (music screen → smile → lyrics); while idle it shows the battery |
-| `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `VOLUME_BUTTON_ACTIVE_HIGH false` (push buttons to GND since 22 Dec; set `true` for TTP223 touch pads, as release v0.1.0 uses). New: `POWER_BUTTON_GPIO` 39, `POWER_HOLD_GPIO` 8, `BATTERY_GPIO` 9, `USB_GPIO` 10, and `BATTERY_KOREKSI` to calibrate the voltage reading |
-| `config.json` | `CONFIG_SEND_WAKE_WORD_DATA=n`: plays a "ting" when ready to listen and doesn't upload the wake-word audio. Custom wake word "Hi Dexter": `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, threshold 15, English MultiNet7 model (`CONFIG_SR_MN_EN_MULTINET7_QUANT`) |
+| `config.h` | `TOUCH_BUTTON_GPIO` → `GPIO_NUM_NC` (push-to-talk moved to BOOT), `VOLUME_DOWN_BUTTON_GPIO` 39 → **47**, `VOLUME_BUTTON_ACTIVE_HIGH false` (push buttons to GND since 22 Dec; set `true` for TTP223 touch pads, as release v0.1.0 used). New: `POWER_BUTTON_GPIO` 39, `POWER_HOLD_GPIO` 8, `BATTERY_GPIO` 9, `USB_GPIO` 10, and `BATTERY_KOREKSI` to calibrate the voltage reading |
+| `config.json` | Own board identity, `raihan-dexter`, instead of `bread-compact-wifi`. On the official xiaozhi cloud each board name has its own OTA update channel, so under the stock name an update could replace Dexter with the stock firmware. Give your own variant its own name too. `CONFIG_SEND_WAKE_WORD_DATA=n`: plays a "ting" when ready to listen and doesn't upload the wake-word audio. Custom wake word "Hi Dexter": `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, threshold 15, English MultiNet7 model (`CONFIG_SR_MN_EN_MULTINET7_QUANT`) |
 | `scripts/build.py` | New `--wake-word custom` value. It turns on the MultiNet custom wake word and takes the phrase from `config.json`. Upstream `build.py` always forces the custom wake word off |
 
 The thinking and smiling faces react to `llm` emotion messages from the server. The self-hosted relay sends these on purpose (see [`../server/relay/`](../server/relay/README.md)).
@@ -31,20 +31,21 @@ Wiring: [`../hardware/schematics/wiring.svg`](../hardware/schematics/wiring.svg)
 
 ## Prebuilt firmware (no ESP-IDF)
 
-Every [release](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases) includes a single merged image, e.g. `dexter-v0.1.0-esp32s3-n16r8.bin`, that is flashed at address `0x0`:
+Every [release](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases) includes a single merged image, e.g. `dexter-v0.2.0-esp32s3-n16r8.bin`, that is flashed at address `0x0`:
 
 - **Browser:** [esptool-js](https://espressif.github.io/esptool-js/) in Chrome/Edge → Connect → Erase Flash → address `0x0` + the `.bin` → Program → reset.
-- **Command line:** `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.1.0-esp32s3-n16r8.bin`
+- **Command line:** `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.2.0-esp32s3-n16r8.bin`
 
 The image covers the whole flash from `0x0`, so it **erases saved Wi-Fi settings and the custom OTA URL**. To update a speaker that already runs your own build, use `idf.py flash` instead. That only writes the changed partitions.
 
 | Release | Firmware commit | Base | UI / wake word |
 |---|---|---|---|
+| **v0.2.0** | `b34642f` (branch `speaker-ai`) | xiaozhi-esp32 v2.6.0 | Indonesian / "Hi Dexter" |
 | v0.1.0 | `4b43b84` (branch `speaker-ai`) | xiaozhi-esp32 v2.6.0 | Indonesian / "Hi, Jason" |
 
-Since v0.1.0 the `speaker-ai` branch has gained the custom wake word "Hi Dexter" (`c3961e8`), the music screen (`ac78a2f`), push buttons instead of touch pads (`31fc3e8`), the lyric screen (`f7bfba4`), and the power button and battery gauge (`2d1903a`). None of these are in a release yet.
+New in v0.2.0: the custom wake word "Hi Dexter" (`c3961e8`), the music screen (`ac78a2f`), push buttons instead of touch pads (`31fc3e8`), the lyric screen (`f7bfba4`), the power button and battery gauge (`2d1903a`), and its own board identity (`b34642f`).
 
-v0.1.0 expects TTP223 touch pads (active HIGH) on GPIO 47 and 40. Wire it as in the [v0.1.0 diagram](https://github.com/RaihanAlfarij/speaker-ai-esp32/blob/v0.1.0/hardware/schematics/wiring.svg), not the current one.
+v0.1.0 is kept for reference only. It expects TTP223 touch pads (active HIGH) on GPIO 47 and 40, wired as in the [v0.1.0 diagram](https://github.com/RaihanAlfarij/speaker-ai-esp32/blob/v0.1.0/hardware/schematics/wiring.svg), and it still uses the stock board name, so an update from the official cloud could replace it.
 
 ### Making a release image
 
@@ -54,7 +55,7 @@ After a build, merge the parts listed in `build/flash_args` into one file. Run t
 python -m esptool --chip esp32s3 merge-bin -o ../../../dist/dexter-vX.Y.Z-esp32s3-n16r8.bin @flash_args
 ```
 
-That gives `0x0` bootloader, `0x8000` partition table, `0xd000` OTA data, `0x20000` app (`xiaozhi.bin`) and `0x800000` assets, with gaps filled with `0xFF`. Before you publish, flash the merged file to a real board and test it. Attach it plus its SHA-256 checksum to a GitHub release. `dist/` is git-ignored.
+That gives `0x0` bootloader, `0x8000` partition table, `0xd000` OTA data, `0x20000` app (`xiaozhi.bin`) and `0x800000` assets, with gaps filled with `0xFF`. Before you publish, test the merged file on a real board the way a new user would: back up the full flash, flash the image, set up Wi-Fi with an empty Custom OTA URL, and check that the serial log says `Ota: Current is the latest version`. Then write the backup back. Attach it plus its SHA-256 checksum to a GitHub release. `dist/` is git-ignored.
 
 ## Requirements
 
@@ -81,20 +82,20 @@ cd firmware/xiaozhi-esp32
 **Linux / macOS / Git Bash**
 
 ```bash
-python scripts/build.py bread-compact-wifi --language id-ID --wake-word custom --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
+python scripts/build.py bread-compact-wifi --name raihan-dexter --language id-ID --wake-word custom --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
 ```
 
 **Windows PowerShell.** The `--%` and the escaped quotes are required. Without them PowerShell eats the quotes and the JSON breaks.
 
 ```powershell
-python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word custom --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
+python scripts/build.py --% bread-compact-wifi --name raihan-dexter --language id-ID --wake-word custom --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}
 ```
 
-- When asked for a variant, choose **`bread-compact-wifi`**. The OLED type comes from `display_model`, not from the variant name.
+- `bread-compact-wifi` is the source folder. `--name raihan-dexter` is the board name the firmware reports to the server. The OLED type comes from `display_model`, not from the name.
 - `--wake-word custom` gives the "Hi Dexter" wake word. The phrase is `CONFIG_CUSTOM_WAKE_WORD` in `main/boards/bread-compact-wifi/config.json` (lowercase English, no digits or punctuation). `CONFIG_CUSTOM_WAKE_WORD_THRESHOLD` sets the sensitivity: lower reaches further but may wake on its own. For "Hi, Jason", use `--wake-word wn9_hijason_tts2`.
 - `--language en-US` gives an English UI. `python scripts/build.py --list-languages` shows all locales.
 - To list wake words, run `idf.py set-target esp32s3` and `idf.py reconfigure` once, then `python scripts/build.py --list-wake-words`.
-- After the first build, `idf.py build` (or `flash`) rebuilds only the files that changed. Rerun `build.py` only when you change these options.
+- After the first build, `idf.py build` (or `flash`) rebuilds only the files that changed and keeps the board name. Rerun `build.py` only when you change these options.
 
 Resulting key options in `sdkconfig`: `CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI`, `CONFIG_OLED_SH1106_128X64`, `CONFIG_LANGUAGE_ID_ID`, `CONFIG_USE_CUSTOM_WAKE_WORD`, `CONFIG_CUSTOM_WAKE_WORD="hi dexter"`, `CONFIG_SR_MN_EN_MULTINET7_QUANT`, octal PSRAM, 16 MB flash.
 
@@ -132,7 +133,7 @@ To get back to the setup page later, restart the speaker and press **BOOT** once
 
 | Input | Action |
 |---|---|
-| "Hi Dexter" | Wake word ("Hi, Jason" on v0.1.0) |
+| "Hi Dexter" | Wake word |
 | BOOT (GPIO 0) or Play/Pause, click | Start / stop a conversation. While connecting at boot: open Wi-Fi setup |
 | BOOT, hold about 1.5 s while music plays | Cycle the music screen, the smiling face and the lyric screen (lyrics need the self-hosted relay with `RELAY_LIRIK=on`). The choice is kept until power-off |
 | BOOT, hold about 1.5 s while idle | Show the battery percentage and voltage |

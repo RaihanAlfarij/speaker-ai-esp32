@@ -5,15 +5,15 @@ A DIY, portable AI voice assistant built on the **ESP32-S3-N16R8**. You can talk
 The build is documented in public as the Instagram series **"Asisten Pintar"** ([@raihan.alfarij](https://www.instagram.com/raihan.alfarij/)).
 
 <p align="center">
-  <img src="hardware/photos/breadboard-dexter.jpg" width="600" alt="Dexter on the breadboard: ESP32-S3 devkit, OLED face, microphone, amplifier and speaker">
-  <br><em>The breadboard prototype. Since 21 December 2026 Dexter runs on perfboard inside a reused Bluetooth speaker case.</em>
+  <img src="hardware/photos/dexter.jpg" width="600" alt="Dexter: an OLED face in a reused Bluetooth speaker case">
+  <br><em>Dexter today: perfboard electronics in a reused Bluetooth speaker case. It started as a <a href="hardware/photos/breadboard-dexter.jpg">breadboard prototype</a>.</em>
 </p>
 
 ## Features
 
 **Working today (December 2026)**
 
-- On-device wake word **"Hi Dexter"** (a custom phrase on ESP-SR MultiNet; release v0.1.0 still uses "Hi, Jason"). You can also press BOOT (or the case's Play/Pause button) to talk.
+- On-device wake word **"Hi Dexter"** (a custom phrase on ESP-SR MultiNet). You can also press BOOT (or the case's Play/Pause button) to talk.
 - Natural voice conversation in Indonesian and English.
 - **Dexter's face** on a 1.3" OLED: an idle clock, plus listening, thinking, talking and smiling eyes. Boot, Wi-Fi setup and update screens use the same face.
 - Volume control with two buttons or by voice, with an on-screen volume popup.
@@ -95,7 +95,7 @@ Full bill of materials: [`docs/hardware/bom.md`](docs/hardware/bom.md).
 
 > **Speaker load:** one 4 Ω or 8 Ω speaker per MAX98357A. Two 4 Ω drivers in parallel make 2 Ω, below what the amplifier is specified for, and can cut out or brown out the board at high volume.
 
-> **Touch pads instead of buttons:** release v0.1.0 and builds before 22 Dec 2026 used two TTP223 touch pads (active HIGH) on the same pins. To use them with the current source, set `VOLUME_BUTTON_ACTIVE_HIGH true` in `config.h`.
+> **Touch pads instead of buttons:** the first release, v0.1.0, used two TTP223 touch pads (active HIGH) on the same pins. v0.2.0 reads them as held down all the time. To keep using touch pads, set `VOLUME_BUTTON_ACTIVE_HIGH true` in `config.h` and build from source.
 
 More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md) · power design [`docs/hardware/power.md`](docs/hardware/power.md).
 
@@ -105,29 +105,29 @@ More detail (in Indonesian): [`docs/hardware/pinout.md`](docs/hardware/pinout.md
 
 **Option A: prebuilt firmware (no ESP-IDF needed).** This is the quickest way to get started.
 
-> **v0.1.0 needs the older wiring.** It expects TTP223 touch pads (active HIGH) on GPIO 47 and 40, so follow the [v0.1.0 wiring diagram](https://github.com/RaihanAlfarij/speaker-ai-esp32/blob/v0.1.0/hardware/schematics/wiring.svg), not the one above. With push buttons and pull-ups, v0.1.0 reads both volume buttons as held down. For push buttons, use Option B.
-
-1. Download `dexter-v0.1.0-esp32s3-n16r8.bin` from the [latest release](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases/latest).
+1. Download `dexter-v0.2.0-esp32s3-n16r8.bin` from the [latest release](https://github.com/RaihanAlfarij/speaker-ai-esp32/releases/latest).
 2. Open [esptool-js](https://espressif.github.io/esptool-js/) in **Chrome or Edge** on a computer. It flashes over USB straight from the browser.
 3. Plug in the devkit's USB port, click **Connect**, and pick its serial port. If it won't connect, hold **BOOT** while you click Connect.
 4. Click **Erase Flash**. This is recommended for a clean first install.
-5. Set **Flash Address** to `0x0`, choose the downloaded `.bin`, and click **Program**. It takes 1–2 minutes.
+5. Set **Flash Address** to `0x0`, choose the downloaded `.bin`, and click **Program**. It takes 1–2 minutes (75 seconds on Dexter).
 6. Press **RESET** on the devkit, or unplug and replug it.
 
-Prefer the command line? `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.1.0-esp32s3-n16r8.bin`
+Prefer the command line? `python -m esptool --chip esp32s3 -p <PORT> write-flash 0x0 dexter-v0.2.0-esp32s3-n16r8.bin`
 
-The prebuilt v0.1.0 firmware has an Indonesian UI and the "Hi, Jason" wake word. "Hi Dexter", the music and lyric screens, push-button support, the power button and the battery gauge are already in the source (branch `speaker-ai`) and will be in the next release. For English or another wake word, build from source.
+The prebuilt firmware matches the wiring above. It has an Indonesian UI and the "Hi Dexter" wake word. For an English UI or another wake word, build from source.
+
+> **Coming from v0.1.0?** The volume controls changed from touch pads to push buttons, so rewire them first. Flashing from `0x0` also erases your Wi-Fi settings and Custom OTA URL.
 
 **Option B: build from source.** Use this if you want to change the code or the options. You need **ESP-IDF v6.1.1** (v6.0.1 or newer; 5.x is not supported).
 
 ```bash
 git clone --recurse-submodules https://github.com/RaihanAlfarij/speaker-ai-esp32.git
 cd speaker-ai-esp32/firmware/xiaozhi-esp32
-python scripts/build.py bread-compact-wifi --language id-ID --wake-word custom --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
+python scripts/build.py bread-compact-wifi --name raihan-dexter --language id-ID --wake-word custom --build-options-json '{"display_model":"OLED_SH1106_128X64"}'
 idf.py -p <PORT> flash monitor
 ```
 
-When `build.py` asks for a variant, choose `bread-compact-wifi`. `--wake-word custom` gives the "Hi Dexter" wake word; use `--wake-word wn9_hijason_tts2` for "Hi, Jason". Use `--language en-US` for an English UI. The firmware lives in the `firmware/xiaozhi-esp32` submodule (fork `RaihanAlfarij/xiaozhi-esp32`, branch `speaker-ai`). The Windows PowerShell command, backup tips and troubleshooting are in [`firmware/README.md`](firmware/README.md).
+`--wake-word custom` gives the "Hi Dexter" wake word; use `--wake-word wn9_hijason_tts2` for "Hi, Jason". Use `--language en-US` for an English UI. The firmware lives in the `firmware/xiaozhi-esp32` submodule (fork `RaihanAlfarij/xiaozhi-esp32`, branch `speaker-ai`). The Windows PowerShell command, backup tips and troubleshooting are in [`firmware/README.md`](firmware/README.md).
 
 ### 2. Connect to Wi-Fi
 
@@ -135,19 +135,19 @@ On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `
 
 ### 3. Choose a brain
 
-- **A. Official xiaozhi cloud (quick start).** Leave *Custom OTA URL* empty. The speaker shows and speaks a 6-digit activation code. Add the device with that code in the console at [xiaozhi.me](https://xiaozhi.me). You get Dexter's face, the Indonesian UI, the wake word and the volume controls. The persona and voice are set in the xiaozhi console.
+- **A. Official xiaozhi cloud (quick start).** Leave *Custom OTA URL* empty. The speaker shows and speaks a 6-digit activation code. Add the device with that code in the console at [xiaozhi.me](https://xiaozhi.me). You get Dexter's face, the Indonesian UI, the wake word and the volume controls. The name, persona and voice are set in the xiaozhi console, so the speaker introduces itself with whatever name you give your agent there.
 - **B. Your own server (full Dexter).** Run the Gemini Live relay with Docker on a PC at home, then set *Custom OTA URL* (Advanced tab of the Wi-Fi page) to `http://<server-ip>:3000/xiaozhi/ota/`. You'll need your own Gemini API key. See [`server/README.md`](server/README.md).
 
 ### Controls
 
 | Action | How |
 |---|---|
-| Start talking | Say "Hi Dexter" ("Hi, Jason" on v0.1.0), or click **BOOT** / Play/Pause |
+| Start talking | Say "Hi Dexter", or click **BOOT** / Play/Pause |
 | End the conversation | Click **BOOT**, or just say goodbye (self-hosted relay) |
-| Volume | V+ = +10, V− = −10 (touch pads on v0.1.0), hold to repeat. Or ask: "set the volume to 50" |
-| Music view | Hold **BOOT** about 1.5 s while music plays: music screen → smiling face → lyrics (self-hosted relay, not in v0.1.0) |
-| Power on / off | Hold the power button about 1 s / 2 s (not in v0.1.0) |
-| Battery level | Tap the power button, or hold **BOOT** about 1.5 s while Dexter is idle (not in v0.1.0) |
+| Volume | V+ = +10, V− = −10, hold to repeat. Or ask: "set the volume to 50" |
+| Music view | Hold **BOOT** about 1.5 s while music plays: music screen → smiling face → lyrics (self-hosted relay) |
+| Power on / off | Hold the power button about 1 s / 2 s (needs the power switch circuit) |
+| Battery level | Tap the power button, or hold **BOOT** about 1.5 s while Dexter is idle (needs the battery sensing circuit) |
 | Wi-Fi setup | Press **BOOT** once while the speaker is connecting at startup |
 
 ## Repository layout

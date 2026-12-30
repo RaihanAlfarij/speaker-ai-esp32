@@ -38,6 +38,7 @@ docs/decisions/           ← ADR 0001–0014 (catatan keputusan; jangan edit is
 docs/sessions/            ← brief lintas proyek (plugin harga emas ⇄ Artharium)
 docs/arsip/               ← dokumen lama, bukan acuan
 firmware/xiaozhi-esp32/   ← submodule fork RaihanAlfarij/xiaozhi-esp32, branch kerja `speaker-ai`
+firmware/modul-ac/        ← firmware modul AC workshop (ESP32 WROOM-32, PlatformIO, perangkat MCP di relay); token di src/secrets.h, di-ignore git
 dist/                     ← image firmware rilis (.bin, SHA256SUMS, catatan rilis) — di-ignore git, diupload ke GitHub Releases
 server/                   ← compose, Dockerfile, config contoh TANPA API key, plugin get_gold_price, layanan harga-emas, tes Gemini Live tes-live/, relay Gemini Live relay/ (otak yang dipakai sekarang, termasuk musik, lirik, tuning suara; lihat server/README.md)
 hardware/                 ← skema wiring (schematics/wiring.svg + gen_wiring.py), foto (masih versi breadboard). enclosure/ kosong: Dexter di boks speaker Tunebox

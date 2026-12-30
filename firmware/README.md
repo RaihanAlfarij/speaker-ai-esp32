@@ -10,6 +10,8 @@ The firmware is a fork of [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32
 | Upstream base | xiaozhi-esp32 **v2.6.0** |
 | Board profile | `bread-compact-wifi` (ESP32-S3) |
 
+The AC module, a separate ESP32 that controls two air conditioners, is in [`modul-ac/`](modul-ac/README.md).
+
 ## What's changed from upstream
 
 Almost all changes are in `main/boards/bread-compact-wifi/`. The only change outside it is a small patch in `scripts/build.py` (marked `[Raihan]`) that adds `--wake-word custom`. The rest of the upstream code is untouched, so merging new upstream releases stays simple.

@@ -4,6 +4,22 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-30 (dini hari, lanjutan) — Dexter ngontrol dua AC lewat suara
+
+- **Jalan:** nyala, mati, suhu, dan kipas untuk Sharp, Panasonic, atau dua-duanya. Dikonfirmasi Raihan. Posisi LED sudah ketemu.
+- **Firmware modul:** WiFi dipilih dari HP kayak Dexter (ide Raihan, tadinya mau ditulis di file), relay lewat hotspot `ai-server`, tool `atur_ac`.
+- **Kabel kendor dua kali:** Sharp diam, lalu dua AC diam. Ketahuan karena 1838 tidak mendengar LED-nya sendiri.
+- **Panasonic kebalik, salah desain Claude:** modul mencatat "nyala" padahal sinyalnya tidak keluar. Sekarang catatannya jadi "belum tahu" dan Dexter bilang sinyalnya kemungkinan tidak sampai. Catatan bisa dibetulkan lewat suara.
+- **Yang ada di log versi terakhir:** kipas dan suhu dua AC. ON/OFF Panasonic dan "dua-duanya" tidak terekam, jadi itu berdasarkan laporan Raihan.
+- **Tidak jadi:** LDR di lampu Panasonic. Cukup posisi dan perbaikan toggle.
+- **Bahan konten:** belum dicatat. EP 17 = AC-nya nyala beneran.
+- **Berikutnya:** pindah ke PCB bolong, tes ulang, cabut listrik modul (Dexter harus mengaku gagal).
+- **Firmware modul masuk repo:** `firmware/modul-ac/`, tanpa `secrets.h`.
+
+**File:** `firmware/modul-ac/` (baru), `README.md`, `firmware/README.md`, `CLAUDE.md`, `docs/catatan/teknis.md`, devlog ini.
+
+---
+
 ## 2026-12-30 (dini hari) — EP 16 selesai diedit, siap posting
 
 - **Alur (29–30 Des):** brief → VO direkam Raihan → pratinjau HP (4 versi) → draft ditulis ke project CapCut kosong → ditambal 2 kali → ekspor → cek → master. 55,1 dtk, 19 klip, CapCut free tanpa aset Pro. **Belum diposting.**

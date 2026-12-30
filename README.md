@@ -39,7 +39,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 | 1 | Breadboard + stock xiaozhi firmware | ✅ Done (19 Nov 2026) |
 | 2 | Self-built firmware + self-hosted AI server | 🟡 Firmware ✅ (1 Dec). Gemini Live relay running since 6 Dec, now tuning |
 | 3 | Firmware mods: OLED face, buttons, LED ring | 🟡 OLED face ✅, volume and power buttons ✅, music & lyric screens ✅, LED ring pending |
-| 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), lyrics ✅ (22 Dec), IoT pending |
+| 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), lyrics ✅ (22 Dec), AC module working on a breadboard (30 Dec) |
 | 5 | Battery power + enclosure | 🟡 5 V UPS module + 2 × 18650, perfboard inside a reused Bluetooth speaker case (21 Dec), power button and battery gauge (28 Dec). Battery life not measured yet |
 | 6 | v1.0 release | ⚪ Not started |
 
@@ -153,7 +153,7 @@ On first boot, the speaker opens a hotspot named `Xiaozhi-XXXX`. Join it, open `
 ## Repository layout
 
 ```
-firmware/        xiaozhi-esp32 fork (git submodule) + build guide
+firmware/        xiaozhi-esp32 fork (git submodule) + build guide, AC module
 hardware/        wiring schematic and photos
 server/          self-hosted brain: Gemini Live relay, xiaozhi-esp32-server config, gold-price service
 docs/            status notes, product spec, hardware design, decision records, devlog

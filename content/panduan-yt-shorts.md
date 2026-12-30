@@ -14,24 +14,25 @@
 
 Mulai dari Vlog #4 (keputusan Raihan 29 Des), totalnya 12 video = 4 baris isi 3 di HP. Satu video per hari, urut cerita, supaya EP 13–15 (yang paling kuat) ada di paling atas profil waktu semuanya selesai. Jam 19.00 cuma nyamain EP 14, belum ada data YouTube-nya. Tanggal boleh digeser, urutannya jangan.
 
-| Tayang (WIB) | Video | Status 29 Des | Sampul sendiri |
+| Tayang (WIB) | Video | Status 30 Des | Sampul sendiri |
 |---|---|---|---|
 | Rab 30 Des 19.00 | Vlog #4 `youtube.com/shorts/00z3JYTC2Zk` | terjadwal | ☑ |
-| Rab 30 Des 19.15 | Vlog #5 `youtube.com/shorts/uu5wh41BRx0` | terjadwal | ☐ |
+| Rab 30 Des 19.15 | Vlog #5 `youtube.com/shorts/uu5wh41BRx0` | terjadwal | ☑ |
 | Rab 30 Des 19.30 | EP 06 `youtube.com/shorts/hmFuDvNSnIQ` | terjadwal | ☑ |
-| Kam 31 Des 19.00 | EP 07 `youtube.com/shorts/wOVHjzb65Rk` | terjadwal | ☐ |
-| Jum 1 Jan 19.00 | EP 08 `youtube.com/shorts/dehymzy_nNU` | terjadwal | ☐ |
-| Sab 2 Jan 19.00 | EP 09 `youtube.com/shorts/sbB8qvYoIC0` | terjadwal | ☐ |
-| Min 3 Jan 19.00 | EP 10 `youtube.com/shorts/YcmM7Bn9RWE` | terjadwal | ☐ |
-| Sen 4 Jan 19.00 | EP 11 (versi Shorts) `youtube.com/shorts/SpUCQlbkxqw` | terjadwal | ☐ |
-| Sel 5 Jan 19.00 | EP 12 `youtube.com/shorts/_6wjzEbRhik` | terjadwal | ☐ |
-| Rab 6 Jan 19.00 | EP 13 `youtube.com/shorts/2MXrwtS4B9M` | terjadwal | ☐ |
-| Kam 7 Jan 19.00 | EP 14 | **belum keupload** (batas upload harian) | ☐ |
-| Jum 8 Jan 19.00 | EP 15 | **belum keupload** (batas upload harian) | ☐ |
+| Kam 31 Des 19.00 | EP 07 `youtube.com/shorts/wOVHjzb65Rk` | terjadwal | ☑ |
+| Jum 1 Jan 19.00 | EP 08 `youtube.com/shorts/dehymzy_nNU` | terjadwal | ☑ |
+| Sab 2 Jan 19.00 | EP 09 `youtube.com/shorts/sbB8qvYoIC0` | terjadwal | ☑ |
+| Min 3 Jan 19.00 | EP 10 `youtube.com/shorts/YcmM7Bn9RWE` | terjadwal | ☑ |
+| Sen 4 Jan 19.00 | EP 11 (versi Shorts) `youtube.com/shorts/SpUCQlbkxqw` | terjadwal | ☑ |
+| Sel 5 Jan 19.00 | EP 12 `youtube.com/shorts/_6wjzEbRhik` | terjadwal | ☑ |
+| Rab 6 Jan 19.00 | EP 13 `youtube.com/shorts/2MXrwtS4B9M` | terjadwal | ☑ |
+| Kam 7 Jan 19.00 | EP 14 `youtube.com/shorts/9aPuRc0CHwA` | terjadwal | ☑ |
+| Jum 8 Jan 19.00 | EP 15 `youtube.com/shorts/8tl0CpkLKpQ` | terjadwal | ☐ (nunggu verifikasi) |
+| Sab 9 Jan 19.00 | EP 16 (ditambah 30 Des) `youtube.com/shorts/0jRo6W4ENm8` | terjadwal | ☐ (nunggu verifikasi) |
 | Nanti | 3 POV sekaligus, setelah ketiganya jadi | ☐ | ☐ |
 
-- **Pemeriksaan hak cipta:** sepuluh video yang masuk semuanya "Tidak ditemukan masalah" (29 Des), termasuk EP 11–13 yang ada lagu aslinya. YouTube menulis hasilnya tidak final, klaim masih bisa muncul belakangan.
-- **Sampul:** 29 Des cuma bisa pasang dua, yang ketiga minta verifikasi tambahan. Tanpa verifikasi, sisanya dicicil per hari sesuai urutan tayang (Vlog #5 dan EP 07 duluan). Sampul masih bisa diganti setelah video tayang.
+- **Pemeriksaan hak cipta:** 13 video semuanya "Tidak ditemukan masalah" (sepuluh dicek 29 Des, EP 14–16 dicek 30 Des), termasuk yang ada lagu aslinya. YouTube menulis hasilnya tidak final, klaim masih bisa muncul belakangan.
+- **Sampul:** Vlog #4 sampai EP 14 sudah kepasang. EP 15 ditolak 30 Des dengan pesan "Verifikasi video sedang ditinjau", biasanya 24 jam. EP 15 dan EP 16 dipasang setelah verifikasinya lolos: `sampul-A-speaker-rusak-ini.jpg` dan `sampul-A-5-perintah.jpg`. Sampul masih bisa diganti setelah video tayang.
 
 Hasil akhirnya di tab Shorts (HP, yang terbaru di atas):
 
@@ -44,6 +45,7 @@ Hasil akhirnya di tab Shorts (HP, yang terbaru di atas):
 
 - **Vlog #1–3 dilewati:** sebagian besar layarnya hitam, Vlog #2 cuma 478×850, dan di IG paling sedikit ditonton (572–874). Jangan disusulin belakangan: video baru selalu masuk paling atas.
 - **POV ditahan** sampai ada tiga. Satu POV sendirian bikin semua baris geser.
+- **EP 16 tayang 9 Jan, sehari setelah EP 15** (keputusan Raihan 30 Des), bukan bareng IG, supaya urutan ceritanya tidak loncat. Setelah dia tayang, susunan di atas geser satu kotak.
 
 ## Sebelum upload pertama (sekali aja)
 
@@ -79,7 +81,7 @@ Mau rakit juga? Kodenya di GitHub: RaihanAlfarij/speaker-ai-esp32
 
 Video otomatis jadi Shorts karena vertikal dan di bawah 3 menit. `#shorts` nggak wajib.
 
-Kalau muncul pesan batas upload atau batas sampul harian, itu bukan error di file. Lanjut 24 jam kemudian. Kejadian 29 Des: upload berhenti setelah 10 video, sampul setelah 2.
+Kalau muncul pesan batas upload atau batas sampul harian, itu bukan error di file. Lanjut 24 jam kemudian. Kejadian 29 Des: upload berhenti setelah 10 video, sampul setelah 2 (30 Des: 9 sampul masuk, yang ke-10 ditolak). Jadwalkan dulu videonya, sampulnya belakangan, supaya sampul yang ditolak tidak bikin simpan jadwal ikut gagal.
 
 ## Kalau kena klaim hak cipta
 
@@ -91,7 +93,7 @@ Klaim bukan hukuman (*strike*). Yang nentuin panjang videonya:
 | 1 menit ke bawah: EP 06–15 (EP 11 versi Shorts), POV | Nggak kena aturan blokir otomatis itu, tapi pemilik lagu tetap bisa membatasi. Baca keterangan di *Checks* |
 
 - **Hasil 29 Des:** Vlog #4 sampai EP 13 lolos semua. Musik latar EP 06–15 sama semua (*A Good Man with a Broken Heart*, dari library CapCut). Kalau nanti satu EP kena klaim karena musik ini, EP lain kemungkinan kena juga.
-- **Lagu asli** ada di EP 11, 12, 13, 14, 15, dan POV. Nulis judul lagu di deskripsi itu sopan santun, bukan izin.
+- **Lagu asli** ada di EP 11, 12, 13, 14, 15, 16, dan POV. Nulis judul lagu di deskripsi itu sopan santun, bukan izin.
 - **Vlog #4:** project CapCut-nya cuma berisi satu efek suara. **Vlog #5:** project-nya nggak ada atau nggak kebaca, jadi musiknya belum bisa dipastikan. Dua-duanya lolos *Checks* 29 Des.
 
 ---
@@ -402,6 +404,28 @@ Harusnya udah gue buang. Sekarang isinya Dexter, asisten pinter rakitan gue. Sek
 Barang rusak apa di rumah lu yang belum tega lu buang?
 
 Lagu: The End Of The World (SIENNA SPIRO)
+Firmware: xiaozhi-esp32 (open source, MIT)
+Kode & skema: GitHub RaihanAlfarij/speaker-ai-esp32
+
+#asistenpintar #ESP32 #elektronika
+```
+
+### EP 16 (55,1 dtk)
+
+- **File:** `EP 16 + Claude Edit/EP 16 + Claude Edit - master.mp4`
+- **Sampul:** `EP 16 + Claude Edit/sampul-A-5-perintah.jpg`
+
+```
+Asisten rakitan gue dikasih 5 perintah, sanggup semua? | EP 16
+```
+```
+Muter lagu, ngecilin suara, nyari harga emas, ngecek batrenya sendiri. Yang terakhir gue suruh nyalain AC.
+
+Kalo lu punya asisten kayak gini, perintah pertama lu apa?
+
+Harga emas di video itu harga 29 Des 2026. Musik, lirik, sama info hari ini lewat server rumahan gue, jadi belum dapet kalo cuma flash firmware-nya.
+
+Lagu: Negoro Angin (Muslih Fvnky)
 Firmware: xiaozhi-esp32 (open source, MIT)
 Kode & skema: GitHub RaihanAlfarij/speaker-ai-esp32
 

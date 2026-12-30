@@ -4,6 +4,18 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-30 (siang) — Sampul YouTube Shorts terpasang, EP 14–16 terjadwal
+
+- **Terjadwal:** EP 14 (7 Jan), EP 15 (8 Jan), EP 16 (9 Jan), semuanya 19.00. Videonya di-drag Raihan, sisanya diisi lewat Chrome. Total 13 video, hak cipta ketiganya "Tidak ditemukan masalah".
+- **Sampul terpasang hari ini:** Vlog #5, EP 07–13, dan EP 14. Bareng Vlog #4 dan EP 06, sudah 11 dari 13.
+- **Sampul EP 15 ditolak:** "Verifikasi video sedang ditinjau", biasanya 24 jam. EP 16 belum dicoba karena bakal kena hal yang sama.
+- **EP 14 sempat gagal disimpan:** YouTube menampilkan "tidak dapat menyimpan video" dua kali, tapi ternyata tersimpan lengkap (dicek di halaman videonya). Sampulnya dipasang sebelum jadwal, kemungkinan itu sebabnya, belum terbukti.
+- **Belum:** sampul EP 15 dan EP 16, setelah verifikasi lolos.
+
+**File:** `content/panduan-yt-shorts.md`, devlog ini.
+
+---
+
 ## 2026-12-30 (siang) — Modul AC pindah ke PCB bolong
 
 - **Jalan:** `tes` 5 dari 5 untuk Sharp dan Panasonic. Dua perintah suara "dua-duanya" (25 °C pelan, 16 °C kencang) terdengar utuh. Kata Raihan sudah normal.

@@ -114,6 +114,36 @@ HasilPana cocokkanPana(uint32_t raw, uint16_t jumlahSpasi, F spasiUs) {
   return {dicek >= kSpasiPanaMinimal, dicek, -1};
 }
 
+constexpr uint8_t kMaksSalahPana = 6;
+
+// Berapa spasi yang nyelip, hilang, atau berubah dibanding kode yang dikirim. 1838 kadang menangkap satu dua
+// pulsa liar di tengah kode yang isinya benar. 255 = panjangnya terlalu jauh, tidak dibandingkan.
+template <typename F>
+uint8_t salahPana(uint32_t raw, uint16_t jumlahSpasi, F spasiUs) {
+  if (jumlahSpasi + kMaksSalahPana < kSpasiPanaLengkap || jumlahSpasi > kSpasiPana + kMaksSalahPana) return 255;
+  Spasi pola[kSpasiPana] = {};
+  polaPana(raw, pola);
+  uint8_t baris[kSpasiPana + 1] = {};  // jarak edit ke tiap panjang pola
+  for (uint16_t j = 0; j <= kSpasiPana; j++) baris[j] = j;
+  for (uint16_t i = 0; i < jumlahSpasi; i++) {
+    const Spasi dengar = jenisSpasi(spasiUs(i));
+    uint8_t serong = baris[0];
+    baris[0] = i + 1;
+    for (uint16_t j = 1; j <= kSpasiPana; j++) {
+      uint8_t n = serong + (dengar != pola[j - 1]);
+      if (baris[j] + 1 < n) n = baris[j] + 1;
+      if (baris[j - 1] + 1 < n) n = baris[j - 1] + 1;
+      serong = baris[j];
+      baris[j] = n;
+    }
+  }
+  uint8_t salah = 255;  // ekornya boleh kepotong, asal semua isi sudah lewat
+  for (uint16_t j = kSpasiPanaLengkap; j <= kSpasiPana; j++) {
+    if (baris[j] < salah) salah = baris[j];
+  }
+  return salah;
+}
+
 // Kode Panasonic dari remote asli. 0 = bukan kode Panasonic, atau bagian pertamanya tidak utuh.
 template <typename F>
 uint32_t bacaPana(uint16_t jumlahSpasi, F spasiUs) {

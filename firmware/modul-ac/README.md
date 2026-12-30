@@ -6,7 +6,7 @@ A small ESP32 that lets Dexter control two workshop air conditioners, a Sharp an
 "Hi Dexter, turn on both ACs" → speaker → relay (Gemini) → atur_ac tool → this module → IR LEDs → ACs
 ```
 
-Status: works on a breadboard (30 Dec 2026). The perfboard version is next.
+Status: works on perfboard (30 Dec 2026).
 
 ## Hardware
 
@@ -20,8 +20,8 @@ Status: works on a breadboard (30 Dec 2026). The perfboard version is next.
 | `VIN` (5 V) | 47 Ω → LED anode, one resistor per LED |
 | LED cathode | 2N2222 collector |
 | 2N2222 emitter | GND |
-| GPIO 25 → 1 kΩ | base of the Sharp transistor |
-| GPIO 26 → 1 kΩ | base of the Panasonic transistor |
+| GPIO 26 → 1 kΩ | base of the Sharp transistor |
+| GPIO 25 → 1 kΩ | base of the Panasonic transistor |
 | 1838 signal | GPIO 27 |
 | 1838 power | **3V3**, never 5 V |
 | Capacitor | `VIN` to GND |
@@ -46,6 +46,15 @@ You need VS Code with PlatformIO.
 The relay locks the first token it sees to `ac-workshop`. If you change the token, delete the device in the dashboard first. The connection is not encrypted, so keep it on your local network.
 
 If the first build fails with `No module named 'intelhex'`, run `package-postinstall.py` in `~/.platformio/packages/tool-esptoolpy` with PlatformIO's Python.
+
+## Testing the hardware
+
+The same firmware does the testing and the daily work. Type these in the serial monitor, no relay needed:
+
+| Command | What it does |
+|---|---|
+| `tes` | Sends 5 codes per LED and checks each one with the 1838. Expect 5 out of 5 for both. It never touches the Panasonic's power. The Sharp gets its last known state again, or off if that is unknown. |
+| `led sharp`, `led panasonic` | Blinks that LED for 10 seconds. Look at it through a phone camera to confirm which LED is which, because the 1838 cannot tell two swapped LEDs apart. |
 
 ## Commands
 

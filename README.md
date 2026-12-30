@@ -39,7 +39,7 @@ The build is documented in public as the Instagram series **"Asisten Pintar"** (
 | 1 | Breadboard + stock xiaozhi firmware | ✅ Done (19 Nov 2026) |
 | 2 | Self-built firmware + self-hosted AI server | 🟡 Firmware ✅ (1 Dec). Gemini Live relay running since 6 Dec, now tuning |
 | 3 | Firmware mods: OLED face, buttons, LED ring | 🟡 OLED face ✅, volume and power buttons ✅, music & lyric screens ✅, LED ring pending |
-| 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), lyrics ✅ (22 Dec), AC module working on a breadboard (30 Dec) |
+| 4 | Music & IoT plugins | 🟡 Spotify ✅ (15 Dec), lyrics ✅ (22 Dec), AC module working on perfboard (30 Dec) |
 | 5 | Battery power + enclosure | 🟡 5 V UPS module + 2 × 18650, perfboard inside a reused Bluetooth speaker case (21 Dec), power button and battery gauge (28 Dec). Battery life not measured yet |
 | 6 | v1.0 release | ⚪ Not started |
 

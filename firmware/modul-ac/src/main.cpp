@@ -1,8 +1,8 @@
 // Modul AC workshop: Dexter -> relay -> modul ini -> LED IR -> AC Sharp & Panasonic.
 //
 // Kabel:
-//   GPIO 25 -> 1k -> basis 2N2222 -> LED IR ke AC Sharp
-//   GPIO 26 -> 1k -> basis 2N2222 -> LED IR ke AC Panasonic
+//   GPIO 26 -> 1k -> basis 2N2222 -> LED IR ke AC Sharp
+//   GPIO 25 -> 1k -> basis 2N2222 -> LED IR ke AC Panasonic
 //   Penerima 1838: G -> GND    R -> 3V3 (jangan 5V)    Y -> GPIO 27
 //
 // WiFi dipilih dari HP lewat hotspot "Modul-AC" (http://192.168.4.1), kayak Dexter. Hotspot itu muncul kalau
@@ -38,13 +38,14 @@ constexpr char kRelayDiRouter[] = "192.168.18.79";
 constexpr uint16_t kRelayPort = 3000;
 constexpr char kIdModul[] = "ac-workshop";
 
-constexpr uint16_t kPinSharp = 25;
-constexpr uint16_t kPinPana = 26;
+constexpr uint16_t kPinSharp = 26;
+constexpr uint16_t kPinPana = 25;
 constexpr uint16_t kPinPenerima = 27;
 constexpr uint16_t kUkuranBuffer = 1024;
 constexpr uint8_t kJedaSelesaiMs = 50;
 constexpr uint16_t kPotonganMinimal = 30;
 constexpr uint32_t kTungguBalikMs = 400;
+constexpr uint32_t kJedaKirimMs = 500;  // 1838 salah dengar kalau kode berikutnya menyusul cuma 50 ms
 constexpr uint32_t kUlangWifiMs = 30000;
 constexpr uint8_t kPinTombol = 0;  // tombol BOOT di DevKit
 constexpr uint32_t kTahanTombolMs = 3000;
@@ -89,6 +90,7 @@ bool tokenSah = false;
 const char *relayHost = nullptr;
 bool pernahPowerPana = false;
 uint32_t powerPanaMs = 0;
+uint32_t kirimTerakhirMs = 0;
 uint32_t relayTersambungMs = 0;
 volatile uint8_t alasanWifiPutus = 0;
 
@@ -130,6 +132,12 @@ bool tungguBalik() {
   return false;
 }
 
+// delay biasa, bukan jeda(): fungsi ini bisa jalan di dalam callback relay.
+void tungguJedaKirim() {
+  const uint32_t sejak = millis() - kirimTerakhirMs;
+  if (sejak < kJedaKirimMs) delay(kJedaKirimMs - sejak);
+}
+
 constexpr char kTidakTerdengar[] = " sudah dicoba, tapi sinyal LED-nya tidak terdengar utuh oleh sensor modul. Kemungkinan tidak sampai ke AC, cek kabel LED.";
 
 // true = 1838 mendengar kode yang sama dengan yang dikirim, jadi LED-nya terbukti menyala. 1838 harus dipasang
@@ -138,39 +146,49 @@ bool kirimSharp(bool nyala, const Setelan &s) {
   kode::siapkanSharp(sharp, nyala, s.suhu, kode::kipasSharp(s.kipas));
   uint8_t dikirim[kSharpAcStateLength];
   memcpy(dikirim, sharp.getRaw(), sizeof(dikirim));
+  tungguJedaKirim();
   penerima.resume();
   sharp.send();
+  kirimTerakhirMs = millis();
   bool sama = false;
-  const char *balik = "nggak kedengaran 1838";
+  String balik = "nggak kedengaran 1838";
   if (tungguBalik()) {
     uint8_t isi[kSharpAcStateLength];
     sama = kode::bacaSharp(hasil.rawlen - 1, spasiUs, isi) && memcmp(isi, dikirim, sizeof(isi)) == 0;
-    balik = sama ? "1838: kode SAMA" : "1838: kode BEDA";
+    balik = sama ? String("1838: kode SAMA") : String("1838: kode BEDA, ") + (hasil.rawlen - 1) + " dari " + kode::kPotonganSharp + " potongan";
   }
   status.sharp = {!sama ? Catatan::kBelumTahu : nyala ? Catatan::kNyala : Catatan::kMati, s};
-  Serial.printf("KIRIM Sharp %s %s (%s)\n", nyala ? "ON" : "OFF", teksSetelan(s).c_str(), balik);
+  Serial.printf("KIRIM Sharp %s %s (%s)\n", nyala ? "ON" : "OFF", teksSetelan(s).c_str(), balik.c_str());
   return sama;
 }
 
 bool kirimPana(bool power, const Setelan &s) {
   kode::siapkanPana(pana, power, s.suhu, kode::kipasPana(s.kipas));
   const uint32_t dikirim = pana.getRaw();
+  tungguJedaKirim();
   penerima.resume();
   pana.send();
+  kirimTerakhirMs = millis();
   status.pana.setelan = s;
   if (power) {
     powerPanaMs = millis();
     pernahPowerPana = true;
   }
   bool sama = false;
-  const char *balik = "nggak kedengaran 1838";
+  String balik = "nggak kedengaran 1838";
   if (tungguBalik()) {
     const uint16_t jumlah = (hasil.rawlen - 1) / 2;
     const kode::HasilPana h = kode::cocokkanPana(dikirim, jumlah, spasiUs);
-    sama = h.cocok || h.bedaDi >= static_cast<int16_t>(kode::kSpasiPanaLengkap);
+    const bool persis = h.cocok || h.bedaDi >= static_cast<int16_t>(kode::kSpasiPanaLengkap);
+    const uint8_t salah = persis ? 0 : kode::salahPana(dikirim, jumlah, spasiUs);
+    sama = salah <= kode::kMaksSalahPana;
     balik = sama ? "1838: kode SAMA" : "1838: kode BEDA";
+    if (!persis) {
+      balik += String(", ") + salah + " salah, " + jumlah + " dari " + kode::kSpasiPana + " spasi: ";
+      for (uint16_t i = 0; i < jumlah && i < 160; i++) balik += "01KJ"[static_cast<uint8_t>(kode::jenisSpasi(spasiUs(i)))];
+    }
   }
-  Serial.printf("KIRIM Panasonic %s %s, %08X (%s)\n", power ? "POWER" : "setelan", teksSetelan(s).c_str(), dikirim, balik);
+  Serial.printf("KIRIM Panasonic %s %s, %08X (%s)\n", power ? "POWER" : "setelan", teksSetelan(s).c_str(), dikirim, balik.c_str());
   return sama;
 }
 
@@ -356,6 +374,51 @@ void jagaRelay() {
   Serial.println("RELAY: nggak kejangkau dari WiFi ini. WiFi-nya harus hotspot mini PC atau sejaringan sama mini PC");
 }
 
+// Relay tetap dilayani selama tes, jadi sambungannya tidak diputus.
+void jeda(uint32_t ms) {
+  const uint32_t mulai = millis();
+  while (millis() - mulai < ms) {
+    jagaRelay();
+    delay(5);
+  }
+}
+
+// Buat memastikan LED mana yang tersambung ke AC mana. 1838 tidak bisa membedakan kalau dua kabelnya tertukar.
+void kedipLed(bool keSharp) {
+  Serial.printf("\nLED %s kedip 10 detik, lihat lewat kamera HP.\n", keSharp ? "Sharp" : "Panasonic");
+  IRsend lampu(keSharp ? kPinSharp : kPinPana);
+  lampu.begin();
+  lampu.enableIROut(38);
+  for (uint8_t i = 0; i < 50; i++) {
+    for (uint8_t j = 0; j < 4; j++) lampu.mark(25000);
+    lampu.space(0);
+    jeda(100);
+  }
+  penerima.resume();
+  Serial.println("Selesai.");
+}
+
+// Tiap LED mengirim 5 kode, 1838 yang mengecek. Power Panasonic tidak disentuh. Sharp dikirimi keadaan terakhirnya
+// menurut catatan (yang belum tahu dikirimi OFF), karena kode Sharp selalu membawa ON atau OFF.
+void tesLed() {
+  constexpr uint8_t kJumlah = 5;
+  const bool sharpNyala = status.sharp.catatan == Catatan::kNyala;
+  uint8_t cocokSharp = 0;
+  uint8_t cocokPana = 0;
+  Serial.println();
+  for (uint8_t i = 0; i < kJumlah; i++) {
+    cocokSharp += kirimSharp(sharpNyala, status.sharp.setelan);
+    jeda(kJedaKirimMs);
+    cocokPana += kirimPana(false, status.pana.setelan);
+    jeda(kJedaKirimMs);
+  }
+  simpanStatus();
+  Serial.printf("HASIL TES: Sharp %u dari %u, Panasonic %u dari %u. %s\n", cocokSharp, kJumlah, cocokPana, kJumlah,
+                cocokSharp == kJumlah && cocokPana == kJumlah ? "Dua LED sehat."
+                : !cocokSharp && !cocokPana                   ? "Cek jalur bersama: VIN, GND, dan kabel 1838."
+                                                              : "Cek jalur atau arah LED yang nilainya kurang.");
+}
+
 void bukaSetelan(const char *sebab) {
   if (setelan.getConfigPortalActive()) return;
   Serial.printf("WIFI: %s. Dari HP sambung ke hotspot \"%s\", terus buka http://192.168.4.1 (kebuka %u menit)\n", sebab, kHotspotSetelan,
@@ -488,6 +551,9 @@ void perintahMonitor(const char *teks) {
   const int n = sscanf(teks, "%11s %11s %11s %11s %1s", kata[0], kata[1], kata[2], kata[3], sisa);
   if (n == 1 && strcmp(kata[0], "status") == 0) return cetakStatus();
   if (n == 1 && strcmp(kata[0], "wifi") == 0) return bukaSetelan("diminta dari Monitor");
+  if (n == 1 && strcmp(kata[0], "tes") == 0) return tesLed();
+  if (n == 2 && strcmp(kata[0], "led") == 0 && strcmp(kata[1], "sharp") == 0) return kedipLed(true);
+  if (n == 2 && strcmp(kata[0], "led") == 0 && strcmp(kata[1], "panasonic") == 0) return kedipLed(false);
   if (n >= 2 && n <= 4) {
     const bool adaSuhu = isdigit(static_cast<unsigned char>(kata[2][0]));
     const char *kipas = adaSuhu ? kata[3] : kata[2];
@@ -497,7 +563,8 @@ void perintahMonitor(const char *teks) {
     Serial.printf("%s: %s\n", ok ? "BALASAN" : "DITOLAK", balasan.length() ? balasan.c_str() : "urutannya: atur <ac> <suhu> <kipas>");
     return;
   }
-  Serial.println("\nPerintah: status | wifi | matikan <ac> | nyalakan <ac> [suhu] [kipas] | atur <ac> [suhu] [kipas] | catat_nyala <ac> | catat_mati <ac>");
+  Serial.println("\nTes: tes (1838 mengecek dua LED) | led sharp | led panasonic (kedip, lihat lewat kamera HP)");
+  Serial.println("Perintah: status | wifi | matikan <ac> | nyalakan <ac> [suhu] [kipas] | atur <ac> [suhu] [kipas] | catat_nyala <ac> | catat_mati <ac>");
   Serial.println("<ac> = sharp, panasonic, semua. <kipas> = pelan, sedang, kencang, auto. Contoh: atur semua 24 kencang");
 }
 

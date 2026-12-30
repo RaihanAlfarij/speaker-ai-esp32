@@ -1,3 +1,5 @@
 .pio
 .vscode
 logs/
+# token, termasuk kalau nama filenya salah ketik
+src/secret*

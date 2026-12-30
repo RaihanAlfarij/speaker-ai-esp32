@@ -4,6 +4,22 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2026-12-30 (siang) — Modul AC pindah ke PCB bolong
+
+- **Jalan:** `tes` 5 dari 5 untuk Sharp dan Panasonic. Dua perintah suara "dua-duanya" (25 °C pelan, 16 °C kencang) terdengar utuh. Kata Raihan sudah normal.
+- **Pin ditukar** (permintaan Raihan): Sharp GPIO 26, Panasonic GPIO 25.
+- **Satu firmware buat tes dan kerja:** perintah `tes`, `led sharp`, `led panasonic` digabung ke firmware modul.
+- **Dexter bilang Panasonic gagal padahal AC-nya nurut:** salah firmware, bukan solderan. Kode Panasonic menyusul sekitar 50 ms setelah Sharp, dan 4 dari 4 dibaca beda oleh 1838. Sekarang jedanya minimal 500 ms, 9 dari 11 cocok.
+- **Dua sisanya, waktu "matiin dua-duanya":** ada 2 pulsa liar (137 dari 135 spasi) dan firmware langsung menolak tanpa membandingkan isi. Salah firmware juga. Sekarang pulsa nyelip ditoleransi, sinyal acak tetap ditolak. Di board: satu kali mati dan nyala "dua-duanya" lancar (14.05–14.06), tapi pulsa liarnya tidak muncul, jadi toleransinya baru terbukti di tes compiler.
+- **Compile gagal:** token disimpan sebagai `secret.h`, kurang huruf s. Nama itu juga tidak di-ignore git, jadi `.gitignore` modul ditambah `src/secret*`. Token belum pernah masuk commit.
+- **LED Sharp sempat tidak terdengar 1838** (13.27–13.28), normal lagi sejak 13.38. Sebabnya tidak tercatat.
+- **ON/OFF "dua-duanya" lewat suara:** AC nurut, kata Raihan.
+- **Berikutnya:** tes cabut listrik modul (Dexter harus mengaku gagal), commit dan push.
+
+**File:** `firmware/modul-ac/src/main.cpp`, `firmware/modul-ac/src/kode.h`, `firmware/modul-ac/README.md`, `firmware/modul-ac/.gitignore`, `README.md`, `docs/catatan/teknis.md`, devlog ini.
+
+---
+
 ## 2026-12-30 (dini hari, lanjutan) — Dexter ngontrol dua AC lewat suara
 
 - **Jalan:** nyala, mati, suhu, dan kipas untuk Sharp, Panasonic, atau dua-duanya. Dikonfirmasi Raihan. Posisi LED sudah ketemu.

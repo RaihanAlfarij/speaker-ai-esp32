@@ -4,6 +4,29 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 
 ---
 
+## 2027-01-01 (siang) — Jadwal YouTube Shorts jadi tiga video per hari, EP 17–18 masuk
+
+- **Jadwal baru (keputusan Raihan):** 1 Jan EP 08–09 · 2 Jan EP 10–12 · 3 Jan EP 13–15, jam 19.00, 19.15, 19.30. EP 16 tetap 9 Jan. Diubah di Studio, tanggal dan jamnya dicek ulang setelah disimpan.
+- **EP 15 mundur sehari** dari permintaan (2 Jan jadi 3 Jan): waktu jadwalnya diubah, slot 31 Des buat EP 08 dan EP 09 sudah lewat.
+- **Tayangan per 1 Jan ±13.30:** EP 07 1.661 (±18,5 jam) · EP 06 1.709 · Vlog #5 1.269 · Vlog #4 1.275.
+- **EP 17 dan EP 18 masuk YouTube:** di-drag Raihan, sisanya diisi lewat Chrome. Tayang 9 Jan jam 19.15 dan 19.30, sebaris sama EP 16. Hak cipta "Tidak ditemukan masalah", sampul A terpasang. Total 15 video, 15 sampul.
+- **Belum:** EP 17 dan EP 18 belum tercatat tayang di IG. Kalau IG mau tetap duluan, posting sebelum 9 Jan.
+
+**File:** `content/panduan-yt-shorts.md`, devlog ini.
+
+---
+
+## 2026-12-31 (siang) — YouTube Shorts: 13 sampul lengkap, tiga video pertama tayang
+
+- **Sampul EP 15 dan EP 16 terpasang.** Dialog verifikasi yang muncul 30 Des tidak keluar lagi. Sekarang 13 dari 13.
+- **Tayang 30 Des:** Vlog #4 (1.033 tayangan, 0 komentar), Vlog #5 (1.206, 2 komentar), EP 06 (1.475, 9 komentar). Dibaca di daftar Shorts Studio 31 Des ±13.30, belum 24 jam.
+- **Terjadwal:** EP 07 malam ini sampai EP 16 (9 Jan), semuanya 19.00.
+- **Belum:** EP 17 dan EP 18 belum masuk YouTube. Komentar di Vlog #5 dan EP 06 belum dicek sudah dibalas atau belum.
+
+**File:** `content/panduan-yt-shorts.md`, devlog ini.
+
+---
+
 ## 2026-12-31 (dini hari) — EP 17 selesai diedit, siap posting
 
 - **Alur (30–31 Des):** brief → footage → pilih take → naskah VO final Raihan → pratinjau HP → draft ditulis ke project CapCut kosong → ditambal 1 kali → ekspor → cek → master. 51,5 dtk, 23 klip, CapCut free tanpa aset Pro. **Belum diposting.**
@@ -141,7 +164,7 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 - **Bahan konten:** belum dicatat.
 - **Berikutnya:** rekam kode remote AC Sharp & Panasonic (ESP32 WROOM-32 + VS1838B).
 
-**File:** fork — `main/boards/bread-compact-wifi/config.json`; repo — `README.md`, `firmware/README.md`, `docs/hardware/pinout.md`, `hardware/photos/dexter.jpg` (baru), `docs/catatan/teknis.md`, `CLAUDE.md`, devlog ini. Lokal: `dist/v0.2.0/`, `dist/RELEASE_NOTES_v0.2.0.md`, `D:\VScode\esp-backup\full-29des-sebelum-tes-rilis.bin`.
+**File:** fork — `main/boards/bread-compact-wifi/config.json`; repo — `README.md`, `firmware/README.md`, `docs/hardware/pinout.md`, `hardware/photos/dexter.jpg` (baru), `docs/catatan/teknis.md`, `CLAUDE.md`, devlog ini. Lokal: `dist/v0.2.0/`, `dist/RELEASE_NOTES_v0.2.0.md`, `D:\VScode\Build-dan-Lainnya\esp-backup\full-29des-sebelum-tes-rilis.bin`.
 
 ---
 
@@ -190,7 +213,7 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 - **EP 15 tayang** 28 Des ±16.00, lebih cepat dari rencana 30 Des.
 - **Berikutnya:** modul kontrol AC workshop, mulai dari relay yang melapor "berhasil" walau modulnya tidak menjawab.
 
-**File:** fork — `dexter_daya.h/.cc`, `dexter_baterai.h/.cc` (baru), `compact_wifi_board.cc`, `config.h`, `dexter_display.h/.cc`, `dexter_musik.h/.cc`, `font_ikon_dexter.c`; repo — `README.md`, `firmware/README.md`, `docs/catatan/teknis.md`, `docs/hardware/pinout.md`, `docs/hardware/power.md`, `docs/hardware/bom.md`, `CLAUDE.md`, devlog ini. Lokal: `D:\VScode\esp-backup\full-28des-sebelum-tombol-power.bin`.
+**File:** fork — `dexter_daya.h/.cc`, `dexter_baterai.h/.cc` (baru), `compact_wifi_board.cc`, `config.h`, `dexter_display.h/.cc`, `dexter_musik.h/.cc`, `font_ikon_dexter.c`; repo — `README.md`, `firmware/README.md`, `docs/catatan/teknis.md`, `docs/hardware/pinout.md`, `docs/hardware/power.md`, `docs/hardware/bom.md`, `CLAUDE.md`, devlog ini. Lokal: `D:\VScode\Build-dan-Lainnya\esp-backup\full-28des-sebelum-tombol-power.bin`.
 
 ---
 
@@ -336,7 +359,7 @@ Catat progres di sini (terbaru di atas). Format bebas, tapi usahakan: apa yang d
 ## 2026-12-22 (sore, sesi claude.ai) — Firmware mode lirik + RELAY_LIRIK=on
 
 - **Firmware build kedelapan** (fork `f7bfba4`): `LayarLirik` (baris sekarang maks 2 baris + garis + baris berikut, naik 250 ms tiap ganti baris), tahan BOOT muter playlist → senyum → lirik, `#LIRIK` tidak menutup layar musik, lagu tanpa lirik → playlist. Dicek dulu: kompilasi LVGL 9.5 native + uji + pratinjau (`content/_analisis-claude/lirik-22des/`), `dexter_display.cc` syntax-only.
-- **Backup** sebelum flash: `D:\VScode\esp-backup\full-22des-sebelum-lirik.bin` (16 MB). Flash `idf.py -p COM5 flash monitor`: boot normal, SRAM ±146 KB (minimum tetap 33.468 B).
+- **Backup** sebelum flash: `D:\VScode\Build-dan-Lainnya\esp-backup\full-22des-sebelum-lirik.bin` (16 MB). Flash `idf.py -p COM5 flash monitor`: boot normal, SRAM ±146 KB (minimum tetap 33.468 B).
 - **Relay:** `RELAY_LIRIK=on` (backup `docker-compose.yml.r6-log` di mini PC); offset 300 kecepetan → 1300 sedikit telat → **1000** pas.
 - **Catatan:** commit fork sempat ninggalin `HEAD.lock` & `maintenance.lock` (izin hapus shell sudah habis) → dibuang setelah izin hapus diminta ulang.
 - **Terlihat di log (masalah lama):** Dexter menjawab bunyi tepat setelah musik lanjut; subtitle jawabannya menutup layar musik sampai `#MUSIK` berikutnya.
@@ -528,7 +551,7 @@ Jawaban: sudah (Echo/Nest; DIY terdekat Home Assistant Voice PE + Music Assistan
   - Isi: `dexter_musik.h/.cc` baru, `font_musik_dexter` (angka 5×7 + ikon ⏮ ⏸ ▶ ⏭ digambar per piksel), muka `kMusik` dari subtitle `#MUSIK`.
   - Ide Raihan di tengah sesi: dua mode. Tahan BOOT = playlist ↔ senyum. Tahan vol+ bentrok dengan volume naik terus; lewat suara ditunda karena wake word menjeda musik.
   - Cek sebelum build: 13 uji + pratinjau render LVGL native (`content/_analisis-claude/layar-musik-15des/`), kompilasi 0 error/warning.
-  - Backup flash penuh `D:\VScode\esp-backup\full-16des-hi-dexter-sebelum-layar-musik.bin` (16.777.216 byte).
+  - Backup flash penuh `D:\VScode\Build-dan-Lainnya\esp-backup\full-16des-hi-dexter-sebelum-layar-musik.bin` (16.777.216 byte).
   - Build lewat `build.py` (file baru butuh reconfigure): app 3.172.576 B.
   - Flash → **tes 1–6 lolos**: layar muncul ±1,5 dtk setelah lagu mulai, posisi/durasi cocok, tahan BOOT, popup volume, Hi Dexter di atas musik keras, ganti lagu dari HP.
 - **Shot Spotify 2–5 terekam** (2 = rekam layar HP; 3–5 di footage), dibedah sesi Claude Code. **Kerangka EP 11** ditulis: `content/episodes/ep-11.md` (Story Spine, adegan, VO dasar polos, 5 keputusan Raihan).
@@ -580,7 +603,7 @@ Jawaban: sudah (Echo/Nest; DIY terdekat Home Assistant Voice PE + Music Assistan
 ## 2026-12-15 (sore) — Wake word "Hi Dexter" + brief EP 11
 
 - **Brief EP 11 dikunci (Raihan):** Spotify jadi cerita utama, wake word jadi hook, ingatan & volume jadi sisipan; Spotify opsi A (cspot di ESP32, Premium dibeli nanti); kalau mentok EP 11 = wake word + ingatan + suara; lagu viral / *Honeybee*.
-- **Backup flash penuh** sebelum mengubah apa pun: `D:\VScode\esp-backup\full-15des-sebelum-hi-dexter.bin` (16.777.216 byte, 217,8 dtk @921600).
+- **Backup flash penuh** sebelum mengubah apa pun: `D:\VScode\Build-dan-Lainnya\esp-backup\full-15des-sebelum-hi-dexter.bin` (16.777.216 byte, 217,8 dtk @921600).
 - **Custom Wake Word (MultiNet7 `mn7_en`)** lewat SDK Configuration Editor VS Code (Raihan sekalian belajar VS Code): `hi dexter` / `Hi Dexter`, threshold 20, model Cina None, "ting" tetap. `build.py` belum dipakai karena selalu menulis `CONFIG_USE_CUSTOM_WAKE_WORD=n`. Hasil: app 3,17 MB (sisa 23%), assets 2,89 MB / 8 MB (cuma model MultiNet; model Hi Jason tidak ikut). Log: `Command 1: hi DfKSTk`, `wakenet model not found` (wajar), RAM internal minimum ±33 KB.
 - **Tes threshold 20:** skor 0,216–0,284; ≤1 m nyaut, 2 m tidak; idle di ruangan berisik tidak nyaut sendiri (yang nyautin obrolan sekitar = relay saat sesi aktif); "Hai Dex" ikut nyaut, "Hi Jason" / "Hi ESP" / "Dexter" / "Hi Lexa" tidak. **Threshold 15:** 2 m tembus (satu deteksi 0,155), idle tetap aman → dikunci.
 - Build threshold 15 sempat gagal 5× di tahap configure (tidak ada file dikompilasi, pesan error tidak tersimpan); setelah VS Code di-restart, build penuh ±15 menit berhasil. Dugaan: file/proses kekunci.
@@ -589,7 +612,7 @@ Jawaban: sudah (Echo/Nest; DIY terdekat Home Assistant Voice PE + Music Assistan
 - **Masalah baru (belum digarap):** di ruangan ramai relay telat jawab ±32 dtk, "tolong tutup mic" tidak diproses, sesi kebuka ±4,5 menit; firmware log `EspTcp send failed errno=11` + `receive failed errno=104` (speaker di WiFi lain 192.168.0.x). Persona bocor: "Kamu" dan "(Sumber: Wikipedia)" ikut diucapkan.
 - **Berikutnya:** riset Spotify opsi A di sesi baru (paket Premium yang dukung Connect; ruang cspot: flash ±940 KB, RAM internal ±33 KB), pindah klip ke `content/Footage/EP #11/`, Insight EP 10 ≥ 24 jam.
 
-**File diubah:** fork — `scripts/build.py`, `main/boards/bread-compact-wifi/config.json`; repo — `README.md`, `firmware/README.md`, pointer `firmware/xiaozhi-esp32`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, `docs/devlog.md`. **Lokal saja:** `sdkconfig` (Hi Dexter), `sdkconfig.sebelum-hi-dexter`, `sdkconfig.hi-dexter-manual`, backup `D:\VScode\esp-backup\full-15des-sebelum-hi-dexter.bin`.
+**File diubah:** fork — `scripts/build.py`, `main/boards/bread-compact-wifi/config.json`; repo — `README.md`, `firmware/README.md`, pointer `firmware/xiaozhi-esp32`, `docs/catatan/teknis.md`, `docs/catatan/konten.md`, `docs/devlog.md`. **Lokal saja:** `sdkconfig` (Hi Dexter), `sdkconfig.sebelum-hi-dexter`, `sdkconfig.hi-dexter-manual`, backup `D:\VScode\Build-dan-Lainnya\esp-backup\full-15des-sebelum-hi-dexter.bin`.
 
 ---
 
@@ -680,9 +703,9 @@ Jawaban: sudah (Echo/Nest; DIY terdekat Home Assistant Voice PE + Music Assistan
 
 ## 2026-12-09 (13.1x) — Layar teknis Dexter jalan di speaker
 
-Raihan flash perbaikan pointer font: **berhasil**. Speaker nyala normal, layar teknis tampil. Build ini dicadangkan ke `D:\VScode\esp-backup\xiaozhi-app-9des-layar-teknis.bin` (app 2,55 MB). Yang belum dicek khusus: layar setel WiFi (BOOT pas masih nyambung) sama layar peringatan.
+Raihan flash perbaikan pointer font: **berhasil**. Speaker nyala normal, layar teknis tampil. Build ini dicadangkan ke `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-9des-layar-teknis.bin` (app 2,55 MB). Yang belum dicek khusus: layar setel WiFi (BOOT pas masih nyambung) sama layar peringatan.
 
-**File diubah:** `docs/catatan/teknis.md` (+ Project), devlog ini. **File baru:** `D:\VScode\esp-backup\xiaozhi-app-9des-layar-teknis.bin`.
+**File diubah:** `docs/catatan/teknis.md` (+ Project), devlog ini. **File baru:** `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-9des-layar-teknis.bin`.
 
 ---
 
@@ -715,10 +738,10 @@ Raihan lapor layar saat speaker baru nyala masih tampilan lama xiaozhi. Semua la
 
 - Sekalian ketemu kenapa muka telat muncul setelah nyala: notifikasi "Terhubung ke <WiFi>" berlaku 30 dtk dan nahan muka. Sekarang notifikasi cuma berlaku di state tempat dia muncul; kalau lagi pakai muka, maksimal 3 dtk.
 - Cek: kompilasi g++ bersih + 12 uji simulasi teks/mata ✓. **Belum dites di perangkat.**
-- Cadangan build keempat (popup volume, touch udah benar): `D:\VScode\esp-backup\xiaozhi-app-9des-volume.bin`.
+- Cadangan build keempat (popup volume, touch udah benar): `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-9des-volume.bin`.
 - Cara kirim perbaikan relay kecil + tes 6 kalimat udah dikasih ke Raihan (dia yang jalanin).
 
-**File diubah:** fork: `dexter_display.h`, `dexter_display.cc`; repo utama: `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. **File baru:** `D:\VScode\esp-backup\xiaozhi-app-9des-volume.bin`. Di-commit, push dilakukan Raihan.
+**File diubah:** fork: `dexter_display.h`, `dexter_display.cc`; repo utama: `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. **File baru:** `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-9des-volume.bin`. Di-commit, push dilakukan Raihan.
 
 **Berikutnya:** rekam layar boot lama (before) → `idf.py -p COM5 flash monitor` → cek urutan bangun, layar setel WiFi, peringatan.
 
@@ -733,12 +756,12 @@ Lanjutan sesi 8 Des malam (langkah 10b di-commit dulu: `32a2b97`).
 - **Suara pelan/jauh tidak kedengeran** (harus teriak): suara pelan ikut terhitung derau → ambang 2.773. Derau sekarang persentil 20 saat diam, `RELAY_VAD_MIN_RMS` 450, pengali 2,0 → ambang ±600–730; Raihan: "lebih baik sekarang". Kunci mikir hanya setelah ucapan ≥ 500 ms (sisa bunyi "ting" sempat mengunci kalimat pertama).
 - **Build keempat — tombol & popup volume:** BOOT = mic, touch 2 = volume naik, touch 1 = volume turun (push-to-talk dilepas); tekan ±10, tahan jalan terus. Popup tipis di tepi kanan (awalnya kiri, dipindah + ditipiskan atas permintaan Raihan), ikon speaker digambar sendiri, ikut muncul kalau volume diubah lewat suara. Flash pertama: sekali tap volume lari sampai mentok, dan saat nyala turun sendiri ke 0 → ternyata **TTP223 aktif HIGH** sedangkan firmware mengira aktif LOW → `TOUCH_ACTIVE_HIGH true` ✓.
 - **Volume & lampu lewat suara** setelah Raihan approve MCP perangkat + centang *Expose Tools from MCP Devices* di dashboard: "turunin ke 50" ✓, "naikin volume" → Dexter tanya "ke berapa?" → 100 ✓, lampu nyala/mati ✓.
-- Cadangan baru: `D:\VScode\esp-backup\xiaozhi-app-8des-muka.bin` (build ketiga, sebelum popup volume).
+- Cadangan baru: `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-8des-muka.bin` (build ketiga, sebelum popup volume).
 - Terminal baru belum diaktifkan (Python Windows yang kepanggil, `scripts/build.py` tidak ketemu) → langkah aktivasi di `teknis.md` dipecah jadi dua baris + tandanya dicatat.
 
 Catatan lengkap: `teknis.md` langkah 10c.
 
-**File baru:** `firmware/xiaozhi-esp32/main/boards/bread-compact-wifi/font_ikon_dexter.c`; `D:\VScode\esp-backup\xiaozhi-app-8des-muka.bin`. **File diubah:** fork: `dexter_display.h`, `dexter_display.cc`, `compact_wifi_board.cc`, `config.h`; repo utama: `server/relay/app.js` + `README.md`, `server/docker-compose.yml`, `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. Di-commit 9 Des (fork + repo utama), **belum di-push**.
+**File baru:** `firmware/xiaozhi-esp32/main/boards/bread-compact-wifi/font_ikon_dexter.c`; `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-8des-muka.bin`. **File diubah:** fork: `dexter_display.h`, `dexter_display.cc`, `compact_wifi_board.cc`, `config.h`; repo utama: `server/relay/app.js` + `README.md`, `server/docker-compose.yml`, `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. Di-commit 9 Des (fork + repo utama), **belum di-push**.
 
 **Belum di-deploy:** relay kecil (gumaman `嗯` dibisukan, peringatan MCP dibatalkan kalau tool sudah masuk) — ikut kiriman relay berikutnya.
 
@@ -759,7 +782,7 @@ Ide Raihan untuk setelah seri Speaker AI kelar: semua breadboard sudah terisi pr
 Desain didiskusikan dulu satu per satu, baru kode (keputusan Raihan): kanvas penuh 128×64; **diam** = jam besar Inter Regular (garis 3 px) yang **gulir turun** tiap ganti menit + mata tidur, layar redup, geser 2 px/menit; **dengerin** = mata bulat kedip acak; **mikir/googling** = mata melirik + titik berjalan; **ngomong** = mata mantul, **senyum** kalau ada kata ceria / pamitan; WiFi & baterai cuma saat bermasalah; subtitle tidak tampil.
 
 - **Firmware (build ketiga):** `DexterDisplay` (turunan `OledDisplay`) + `font_jam_dexter.c` (bitmap Inter 20×24, 1 bpp, OFL) di folder board; `compact_wifi_board.cc` 2 baris. Cek kompilasi g++ di VM laptop sebelum build (nol error). App +6 KB, sisa 38%. Fakta penting: port LVGL monokrom **hitam = piksel nyala** dan mengirim layar penuh 1 KB tiap refresh.
-- **Cadangan:** `D:\VScode\esp-backup\xiaozhi-app-8des-ting.bin` (app build kedua) — jalan pulang `write-flash 0x20000`.
+- **Cadangan:** `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-8des-ting.bin` (app build kedua) — jalan pulang `write-flash 0x20000`.
 - **Rekaman:** 3 shot layar lama (before) → flash → muka baru (after), lalu take mikir → senyum → pamitan 2 angle.
 - **Relay:** emosi `thinking` / `neutral` / `happy` ke perangkat (`RELAY_MUKA`, `RELAY_SENYUM_KATA`). Googling tidak bisa dideteksi duluan (kata kunci Google datang ±10 dtk setelah jawaban mulai) → satu muka dengan mikir.
 - **Uji 22.52:** emosi keluar pas ("mantap", "seru" → senyum, pamitan senyum). Tapi bunyi 0,6 & 0,4 dtk saat Dexter googling memotong jawaban 2×, sisa giliran `<noise>` → jawaban sutradara Doomsday dibisukan. → **Kunci mikir** (`RELAY_KUNCI_MIKIR`): setelah user selesai ngomong, bunyi baru diabaikan sampai jawaban keluar; jawaban setelah potongan tidak dibisukan. **Uji 23.07:** bunyi saat mikir diabaikan, tidak ada yang terpotong.
@@ -767,7 +790,7 @@ Desain didiskusikan dulu satu per satu, baru kode (keputusan Raihan): kanvas pen
 
 Log: `content/Footage/EP #10/Log relay/` (2252, 2307). Catatan lengkap: `teknis.md` langkah 10b.
 
-**File baru:** `firmware/xiaozhi-esp32/main/boards/bread-compact-wifi/dexter_display.h`, `dexter_display.cc`, `font_jam_dexter.c`; log relay 2252 & 2307 (lokal, di-ignore git); `D:\VScode\esp-backup\xiaozhi-app-8des-ting.bin`. **File diubah:** `compact_wifi_board.cc` (fork), `server/relay/app.js` + `README.md`, `server/docker-compose.yml`, `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. **Belum di-commit** (fork maupun repo utama).
+**File baru:** `firmware/xiaozhi-esp32/main/boards/bread-compact-wifi/dexter_display.h`, `dexter_display.cc`, `font_jam_dexter.c`; log relay 2252 & 2307 (lokal, di-ignore git); `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhi-app-8des-ting.bin`. **File diubah:** `compact_wifi_board.cc` (fork), `server/relay/app.js` + `README.md`, `server/docker-compose.yml`, `docs/catatan/teknis.md` + `konten.md` (+ Project), devlog ini. **Belum di-commit** (fork maupun repo utama).
 
 **Berikutnya:** persona (larang ngarang ingatan/aksi, baris "kurang jelas → minta ulang"), lalu tes 6 kalimat dibanding rekaman before. Nanti: muka sedih/kesel, mata mantul ikut suara asli.
 
@@ -907,7 +930,7 @@ Sampul: 3 varian tambahan (`sampul-v1-nggak-kudet`, `sampul-v2-saran-netizen`, `
 
 **Tahap 1 (riset):** protokol WebSocket xiaozhi dibaca dari `firmware/xiaozhi-esp32/docs/websocket.md`; kode *Xiaozhi Universal Relay* (5ch4um1/xiaozhi-server-nodejs, MIT, commit `e60ce48`) ditelaah langsung. Keputusan Raihan: pakai relay ini (salin + tambal), key boleh juga di `relay.env` di mini PC.
 
-**Tahap 2 (relay jalan):** `server/relay/` + service `relay` (port 3000) di compose, `relay.env` dibuat `buat_relay_env.py` (key tidak tampil, password diketik tersembunyi). Tambalan: Google Search, API `v1beta`, timezone 420 menit (firmware baca menit; aslinya 28800 = maju 20 hari), persona Indonesia + tanggal WIB, Achird, log aman, password tanpa bawaan, CORS untuk halaman tes, data perangkat di volume, sesi Gemini ditutup saat perangkat putus, subtitle tidak terpotong di titik angka. Tes halaman tes (`D:\VScode\digital-human`, OTA `:3000`): pending → approve dashboard → tersambung; Google Search + tool MCP jalan bareng; jawaban emas Rp2.540.000 & "naik Rp15.000 pada 5 Des" benar.
+**Tahap 2 (relay jalan):** `server/relay/` + service `relay` (port 3000) di compose, `relay.env` dibuat `buat_relay_env.py` (key tidak tampil, password diketik tersembunyi). Tambalan: Google Search, API `v1beta`, timezone 420 menit (firmware baca menit; aslinya 28800 = maju 20 hari), persona Indonesia + tanggal WIB, Achird, log aman, password tanpa bawaan, CORS untuk halaman tes, data perangkat di volume, sesi Gemini ditutup saat perangkat putus, subtitle tidak terpotong di titik angka. Tes halaman tes (`D:\VScode\Build-dan-Lainnya\digital-human`, OTA `:3000`): pending → approve dashboard → tersambung; Google Search + tool MCP jalan bareng; jawaban emas Rp2.540.000 & "naik Rp15.000 pada 5 Des" benar.
 
 **Jeda jawab (4 putaran, jeda = suara terakhir user → suara jawaban pertama):** A bawaan 5,6→26,8 dtk makin lama · B thinking 0: 2,3–44,6 acak, audio masuk 1,00x & antrean 0 KB (jaringan bersih), earphone tidak mengubah · C VAD Gemini 500 ms + HIGH: 5,3–43,2 acak · **D VAD relay** (relay kirim `activityStart/End`, VAD Gemini mati, ambang 350, tahan 700 ms): **1,7–2,5 dtk** tanpa Google, **3,3–3,8 dtk** dengan Google. Biang jeda = deteksi selesai-ngomong otomatis Gemini. Pertanyaan panjang tidak terpotong.
 
@@ -1153,7 +1176,7 @@ Catatan kecil yang tidak dibetulkan: gelembung Mandarin di chat S3 sekitar 11,4 
 - `idf.py set-target esp32s3` → resolve dependency, `managed_components` lengkap (termasuk ESP-SR).
 - Build satu perintah lewat jalur resmi:
   `python scripts/build.py --% bread-compact-wifi --language id-ID --wake-word wn9_hijason_tts2 --build-options-json {\"display_model\":\"OLED_SH1106_128X64\"}`
-- Backup jalan pulang: firmware xiaozhi.me ditarik balik **dari chip** (bukan dari file download) → `D:\VScode\esp-backup\xiaozhime-v2.6.0-hijason.bin`, 9.437.184 byte. Perintah: `python -m esptool --chip esp32s3 -p COM5 -b 460800 read-flash 0 0x900000 <file>`.
+- Backup jalan pulang: firmware xiaozhi.me ditarik balik **dari chip** (bukan dari file download) → `D:\VScode\Build-dan-Lainnya\esp-backup\xiaozhime-v2.6.0-hijason.bin`, 9.437.184 byte. Perintah: `python -m esptool --chip esp32s3 -p COM5 -b 460800 read-flash 0 0x900000 <file>`.
 - Flash + verifikasi: `idf.py -p COM5 flash monitor`.
 
 **Koreksi penting atas catatan 22 Nov**

@@ -1,4 +1,4 @@
-# Panduan upload YouTube Shorts: Vlog #4 sampai EP 15
+# Panduan upload YouTube Shorts: Vlog #4 sampai EP 18
 
 > Dibuat 29 Des 2026. Durasi, resolusi, dan suara semua file sudah diukur; isi Vlog #1–5 dan EP 06 ditranskrip.
 > Aturan YouTube dibaca 29 Des dari halaman bantuan resminya (daftar di paling bawah).
@@ -12,32 +12,35 @@
 
 ## Jadwal
 
-Mulai dari Vlog #4 (keputusan Raihan 29 Des), totalnya 12 video = 4 baris isi 3 di HP. Satu video per hari, urut cerita, supaya EP 13–15 (yang paling kuat) ada di paling atas profil waktu semuanya selesai. Jam 19.00 cuma nyamain EP 14, belum ada data YouTube-nya. Tanggal boleh digeser, urutannya jangan.
+Mulai dari Vlog #4 (keputusan Raihan 29 Des), totalnya 15 video = 5 baris isi 3 di HP. Sejak 1 Jan tiga video per hari (19.00, 19.15, 19.30), jadi tiap malam nambah satu baris penuh (keputusan Raihan; sebelumnya satu per hari). Urut cerita, supaya EP 13–15 (yang paling kuat) ada di paling atas profil dari 3 sampai 9 Jan. Jam 19.00 cuma nyamain EP 14, belum ada data YouTube-nya. Tanggal boleh digeser, urutannya jangan.
 
-| Tayang (WIB) | Video | Status 30 Des | Sampul sendiri |
+| Tayang (WIB) | Video | Status 1 Jan | Sampul sendiri |
 |---|---|---|---|
-| Rab 30 Des 19.00 | Vlog #4 `youtube.com/shorts/00z3JYTC2Zk` | terjadwal | ☑ |
-| Rab 30 Des 19.15 | Vlog #5 `youtube.com/shorts/uu5wh41BRx0` | terjadwal | ☑ |
-| Rab 30 Des 19.30 | EP 06 `youtube.com/shorts/hmFuDvNSnIQ` | terjadwal | ☑ |
-| Kam 31 Des 19.00 | EP 07 `youtube.com/shorts/wOVHjzb65Rk` | terjadwal | ☑ |
+| Rab 30 Des 19.00 | Vlog #4 `youtube.com/shorts/00z3JYTC2Zk` | tayang | ☑ |
+| Rab 30 Des 19.15 | Vlog #5 `youtube.com/shorts/uu5wh41BRx0` | tayang | ☑ |
+| Rab 30 Des 19.30 | EP 06 `youtube.com/shorts/hmFuDvNSnIQ` | tayang | ☑ |
+| Kam 31 Des 19.00 | EP 07 `youtube.com/shorts/wOVHjzb65Rk` | tayang | ☑ |
 | Jum 1 Jan 19.00 | EP 08 `youtube.com/shorts/dehymzy_nNU` | terjadwal | ☑ |
-| Sab 2 Jan 19.00 | EP 09 `youtube.com/shorts/sbB8qvYoIC0` | terjadwal | ☑ |
-| Min 3 Jan 19.00 | EP 10 `youtube.com/shorts/YcmM7Bn9RWE` | terjadwal | ☑ |
-| Sen 4 Jan 19.00 | EP 11 (versi Shorts) `youtube.com/shorts/SpUCQlbkxqw` | terjadwal | ☑ |
-| Sel 5 Jan 19.00 | EP 12 `youtube.com/shorts/_6wjzEbRhik` | terjadwal | ☑ |
-| Rab 6 Jan 19.00 | EP 13 `youtube.com/shorts/2MXrwtS4B9M` | terjadwal | ☑ |
-| Kam 7 Jan 19.00 | EP 14 `youtube.com/shorts/9aPuRc0CHwA` | terjadwal | ☑ |
-| Jum 8 Jan 19.00 | EP 15 `youtube.com/shorts/8tl0CpkLKpQ` | terjadwal | ☐ (nunggu verifikasi) |
-| Sab 9 Jan 19.00 | EP 16 (ditambah 30 Des) `youtube.com/shorts/0jRo6W4ENm8` | terjadwal | ☐ (nunggu verifikasi) |
+| Jum 1 Jan 19.15 | EP 09 `youtube.com/shorts/sbB8qvYoIC0` | terjadwal | ☑ |
+| Sab 2 Jan 19.00 | EP 10 `youtube.com/shorts/YcmM7Bn9RWE` | terjadwal | ☑ |
+| Sab 2 Jan 19.15 | EP 11 (versi Shorts) `youtube.com/shorts/SpUCQlbkxqw` | terjadwal | ☑ |
+| Sab 2 Jan 19.30 | EP 12 `youtube.com/shorts/_6wjzEbRhik` | terjadwal | ☑ |
+| Min 3 Jan 19.00 | EP 13 `youtube.com/shorts/2MXrwtS4B9M` | terjadwal | ☑ |
+| Min 3 Jan 19.15 | EP 14 `youtube.com/shorts/9aPuRc0CHwA` | terjadwal | ☑ |
+| Min 3 Jan 19.30 | EP 15 `youtube.com/shorts/8tl0CpkLKpQ` | terjadwal | ☑ |
+| Sab 9 Jan 19.00 | EP 16 (ditambah 30 Des) `youtube.com/shorts/0jRo6W4ENm8` | terjadwal | ☑ |
+| Sab 9 Jan 19.15 | EP 17 (ditambah 1 Jan) `youtube.com/shorts/lORGYEmJY8g` | terjadwal | ☑ |
+| Sab 9 Jan 19.30 | EP 18 (ditambah 1 Jan) `youtube.com/shorts/HIVpitRCSa8` | terjadwal | ☑ |
 | Nanti | 3 POV sekaligus, setelah ketiganya jadi | ☐ | ☐ |
 
-- **Pemeriksaan hak cipta:** 13 video semuanya "Tidak ditemukan masalah" (sepuluh dicek 29 Des, EP 14–16 dicek 30 Des), termasuk yang ada lagu aslinya. YouTube menulis hasilnya tidak final, klaim masih bisa muncul belakangan.
-- **Sampul:** Vlog #4 sampai EP 14 sudah kepasang. EP 15 ditolak 30 Des dengan pesan "Verifikasi video sedang ditinjau", biasanya 24 jam. EP 15 dan EP 16 dipasang setelah verifikasinya lolos: `sampul-A-speaker-rusak-ini.jpg` dan `sampul-A-5-perintah.jpg`. Sampul masih bisa diganti setelah video tayang.
+- **Pemeriksaan hak cipta:** 15 video semuanya "Tidak ditemukan masalah" (sepuluh dicek 29 Des, EP 14–16 dicek 30 Des, EP 17–18 dicek 1 Jan), termasuk yang ada lagu aslinya. YouTube menulis hasilnya tidak final, klaim masih bisa muncul belakangan.
+- **Sampul:** 15 dari 15 sudah kepasang. EP 15 sempat ditolak 30 Des dengan pesan "Verifikasi video sedang ditinjau", tapi masuk 31 Des, begitu juga EP 16. Sampul masih bisa diganti setelah video tayang.
 
 Hasil akhirnya di tab Shorts (HP, yang terbaru di atas):
 
 | | | |
 |---|---|---|
+| EP 18 | EP 17 | EP 16 |
 | EP 15 | EP 14 | EP 13 |
 | EP 12 | EP 11 | EP 10 |
 | EP 09 | EP 08 | EP 07 |
@@ -45,7 +48,7 @@ Hasil akhirnya di tab Shorts (HP, yang terbaru di atas):
 
 - **Vlog #1–3 dilewati:** sebagian besar layarnya hitam, Vlog #2 cuma 478×850, dan di IG paling sedikit ditonton (572–874). Jangan disusulin belakangan: video baru selalu masuk paling atas.
 - **POV ditahan** sampai ada tiga. Satu POV sendirian bikin semua baris geser.
-- **EP 16 tayang 9 Jan, sehari setelah EP 15** (keputusan Raihan 30 Des), bukan bareng IG, supaya urutan ceritanya tidak loncat. Setelah dia tayang, susunan di atas geser satu kotak.
+- **EP 16 tetap tayang 9 Jan** (keputusan Raihan 30 Des dan 1 Jan), bukan bareng IG, supaya urutan ceritanya tidak loncat. EP 17 dan EP 18 tayang di malam yang sama biar barisnya penuh.
 
 ## Sebelum upload pertama (sekali aja)
 
@@ -69,7 +72,7 @@ Mau rakit juga? Kodenya di GitHub: RaihanAlfarij/speaker-ai-esp32
 
 ## Langkah upload
 
-> 12 video jadwal udah dikumpulin di `content/Hasil/_upload-yt/`, bernomor sesuai urutan tayang. Itu hard link ke file master (nggak makan tempat). Boleh dihapus setelah semuanya keupload, file aslinya aman.
+> 15 video jadwal udah dikumpulin di `content/Hasil/_upload-yt/`, bernomor sesuai urutan tayang. Itu hard link ke file master (nggak makan tempat). Boleh dihapus setelah semuanya keupload, file aslinya aman.
 
 1. Buka `studio.youtube.com` di laptop → **CREATE** → **Upload videos** → pilih filenya. Bisa sampai 15 video sekaligus, lalu klik **EDIT DRAFT** satu-satu.
 2. Tempel **judul** dan **deskripsi** dari bagian di bawah.
@@ -426,6 +429,58 @@ Kalo lu punya asisten kayak gini, perintah pertama lu apa?
 Harga emas di video itu harga 29 Des 2026. Musik, lirik, sama info hari ini lewat server rumahan gue, jadi belum dapet kalo cuma flash firmware-nya.
 
 Lagu: Negoro Angin (Muslih Fvnky)
+Firmware: xiaozhi-esp32 (open source, MIT)
+Kode & skema: GitHub RaihanAlfarij/speaker-ai-esp32
+
+#asistenpintar #ESP32 #elektronika
+```
+
+### EP 17 (51,6 dtk)
+
+- **File:** `EP 17 + Claude Edit/EP 17 + Claude Edit - master.mp4`
+- **Sampul:** `EP 17 + Claude Edit/sampul-A-bisa-bohong.jpg`
+
+```
+Asisten rakitan gue bisa bohong nggak? | EP 17
+```
+```
+Dexter sekarang bisa nyalain AC. Dia nyuruh alat kecil lewat WiFi, terus alatnya pura-pura jadi remote. Masalahnya, dia nggak bisa liat AC-nya. Jadi alatnya gue cabut, terus dia tetep gue suruh nyalain AC.
+
+Tebak dulu: dia ngaku apa ngibul?
+
+Alatnya ESP32 sama LED inframerah, buat AC biasa yang nggak punya WiFi. Nyambungnya ke server rumahan gue, belum gue tes di server resmi xiaozhi.
+
+Firmware: xiaozhi-esp32 (open source, MIT)
+Kode & daftar sambungan kabel: GitHub RaihanAlfarij/speaker-ai-esp32, folder firmware/modul-ac
+
+#asistenpintar #ESP32 #elektronika
+```
+
+### EP 18 (44,1 dtk)
+
+- **File:** `EP 18 + Claude Edit/EP 18 + Claude Edit - master.mp4`
+- **Sampul:** `EP 18 + Claude Edit/sampul-A-abis-berapa.jpg`
+
+```
+Bikin asisten AI kayak gini abis berapa? | EP 18
+```
+```
+Dexter gue suruh nebak harganya sendiri, terus gue bongkar satu-satu. Harga di video itu harga beli gue sepanjang 2026, jadi sekarang bisa beda.
+
+Kalo gue bikin ulang pake layar berwarna, menurut lu 500 ribu cukup nggak?
+
+Daftar barangnya:
+- ESP32-S3, wajib yang N16R8
+- Mic INMP441
+- Ampli MAX98357A
+- Speaker 4 ohm, minimal 3 watt
+- Layar OLED 1,3 inci SH1106
+- Kabel jumper sama breadboard
+- Modul UPS 18650, pilih yang 5 volt
+- Sensor sentuh TTP223 (opsional, baca catatannya di README)
+
+Belum termasuk baterai sama boks. Kaki mic sama ampli biasanya masih harus disolder.
+
 Firmware: xiaozhi-esp32 (open source, MIT)
 Kode & skema: GitHub RaihanAlfarij/speaker-ai-esp32
 

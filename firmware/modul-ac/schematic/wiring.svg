@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1010" viewBox="0 0 1280 1010">
+<title>AC module wiring</title>
+<rect width="1280" height="1010" fill="#FFFFFF"/>
+<text x="50" y="56" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#0F172A" text-anchor="start">AC module — Wiring</text>
+<text x="50" y="86" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#64748B" text-anchor="start">As built on perfboard, 30 Dec 2026 · ESP32 WROOM-32 DevKit · two IR LEDs and one 1838 receiver</text>
+<rect x="50.0" y="109" width="65.0" height="22" rx="11" fill="#DC2626"/>
+<text x="82.5" y="124.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">VIN 5V</text>
+<rect x="123.0" y="109" width="39.5" height="22" rx="11" fill="#EA580C"/>
+<text x="142.75" y="124.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3V3</text>
+<rect x="170.5" y="109" width="39.5" height="22" rx="11" fill="#111827"/>
+<text x="190.25" y="124.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">GND</text>
+<text x="224.0" y="125" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#64748B" text-anchor="start">same label = same net (connected)</text>
+<rect x="180" y="170" width="220" height="630" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+<text x="290" y="196" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">ESP32 DevKit</text>
+<text x="290" y="216" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle">WROOM-32</text>
+<rect x="268" y="795" width="44" height="16" rx="3" fill="#CBD5E1" stroke="#334155" stroke-width="1.5"/>
+<text x="290" y="832" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle">USB, 5 V supply</text>
+<text x="388" y="294.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#2563EB" text-anchor="end">GPIO26</text>
+<text x="388" y="514.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#7C3AED" text-anchor="end">GPIO25</text>
+<text x="388" y="684.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#15803D" text-anchor="end">GPIO27</text>
+<text x="192" y="294.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#DC2626" text-anchor="start">VIN</text>
+<text x="192" y="414.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#111827" text-anchor="start">GND</text>
+<text x="192" y="514.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#EA580C" text-anchor="start">3V3</text>
+<path d="M 180 290 L 116 290 L 116 343" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 116 290 L 116 268" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="83.5" y="246" width="65.0" height="22" rx="11" fill="#DC2626"/>
+<text x="116" y="261.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">VIN 5V</text>
+<path d="M 116 357 L 116 410 L 180 410" fill="none" stroke="#111827" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 116 410 L 116 430" fill="none" stroke="#111827" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 102 430 L 130 430" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 107 436 L 125 436" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 112 442 L 120 442" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 98 343 L 134 343" fill="none" stroke="#0F172A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 98 362 Q 116 350 134 362" fill="none" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+<text x="94" y="336" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F172A" text-anchor="middle">+</text>
+<text x="142" y="350" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="start">C1</text>
+<text x="104" y="384" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A" text-anchor="end">220–470</text>
+<text x="104" y="401" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A" text-anchor="end">µF</text>
+<circle cx="180" cy="290" r="4" fill="#DC2626"/>
+<circle cx="116" cy="290" r="4" fill="#DC2626"/>
+<circle cx="180" cy="410" r="4" fill="#111827"/>
+<circle cx="116" cy="410" r="4" fill="#111827"/>
+<path d="M 180 510 L 162 510" fill="none" stroke="#EA580C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="122.5" y="499" width="39.5" height="22" rx="11" fill="#EA580C"/>
+<text x="142.25" y="514.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3V3</text>
+<circle cx="180" cy="510" r="3.5" fill="#EA580C"/>
+<path d="M 400 290 L 460 290" fill="none" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="290" r="4" fill="#2563EB"/>
+<path d="M 460 290 L 470.0 282 L 480.0 298 L 490.0 282 L 500.0 298 L 510.0 282 L 520.0 298 L 530 290" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="272" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">R1  1 kΩ</text>
+<path d="M 530 290 L 600 290" fill="none" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="620" cy="290" r="38" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+<path d="M 582 290 L 600 290" fill="none" stroke="#2563EB" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 268 L 600 312" fill="none" stroke="#0F172A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 280 L 638 258 L 638 210 L 700 210" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 300 L 638 322 L 638 352" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="634,320 621,319 627,308" fill="#0F172A"/>
+<path d="M 624 352 L 652 352" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 629 358 L 647 358" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 634 364 L 642 364" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="570" y="280.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">B</text>
+<text x="648" y="248.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#64748B" text-anchor="start">C</text>
+<text x="648" y="342.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#64748B" text-anchor="start">E</text>
+<text x="674" y="288" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start">Q1  2N2222</text>
+<text x="674" y="307" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">NPN, E to GND</text>
+<path d="M 700 196 L 700 224" fill="none" stroke="#0F172A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="700,210 728,196 728,224" fill="#2563EB" fill-opacity="0.25" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 708 190 L 698 176" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="695,171 703,175 696,180" fill="#2563EB"/>
+<path d="M 721 190 L 711 176" fill="none" stroke="#2563EB" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="708,171 716,175 709,180" fill="#2563EB"/>
+<text x="736" y="180" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#2563EB" text-anchor="start">D1  IR LED, aimed at the Sharp</text>
+<text x="690" y="232.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0F172A" text-anchor="end">−</text>
+<text x="736" y="232.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">+</text>
+<path d="M 728 210 L 800 210" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 800 210 L 810.0 202 L 820.0 218 L 830.0 202 L 840.0 218 L 850.0 202 L 860.0 218 L 870 210" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="835.0" y="238" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">R3  47 Ω</text>
+<path d="M 870 210 L 888 210" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="888.0" y="199" width="65.0" height="22" rx="11" fill="#DC2626"/>
+<text x="920.5" y="214.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">VIN 5V</text>
+<circle cx="870" cy="210" r="3.5" fill="#DC2626"/>
+<path d="M 400 510 L 460 510" fill="none" stroke="#7C3AED" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="510" r="4" fill="#7C3AED"/>
+<path d="M 460 510 L 470.0 502 L 480.0 518 L 490.0 502 L 500.0 518 L 510.0 502 L 520.0 518 L 530 510" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="495.0" y="492" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">R2  1 kΩ</text>
+<path d="M 530 510 L 600 510" fill="none" stroke="#7C3AED" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="620" cy="510" r="38" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+<path d="M 582 510 L 600 510" fill="none" stroke="#7C3AED" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 488 L 600 532" fill="none" stroke="#0F172A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 500 L 638 478 L 638 430 L 700 430" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 600 520 L 638 542 L 638 572" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="634,540 621,539 627,528" fill="#0F172A"/>
+<path d="M 624 572 L 652 572" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 629 578 L 647 578" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 634 584 L 642 584" fill="none" stroke="#111827" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="570" y="500.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">B</text>
+<text x="648" y="468.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#64748B" text-anchor="start">C</text>
+<text x="648" y="562.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#64748B" text-anchor="start">E</text>
+<text x="674" y="508" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start">Q2  2N2222</text>
+<text x="674" y="527" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">NPN, E to GND</text>
+<path d="M 700 416 L 700 444" fill="none" stroke="#0F172A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="700,430 728,416 728,444" fill="#7C3AED" fill-opacity="0.25" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 708 410 L 698 396" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="695,391 703,395 696,400" fill="#7C3AED"/>
+<path d="M 721 410 L 711 396" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="708,391 716,395 709,400" fill="#7C3AED"/>
+<text x="736" y="400" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#7C3AED" text-anchor="start">D2  IR LED, aimed at the Panasonic</text>
+<text x="690" y="452.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0F172A" text-anchor="end">−</text>
+<text x="736" y="452.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">+</text>
+<path d="M 728 430 L 800 430" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 800 430 L 810.0 422 L 820.0 438 L 830.0 422 L 840.0 438 L 850.0 422 L 860.0 438 L 870 430" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="835.0" y="458" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">R4  47 Ω</text>
+<path d="M 870 430 L 888 430" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="888.0" y="419" width="65.0" height="22" rx="11" fill="#DC2626"/>
+<text x="920.5" y="434.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">VIN 5V</text>
+<circle cx="870" cy="430" r="3.5" fill="#DC2626"/>
+<rect x="640" y="648" width="250" height="128" rx="10" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+<text x="654" y="684.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Y</text>
+<text x="654" y="716.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">R</text>
+<text x="654" y="748.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">G</text>
+<text x="692" y="696" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#0F172A" text-anchor="start">1838 IR receiver</text>
+<text x="692" y="717" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">module with G, R, Y pins</text>
+<text x="692" y="736" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">hears both LEDs and</text>
+<text x="692" y="753" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">the real remotes</text>
+<path d="M 400 680 L 640 680" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="680" r="4" fill="#15803D"/>
+<circle cx="640" cy="680" r="4" fill="#15803D"/>
+<path d="M 640 712 L 622 712" fill="none" stroke="#EA580C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="582.5" y="701" width="39.5" height="22" rx="11" fill="#EA580C"/>
+<text x="602.25" y="716.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3V3</text>
+<circle cx="640" cy="712" r="3.5" fill="#EA580C"/>
+<path d="M 640 744 L 622 744" fill="none" stroke="#111827" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="582.5" y="733" width="39.5" height="22" rx="11" fill="#111827"/>
+<text x="602.25" y="748.5" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">GND</text>
+<circle cx="640" cy="744" r="3.5" fill="#111827"/>
+<rect x="1010" y="170" width="220" height="630" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+<text x="1120" y="200" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F172A" text-anchor="middle">Which leg is which</text>
+<path d="M 1086.0 290 L 1086.0 334" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1086.0" y="354" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">E</text>
+<path d="M 1120.0 290 L 1120.0 334" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1120.0" y="354" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">B</text>
+<path d="M 1154.0 290 L 1154.0 334" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1154.0" y="354" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">C</text>
+<path d="M 1070 290 L 1070 244 Q 1070 236 1078 236 L 1162 236 Q 1170 236 1170 244 L 1170 290 Z" fill="#334155"/>
+<text x="1120" y="269" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">2N2222</text>
+<text x="1120" y="376" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle">flat side facing you</text>
+<text x="1120" y="393" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle">some makers use C-B-E</text>
+<path d="M 1108.0 480 L 1108.0 524" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1108.0" y="544" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">+</text>
+<path d="M 1132.0 480 L 1132.0 510" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1132.0" y="544" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">−</text>
+<path d="M 1098 474 L 1098 446 A 22 22 0 0 1 1142 446 L 1142 474 Z" fill="#DBEAFE" stroke="#334155" stroke-width="2"/>
+<rect x="1093" y="472" width="54" height="9" rx="2" fill="#DBEAFE" stroke="#334155" stroke-width="2"/>
+<text x="1120" y="566" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F172A" text-anchor="middle">IR LED, 5 mm</text>
+<text x="1120" y="583" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle">long leg + goes to 47 Ω</text>
+<path d="M 1086.0 686 L 1086.0 730" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1086.0" y="750" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">G</text>
+<path d="M 1120.0 686 L 1120.0 730" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1120.0" y="750" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">R</text>
+<path d="M 1154.0 686 L 1154.0 730" fill="none" stroke="#94A3B8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1154.0" y="750" font-family="ui-monospace, 'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">Y</text>
+<rect x="1070" y="618" width="100" height="68" rx="5" fill="#334155"/>
+<circle cx="1120" cy="648" r="17" fill="#0F172A" stroke="#94A3B8" stroke-width="2"/>
+<text x="1120" y="771" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle">1838 module: read the</text>
+<text x="1120" y="788" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="middle">letters, not the order</text>
+<line x1="50" y1="856" x2="1230" y2="856" stroke="#E2E8F0" stroke-width="2"/>
+<text x="50" y="884" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#0F172A" text-anchor="start">Notes</text>
+<circle cx="58" cy="907" r="3" fill="#64748B"/>
+<text x="72" y="912" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#0F172A" text-anchor="start">The 1838 runs on 3V3, never 5 V: its output goes straight into a GPIO.</text>
+<circle cx="58" cy="933" r="3" fill="#64748B"/>
+<text x="72" y="938" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#0F172A" text-anchor="start">Point each LED straight at its own AC, and place the 1838 where it catches the reflection of both LEDs.</text>
+<circle cx="58" cy="959" r="3" fill="#64748B"/>
+<text x="72" y="964" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#0F172A" text-anchor="start">Keep C1 close to the two 47 Ω resistors, and the antenna end of the ESP32 clear of copper and wires.</text>
+<circle cx="58" cy="985" r="3" fill="#64748B"/>
+<text x="72" y="990" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#0F172A" text-anchor="start">Pins are placed for readability, not in their physical order. Always go by the labels printed on your board.</text>
+</svg>

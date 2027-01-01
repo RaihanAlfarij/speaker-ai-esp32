@@ -15,6 +15,10 @@ Status: works on perfboard (30 Dec 2026).
 - 1838 infrared receiver module
 - 220–470 µF capacitor
 
+![AC module wiring](schematic/wiring.svg)
+
+The same connections as a table:
+
 | From | To |
 |---|---|
 | `VIN` (5 V) | 47 Ω → LED anode, one resistor per LED |
@@ -96,3 +100,5 @@ The codes in `src/kode.h` come from recordings of the real remotes: `SHARP_AC` (
 | `src/aturan.h` | When to send the Panasonic power code, with its tests |
 | `src/contoh-secrets.h` | Template for `secrets.h` |
 | `platformio.ini` | Pinned platform and library versions |
+| `schematic/wiring.svg` | The wiring diagram above |
+| `schematic/gen_wiring.py` | Draws the diagram, with the GPIO numbers read from `src/main.cpp`. Run `python gen_wiring.py` after changing a pin. |
